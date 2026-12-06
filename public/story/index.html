@@ -2926,7 +2926,7 @@ const Portrait = {
       } else if (it.s > 0.02) fa = Math.max(fa, 0.9)
       // height: every facet knows how high it stands; its tone steps with the level and the higher ones cast a soft shadow below
       const zn = clamp((it.z - zLo) / zSp, 0, 1), Lq = clamp(it.Lm + 0.2 * (Math.round(zn * 5) / 5 - 0.45), 0, 1)
-      if (it.fe > 0.5 && !it.lip && !it.nz && !it.lb && it.s <= 0.02 && it.r[0] < 0.4 && (() => { const cc = vpx([it.cxm, it.cym], (it.za + it.zb + it.zc) / 3); return outAt(cc[0], cc[1]) > 0.97 })()) { // a breathing facet: drawn afresh each frame, rising and falling like a little pyramid, and from time to time flying off and building itself back
+      if (it.fe > 0.5 && !it.lip && !it.nz && !it.lb && it.s <= 0.02 && it.r[0] < 0.62 && (() => { const cc = vpx([it.cxm, it.cym], (it.za + it.zb + it.zc) / 3); return outAt(cc[0], cc[1]) > 0.97 })()) { // a breathing facet: drawn afresh each frame, rising and falling like a little pyramid, and from time to time flying off and building itself back
         const fAmt = dark ? (0.05 + 0.5 * Math.pow(Lq, 1.4)) * fa : 0.6 * (1 - Lq) * 0.95 * fa
         const pc = addMoving(P3.map(([p, z]) => vpx(p, z)), 0.1, 0.1, lw, 0, 0.3)
         pc.br = 1; pc.zn = zn; pc.fa = clamp(fAmt, 0, 1); pc.sa = clamp((dark ? 0.3 + 0.4 * Lq : 0.12 + 0.2 * (1 - Lq)) * 0.5 * fa, 0, 1)
@@ -3131,23 +3131,27 @@ const Portrait = {
       // each piece takes a gentle colour of its own from the slide's palette, drifting slowly, so the colours move with the shapes
       const ph = t / 16 + m.id * 0.071, k = Math.floor(ph), fr = ph - k, hc = (a, b, u) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * u)
       const tc = hc(pal[k % 4], pal[(k + 1) % 4], fr), col = [0, 1, 2].map((i) => Math.round(base[i] + (tc[i] - base[i]) * amt)).join(',')
-      m.fs = 'rgba(' + col + ',' + m.fa.toFixed(3) + ')'; m.ss = 'rgba(' + col + ',' + m.sa.toFixed(3) + ')'
+      // the height of a breathing facet: a slow wave of relief travels across the face, so each piece rises toward you and sinks back (taking its light and its shadow with it)
+      const hz = m.br ? Math.sin(t * 0.38 + m.cx * 0.0042 - m.cy * 0.0028 + m.bph * 0.25) : 0
+      const toneK = 1 + (light ? -0.22 : 0.26) * hz
+      m.fs = 'rgba(' + col + ',' + clamp(m.fa * toneK, 0, 1).toFixed(3) + ')'; m.ss = 'rgba(' + col + ',' + clamp(m.sa * (1 + 0.15 * hz), 0, 1).toFixed(3) + ')'
       // each piece lives its own life: it rests, then slowly drifts to a new place and a new angle, on its own beat (so they move one by one, not all together), and floats a little in between
       const tt = (t + m.of) / m.per, c = Math.floor(tt), u = tt - c, e = u < 0.5 ? (() => { const q = u / 0.5; return q * q * (3 - 2 * q) })() : 1
       const tx = (k) => (hs(m.id, k) - 0.5) * 2, ty = (k) => (hs(m.id + 7.1, k) - 0.5) * 2, tr = (k) => (hs(m.id + 3.3, k) - 0.5) * 2
       const ox = m.ax * A * (tx(c - 1) + (tx(c) - tx(c - 1)) * e) + 0.12 * m.ax * Math.sin(t * m.sp + m.ph)
       const oy = m.ay * A * (ty(c - 1) + (ty(c) - ty(c - 1)) * e) + 0.12 * m.ay * Math.cos(t * m.sp * 0.8 + m.ph)
       const a = m.rot * A * (tr(c - 1) + (tr(c) - tr(c - 1)) * e), co = Math.cos(a), si = Math.sin(a)
-      if (m.br) { // breathing facet: swells and lifts, and on its own long beat flies away and comes back
-        const br = Math.sin(t * 0.85 + m.bph), uu = ((t + m.of * 3) / m.fper) % 1
+      if (m.br) { // breathing facet: rises and sinks in depth with the wave, and on its own long beat flies away and comes back
+        const uu = ((t + m.of * 3) / m.fper) % 1
         const out = uu < 0.8 ? 0 : uu < 0.88 ? ease((uu - 0.8) / 0.08) : uu < 0.9 ? 1 : 1 - ease((uu - 0.9) / 0.1)
-        const sc2 = (1 + 0.06 * br) * (1 - 0.55 * out), ang = out * (m.bph - 3.14) * 0.5, c2 = Math.cos(ang), s2 = Math.sin(ang)
+        const sc2 = (1 + 0.07 * hz) * (1 - 0.55 * out), ang = out * (m.bph - 3.14) * 0.5, c2 = Math.cos(ang), s2 = Math.sin(ang)
         const fx = -out * m.fly * (0.6 + 0.4 * Math.cos(m.bph)), fy = out * m.fly * 0.35 * Math.sin(m.bph)
-        const bx = m.cx + 0.5 * br * m.lift + fx, by = m.cy - 0.9 * br * m.lift + fy
+        const L2 = m.lift * 1.9, bx = m.cx + 0.5 * hz * L2 + fx, by = m.cy - 0.9 * hz * L2 + fy
+        const poly = (cx0, cy0) => { ctx.beginPath(); for (let q = 0; q < 3; q++) { const px0 = m.pts[q][0] * sc2, py0 = m.pts[q][1] * sc2, x = cx0 + px0 * c2 - py0 * s2, y = cy0 + px0 * s2 + py0 * c2; q ? ctx.lineTo(x, y) : ctx.moveTo(x, y) } ctx.closePath() }
         ctx.globalAlpha = alpha * (1 - 0.6 * out)
-        ctx.beginPath()
-        for (let q = 0; q < 3; q++) { const px0 = m.pts[q][0] * sc2, py0 = m.pts[q][1] * sc2, x = bx + px0 * c2 - py0 * s2, y = by + px0 * s2 + py0 * c2; q ? ctx.lineTo(x, y) : ctx.moveTo(x, y) }
-        ctx.closePath(); ctx.fillStyle = m.fs; ctx.fill(); ctx.strokeStyle = m.ss; ctx.lineWidth = m.lw; ctx.stroke(); ctx.globalAlpha = alpha
+        const hi = Math.max(0, hz) // the higher it stands, the longer and softer the shadow it throws on the face below
+        if (hi > 0.12 && out < 0.3) { poly(bx + 0.35 * hi * L2, by + 0.7 * hi * L2); ctx.fillStyle = light ? 'rgba(40,42,60,' + (0.1 * hi).toFixed(3) + ')' : 'rgba(0,0,0,' + (0.35 * hi).toFixed(3) + ')'; ctx.fill() }
+        poly(bx, by); ctx.fillStyle = m.fs; ctx.fill(); ctx.strokeStyle = m.ss; ctx.lineWidth = m.lw; ctx.stroke(); ctx.globalAlpha = alpha
         continue
       }
       ctx.beginPath()
