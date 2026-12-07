@@ -3681,7 +3681,7 @@ void main(){
     const ohX = wide ? 0.035 * W : 0.03 * W, ohY = wide ? 0.07 * H : 0.035 * H
     const ox = flip > 0 ? W + ohX - maxX * sc : maxX * sc - ohX, oy = maxY * sc - ohY
     S.place = { sc, ox, oy, flip, hx: ox + ((minX + maxX) / 2) * sc * flip, hy: oy - ((minY + maxY) / 2) * sc, rx: (maxX - minX) * sc * 1.25, ry: (maxY - minY) * sc * 1.1 }
-    const q = S.place, g = 'radial-gradient(ellipse ' + Math.round(q.rx) + 'px ' + Math.round(q.ry) + 'px at ' + Math.round(q.hx) + 'px ' + Math.round(q.hy) + 'px, rgba(138,139,144,1) 0%, rgba(138,139,144,0.88) 50%, rgba(138,139,144,0) 100%)'
+    const q = S.place, g = 'radial-gradient(ellipse ' + Math.round(q.rx) + 'px ' + Math.round(q.ry) + 'px at ' + Math.round(q.hx) + 'px ' + Math.round(q.hy) + 'px, rgba(192,193,198,1) 0%, rgba(192,193,198,0.9) 50%, rgba(192,193,198,0) 100%)'
     S.haze.style.background = g
   }
   function build(mean, know) {
