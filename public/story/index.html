@@ -3439,7 +3439,7 @@ const Portrait = {
     if (this.unsaved && performance.now() - this.lastSave > TUNE.saveMs) this.save() // what it has learned is kept, every half minute and whenever you leave
     const on = !!(cfg && cfg.portrait && state.began && !state.away && state.cam === 'on' && this.ready())
     // the head is drawn as fine contour lines by the graphics card; the older brush portrait only steps in if the card cannot do it
-    if (Head.frame({ on, mean: () => this.view(0, 0), know: 1 - Math.exp(-this.total / 2500), tex: () => this.texFor(0, 0), dark: document.documentElement.dataset.theme === 'dark', flip: cfg && cfg.dir === 'rtl' ? -1 : 1, W: innerWidth, H: innerHeight, now: performance.now(), pose: this.pose, mouse: this.mouse, calm: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), alpha: 0.92 })) { this.el.style.opacity = '0'; return }
+    if (Head.frame({ on, mean: () => this.view(0, 0), know: 1 - Math.exp(-this.total / 1800), tex: () => this.texFor(0, 0), dark: document.documentElement.dataset.theme === 'dark', flip: cfg && cfg.dir === 'rtl' ? -1 : 1, W: innerWidth, H: innerHeight, now: performance.now(), pose: this.pose, mouse: this.mouse, calm: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), alpha: 0.92 })) { this.el.style.opacity = '0'; return }
     const p = this.preset
     // the face grows out of the background: unseen while it is made, then it comes up slowly out of a haze, a little smaller at first, and settles
     const now0 = performance.now()
@@ -3570,22 +3570,24 @@ const Head = (() => {
     if (!(hU > 1)) return base
     const s = hC / hU
     const wC = HEAD_CANON[454][0] - HEAD_CANON[234][0], wU = Math.abs(U(454)[0] - U(234)[0])
-    const sx = wU > 1 ? clamp(wC / wU, s * 0.85, s * 1.18) : s
+    const sx = wU > 1 ? clamp(wC / wU, s * 0.78, s * 1.3) : s // a face may be much narrower or wider than the average one
     let cc = [0, 0, 0], cu = [0, 0, 0], n = 0
     for (let i = 0; i < 468; i++) if (known(i)) { const u = U(i); for (let a = 0; a < 3; a++) { cc[a] += HEAD_CANON[i][a]; cu[a] += u[a] } n++ }
     for (let a = 0; a < 3; a++) { cc[a] /= n; cu[a] /= n }
-    const w = clamp(0.2 + 0.75 * know, 0, 0.95), cap = [2.4, 2.4, 1.5], sc3 = [sx, s, s]
+    const w = clamp(0.3 + 0.7 * know, 0, 1), cl = 0.65 + 0.35 * know, cap = [3.6 * cl, 3.6 * cl, 2.4 * cl], sc3 = [sx, s, s] // the more it has seen, the closer the head may stray from the average one
     for (let i = 0; i < 468; i++) {
       if (!known(i)) continue
       const u = U(i)
       for (let a = 0; a < 3; a++) {
         const v = cc[a] + (u[a] - cu[a]) * sc3[a]
-        out[i][a] = HEAD_CANON[i][a] + clamp((v - HEAD_CANON[i][a]) * w * (a === 2 ? 0.55 : 1), -cap[a], cap[a])
+        out[i][a] = HEAD_CANON[i][a] + clamp((v - HEAD_CANON[i][a]) * w * (a === 2 ? 0.8 : 1), -cap[a], cap[a])
       }
     }
     // canon units -> the memory's grid (where the learned picture of the face is kept)
     const aff = [fx / sx, fx * (cu[0] - cc[0] / sx), -1 / s, -(cu[1] - cc[1] / s)]
-    return { canon: out, aff, wr: 1 + (sx / s - 1) * w, has: true }
+    const D = (P, a, b) => Math.hypot(P(a)[0] - P(b)[0], P(a)[1] - P(b)[1]), you = (i) => [U(i)[0] * sc3[0], U(i)[1] * sc3[1]], head = (i) => out[i]
+    const meas = (P) => { const H = D(P, 10, 152); return [D(P, 234, 454) / H, D(P, 33, 263) / H, D(P, 129, 358) / H, D(P, 168, 2) / H, D(P, 61, 291) / H, D(P, 172, 397) / H, D(P, 2, 13) / H, D(P, 13, 152) / H] }
+    return { canon: out, aff, wr: 1 + (sx / s - 1) * w, has: true, fit: { you: meas(you), head: meas(head), w, cl } }
   }
   const smileUp = (canon, sm) => {
     const mouthW = (cx0) => canon.forEach((p) => { const d = Math.hypot(p[0] - cx0, (p[1] + 4.3) * 1.2, (p[2] - 4.3) * 0.8), w = Math.exp(-(d * d) / 12); if (w > 0.02) { p[1] += 0.08 * sm * w; p[0] += Math.sign(cx0) * 0.14 * sm * w } })
@@ -3765,7 +3767,7 @@ void main(){
   }
   function build(mean, know) {
     const pr = personalise(mean, know), canon = pr.canon; smileUp(canon, 1.0)
-    SK = pr.wr; S.aff = pr.aff; S.hasFace = pr.has
+    SK = pr.wr; S.aff = pr.aff; S.hasFace = pr.has; S.fit = pr.fit || null; S.know = know
     const geo = geometry(canon)
     const gl = S.gl
     const old = S.built && S.geo ? S.cmp || S.geo.V : null
@@ -3803,7 +3805,7 @@ void main(){
     if (!inp.on) { if (S.canvas) { S.canvas.style.opacity = '0'; S.fxc.style.opacity = '0'; S.haze.style.opacity = '0' } S.wake = 0; S.grow = 0; return false }
     if (!init()) return false
     const t0 = performance.now()
-    if (!S.built || (inp.know - S.builtConf >= 0.04 && now - S.builtAt > 15000)) { build(typeof inp.mean === 'function' ? inp.mean() : inp.mean, inp.know); S.t0 = S.t0 || now }
+    if (!S.built || (inp.know - S.builtConf >= 0.04 && now - S.builtAt > 9000)) { build(typeof inp.mean === 'function' ? inp.mean() : inp.mean, inp.know); S.t0 = S.t0 || now }
     const gl = S.gl, W = inp.W, H = inp.H, dpr = Math.min(window.devicePixelRatio || 1, 1.5)
     if (S.W !== W || S.H !== H || S.dpr !== dpr || !S.place || S.place.flip !== inp.flip) {
       S.W = W; S.H = H; S.dpr = dpr
@@ -3925,6 +3927,16 @@ void main(){
     S.lastMs = performance.now() - t0
     return true
   }
+  // ?debug : a small table of the visitor's proportions next to the head's, to see how close the likeness is
+  const FIT_NAMES = ['face width', 'eye span', 'nose width', 'nose length', 'mouth width', 'jaw width', 'nose to lip', 'lip to chin']
+  function debugPanel() {
+    if (!/[?&#]debug/.test(location.href)) return
+    let el = document.getElementById('headdebug')
+    if (!el) { el = document.createElement('pre'); el.id = 'headdebug'; el.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:99;margin:0;padding:8px 10px;font:11px/1.45 ui-monospace,monospace;background:rgba(0,0,0,.72);color:#e8e8ee;border-radius:8px;pointer-events:none'; document.body.appendChild(el) }
+    const f = S.fit
+    el.textContent = f ? 'likeness (share of face height)\n' + FIT_NAMES.map((n, i) => n.padEnd(12) + ' you ' + (f.you[i] * 100).toFixed(1).padStart(5) + '  head ' + (f.head[i] * 100).toFixed(1).padStart(5) + '  ' + ((f.head[i] - f.you[i]) * 100).toFixed(1).padStart(5)).join('\n') + '\nlearned ' + Math.round((S.know || 0) * 100) + '%  blend ' + f.w.toFixed(2) : 'no face learned yet'
+  }
+  setInterval(debugPanel, 700)
   return { frame, state: S, build }
 })()
 
