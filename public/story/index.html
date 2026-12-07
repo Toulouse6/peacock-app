@@ -3601,6 +3601,10 @@ const Head = (() => {
       const heavy = box(r, gw, gh, 12, 4)
       for (let k = 0; k < r.length; k++) { const ph = PH0 + Math.floor(k / gw) * GS, w = smooth(17, 42, ph); r[k] = r[k] * (1 - w) + heavy[k] * w }
     }
+    { // the jaw and the chin are rounded off: the face mesh is made of flat facets, and on the lower face they would show as a many-sided line
+      const soft = box(r, gw, gh, 7, 3)
+      for (let k = 0; k < r.length; k++) { const ph = PH0 + Math.floor(k / gw) * GS, w = 0.7 * smooth(-13, -30, ph); r[k] = r[k] * (1 - w) + soft[k] * w }
+    }
     const blur = box(r, gw, gh, 6, 2), fine = box(r, gw, gh, 2, 2)
     return { gw, gh, TH0, PH0, GS, r, ao: new Float32Array(r.map((v, k) => 0.6 * (blur[k] - v) + 1.4 * (fine[k] - v))) }
   }
