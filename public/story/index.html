@@ -3867,10 +3867,10 @@ void main(){
       const x = R[0] * V[k] + R[3] * V[k + 1] + R[6] * V[k + 2], y = R[1] * V[k] + R[4] * V[k + 1] + R[7] * V[k + 2]
       minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y)
     }
-    const wide = W / H > 1.1
-    let sc = wide ? 1.08 * H / (maxY - minY) : Math.min(0.94 * H / (maxY - minY), 1.95 * W / (maxX - minX))
+    const wide = W / H > 1.1, tab = clamp((W - 480) / 420, 0, 1) // a tablet is bigger than a phone: the head needs less cropping there
+    let sc = wide ? 1.08 * H / (maxY - minY) : Math.min((0.94 - 0.12 * tab) * H / (maxY - minY), (1.95 - 0.5 * tab) * W / (maxX - minX))
     // the head comes out of the top corner (the right one, or the left one in right-to-left languages), cropped by both edges
-    const ohX = wide ? 0.045 * W : 0.46 * W, ohY = wide ? 0.105 * H : 0.035 * H
+    const ohX = wide ? 0.045 * W : (0.46 - 0.4 * tab) * W, ohY = wide ? 0.105 * H : 0.035 * H
     const ox = flip > 0 ? W + ohX - maxX * sc : maxX * sc - ohX, oy = wide ? maxY * sc - ohY : 0.5 * H + ((maxY + minY) / 2) * sc // on a narrow screen the head sits in the middle of the screen, on the right
     S.place = { sc, ox, oy, flip, hx: ox + ((minX + maxX) / 2) * sc * flip, hy: oy - ((minY + maxY) / 2) * sc, rx: (maxX - minX) * sc * 1.25, ry: (maxY - minY) * sc * 1.1 }
     const q = S.place, g = 'radial-gradient(ellipse ' + Math.round(q.rx) + 'px ' + Math.round(q.ry) + 'px at ' + Math.round(q.hx) + 'px ' + Math.round(q.hy) + 'px, rgba(224,225,229,1) 0%, rgba(224,225,229,0.9) 50%, rgba(224,225,229,0) 100%)'
