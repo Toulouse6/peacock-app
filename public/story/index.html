@@ -51,6 +51,9 @@
   .slide { transform-origin: 50% 50%; will-change: transform, opacity; }
   .slide__in { width: 100%; }
   .slide.out { visibility: hidden; pointer-events: none; }
+  /* on a phone the move from one idea to the next is a CSS transition (it runs on the graphics card, so it stays smooth while the page is busy) */
+  #story.glide .slide { transition: transform .64s cubic-bezier(.22,.76,.2,1), opacity .5s ease-out, visibility 0s linear .64s; }
+  #story.glide .slide:not(.out) { transition: transform .64s cubic-bezier(.22,.76,.2,1), opacity .5s ease-out, visibility 0s; }
   #tail { height: 60vh; }
   .line {
     margin: 0; max-width: 14em; white-space: pre-line; font-family: var(--display); font-weight: 500;
@@ -763,23 +766,14 @@ function scrollToIdx(n, instant) {
   const far = Math.abs(sec.offsetTop - track.scrollTop)
   state.scrollUntil = instant ? 0 : performance.now() + Math.min(3500, 700 + far * 0.35) // a long scroll takes longer: until it ends, we are the ones scrolling
   state.restTop = sec.offsetTop
-  cancelAnimationFrame(glideId)
-  if (coarse && !instant && !matchMedia('(prefers-reduced-motion: reduce)').matches) { glide(sec.offsetTop); return }
+  if (coarse && !instant && !calmMotion.matches) { // the page jumps, and the ideas glide on their own (see #story.glide)
+    track.classList.add('glide'); clearTimeout(glideT); glideT = setTimeout(() => track.classList.remove('glide'), 760)
+    track.scrollTop = sec.offsetTop; depth(); return
+  }
+  track.classList.remove('glide')
   track.scrollTo({ top: sec.offsetTop, behavior: instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 }
-// on a phone the page glides on its own clock (the browser's smooth scrolling stutters when a finger has just let go, and fights with it)
-let glideId = 0
-function glide(to) {
-  const from = track.scrollTop, d = to - from
-  if (Math.abs(d) < 1) return
-  const t0 = performance.now(), dur = Math.min(720, 420 + Math.abs(d) * 0.12)
-  const step = (now) => {
-    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3) // eases out: it carries on from the swipe and settles gently
-    track.scrollTop = from + d * e
-    if (k < 1) glideId = requestAnimationFrame(step)
-  }
-  glideId = requestAnimationFrame(step)
-}
+let glideT = 0
 
 // when you scroll by hand, whichever section is in the middle of the screen is the one you are on
 let scrollTick = false
@@ -790,8 +784,10 @@ const coarse = matchMedia('(pointer: coarse)').matches // a phone or a tablet: a
 function depth() {
   depthTick = false
   const vh = track.clientHeight || innerHeight, top = track.scrollTop
+  if (coarse) { const c0 = sections()[state.idx]; track.style.touchAction = c0 && c0.offsetHeight <= vh + 4 ? 'none' : 'pan-y' } // a finger moves between ideas (or reads a tall one by scrolling)
   for (const sec of sections()) {
-    const p = (sec.offsetTop - top) / vh // 0: here, 1: one idea ahead (further in), -1: one idea behind
+    let p = (sec.offsetTop - top) / vh // 0: here, 1: one idea ahead (further in), -1: one idea behind
+    if (p < 0 && sec.offsetHeight > vh + 4) p = Math.min(0, (sec.offsetTop + sec.offsetHeight - vh - top) / vh) // a tall idea is read where it is: it only moves away once its end has been reached
     if (calmMotion.matches || Math.abs(p) > 1.4) { sec.style.transform = ''; sec.style.opacity = ''; sec.style.filter = ''; sec.classList.toggle('out', !calmMotion.matches); continue }
     const a = Math.abs(p), o = Math.max(0, 1 - a * (coarse ? 1.5 : 1.7)), s = p < 0 ? 1 + (coarse ? 0.45 : 0.75) * a : 1 - 0.32 * Math.min(a, 1)
     sec.classList.toggle('out', o < 0.02)
@@ -856,7 +852,7 @@ if (coarse) {
     if (!state.began || ev.touches.length !== 1 || ev.target.closest('button, a, input, select, textarea, label, [role="switch"], .panel, .help')) return
     const cur = sections()[state.idx]
     if (cur && cur.offsetHeight > track.clientHeight + 4) return
-    cancelAnimationFrame(glideId)
+    clearTimeout(glideT); track.classList.remove('glide') // the page follows the finger straight away
     const t = ev.touches[0]
     tdrag = { x: t.clientX, y: t.clientY, top: track.scrollTop, lastY: t.clientY, lastT: performance.now(), v: 0, moved: false }
   }, { passive: true })
@@ -868,12 +864,11 @@ if (coarse) {
       if (Math.abs(dx) > Math.abs(dy)) { tdrag = null; return }
       tdrag.moved = true; state.dragging = true; state.scrollUntil = 0
     }
-    ev.preventDefault()
     const now = performance.now(), dt = Math.max(1, now - tdrag.lastT)
     tdrag.v = 0.7 * tdrag.v + 0.3 * ((t.clientY - tdrag.lastY) / dt); tdrag.lastY = t.clientY; tdrag.lastT = now
     state.userAt = now
-    track.scrollTop = tdrag.top - dy
-  }, { passive: false })
+    track.scrollTop = tdrag.top - dy; depth()
+  }, { passive: true })
   const tEnd = () => {
     const d = tdrag; tdrag = null
     if (!d || !d.moved) return
@@ -931,6 +926,7 @@ function settle() {
 }
 function onScroll() {
   scrollTick = false
+  if (state.dragging) return // while a finger is down, the idea only changes when it lets go
   const byHand = performance.now() - (state.userAt || 0) < 3000 // (a finger's momentum can carry on for a couple of seconds)
   if (byHand) { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 220) }
   if (!byHand || !state.began || performance.now() < state.scrollUntil) return // not you, or we are scrolling there ourselves
@@ -3744,7 +3740,7 @@ void main(){
 precision highp float;
 in vec3 vP; in vec3 vN; in float vAO; in vec3 vO;
 uniform vec4 uL; uniform vec4 uM; uniform float uFlip; uniform float uW; uniform float uDk;
-uniform vec3 uA[12]; uniform sampler2D uTex; uniform vec4 uTA; uniform vec4 uTB; uniform float uTexAmt;
+uniform vec3 uA[12]; uniform sampler2D uTex; uniform vec4 uTA; uniform vec4 uTB; uniform float uTexAmt; uniform vec2 uCv;
 out vec4 o;
 float sm(float a, float b, float x){ float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 float gs(vec3 p, vec3 a, float s){ vec3 d = p - a; return exp(-dot(d, d) / (s * s)); }
@@ -3815,6 +3811,8 @@ void main(){
   float neck = max(0.9 * sm(-0.1, -0.55, n.y) * sm(uA[5].y + 0.9, uA[5].y - 1.6, vO.y), sm(uA[5].y - 1.6, uA[5].y - 5.6, vO.y)); // the chin itself stays; only what lies beneath it dissolves
   a *= 1.0 - neck;
   col *= mix(1.0, 0.3 + 0.7 * sm(0.04, 0.9, n.z), uDk * (1.0 - rimUp)); // (not over the forehead, where it would make a dark band) // on a dark page the edges of the head sink into the black
+  { vec2 sp = gl_FragCoord.xy / uCv; float side = uFlip > 0.0 ? 1.0 - sp.x : sp.x, tp = 1.0 - sp.y; // dark page: where the head is cut by the screen's edges it fades to black instead
+    a *= mix(1.0, pow(sm(0.0, 0.2, side), 1.2) * pow(sm(0.0, 0.17, tp), 1.2), uDk); }
   col *= mix(1.0, 0.58, uDk); // (a dark page: the head is dimmed here, not by a filter that would have to redraw the whole canvas every frame)
   o = vec4(col * a, al * a);
 }`
@@ -3834,7 +3832,7 @@ void main(){
       const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p)
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p))
       S.gl = gl; S.canvas = c; S.fxc = f; S.fx = f.getContext('2d'); S.prog = p
-      for (const u of ['uA', 'uE', 'uE2', 'uE3', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uW', 'uDk', 'uTex', 'uTA', 'uTB', 'uTexAmt']) S.loc[u] = gl.getUniformLocation(p, u)
+      for (const u of ['uA', 'uE', 'uE2', 'uE3', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uW', 'uDk', 'uTex', 'uTA', 'uTB', 'uTexAmt', 'uCv']) S.loc[u] = gl.getUniformLocation(p, u)
       S.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, TEXD.w, TEXD.h, 0, gl.RG, gl.UNSIGNED_BYTE, new Uint8Array(TEXD.w * TEXD.h * 2).fill(100))
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
@@ -3866,9 +3864,9 @@ void main(){
       minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y)
     }
     const wide = W / H > 1.1
-    let sc = wide ? 1.08 * H / (maxY - minY) : Math.min(0.78 * H / (maxY - minY), 1.62 * W / (maxX - minX))
+    let sc = wide ? 1.08 * H / (maxY - minY) : Math.min(0.94 * H / (maxY - minY), 1.95 * W / (maxX - minX))
     // the head comes out of the top corner (the right one, or the left one in right-to-left languages), cropped by both edges
-    const ohX = wide ? 0.045 * W : 0.34 * W, ohY = wide ? 0.105 * H : 0.035 * H
+    const ohX = wide ? 0.045 * W : 0.46 * W, ohY = wide ? 0.105 * H : 0.035 * H
     const ox = flip > 0 ? W + ohX - maxX * sc : maxX * sc - ohX, oy = wide ? maxY * sc - ohY : 0.58 * H + ((maxY + minY) / 2) * sc // on a narrow screen the head sits in the middle of the screen, on the right
     S.place = { sc, ox, oy, flip, hx: ox + ((minX + maxX) / 2) * sc * flip, hy: oy - ((minY + maxY) / 2) * sc, rx: (maxX - minX) * sc * 1.25, ry: (maxY - minY) * sc * 1.1 }
     const q = S.place, g = 'radial-gradient(ellipse ' + Math.round(q.rx) + 'px ' + Math.round(q.ry) + 'px at ' + Math.round(q.hx) + 'px ' + Math.round(q.hy) + 'px, rgba(224,225,229,1) 0%, rgba(224,225,229,0.9) 50%, rgba(224,225,229,0) 100%)'
@@ -3915,7 +3913,7 @@ void main(){
     if (!init()) return false
     const t0 = performance.now()
     if (!S.built || (inp.know - S.builtConf >= 0.04 && now - S.builtAt > 9000)) { build(typeof inp.mean === 'function' ? inp.mean() : inp.mean, inp.know); S.t0 = S.t0 || now }
-    const gl = S.gl, W = inp.W, H = inp.H, dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+    const gl = S.gl, W = inp.W, H = inp.H, dpr = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.25 : 1.5)
     const fd = Math.min(window.devicePixelRatio || 1, 2) // the eye outlines get a finer canvas than the face
     if (S.W !== W || S.H !== H || S.dpr !== dpr || S.fd !== fd || !S.place || S.place.flip !== inp.flip) {
       S.W = W; S.H = H; S.dpr = dpr; S.fd = fd
@@ -3970,7 +3968,7 @@ void main(){
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.uniform1i(S.loc.uTex, 0)
     gl.uniform4f(S.loc.uTA, S.aff[0], S.aff[1], S.aff[2], S.aff[3]); gl.uniform4f(S.loc.uTB, TEXD.x0, TEXD.y0, TEXD.cell * TEXD.w, TEXD.cell * TEXD.h)
     gl.uniform1f(S.loc.uTexAmt, S.hasFace && S.texTarget ? S.texAmt : 0)
-    gl.uniform2f(S.loc.uRes, W, H); gl.uniform1f(S.loc.uFlip, inp.flip); gl.uniform1f(S.loc.uDk, inp.dark ? 1 : 0)
+    gl.uniform2f(S.loc.uCv, S.canvas.width, S.canvas.height); gl.uniform2f(S.loc.uRes, W, H); gl.uniform1f(S.loc.uFlip, inp.flip); gl.uniform1f(S.loc.uDk, inp.dark ? 1 : 0)
     // a little life: a slow, random, slight expression now and then, and the visitor's own smile is answered
     const X = S.ex || (S.ex = { v: [0, 0, 0, 0, 0, 0, 0, 0], tg: [0, 0, 0, 0, 0, 0, 0, 0], next: now + 2500, end: 0 })
     if (now > X.next) {
@@ -3996,8 +3994,8 @@ void main(){
     // the eyes: the visitor's own blinks (each eye, so a wink too) and wide eyes
     const UX = S.ux || (S.ux = { bl: [0, 0], ow: [0, 0], wide: 0 })
     // a camera's two eyes lean on each other (closing one lifts the other's reading a little): when they clearly differ it is a wink, and the open eye stays open
-    const bR = ue ? ue.blinkR : 0, bL = ue ? ue.blinkL : 0, asym = smooth(0.15, 0.45, Math.abs(bR - bL))
-    const bt = ue ? [clamp((bR < bL ? bR * (1 - asym) : bR) * 1.25, 0, 1), clamp((bL < bR ? bL * (1 - asym) : bL) * 1.25, 0, 1)] : [0, 0]
+    const bR = ue ? ue.blinkR : 0, bL = ue ? ue.blinkL : 0, asym = smooth(0.3, 0.6, Math.abs(bR - bL)), avg = (bR + bL) / 2, lid = (v) => smooth(0.42, 0.78, v) // only a clear blink closes an eye; small readings are ignored
+    const bt = ue ? [0, 1].map((q) => { const mine = q === 0 ? bR : bL, other = q === 0 ? bL : bR, both = lid(avg); return mine < other ? both * (1 - asym) : both + (lid(mine) - both) * asym }) : [0, 0] // two eyes close together (an even blink); one closes alone only when the difference is plain
     const ow = [bR < bL ? asym : 0, bL < bR ? asym : 0] // how clearly each eye is the one kept open
     for (let q = 0; q < 2; q++) { UX.bl[q] += (bt[q] - UX.bl[q]) * (1 - Math.exp(-dt * 30)); UX.ow = UX.ow || [0, 0]; UX.ow[q] += (ow[q] - UX.ow[q]) * (1 - Math.exp(-dt * 20)) }
     UX.wide += ((ue ? clamp(ue.wide * 1.6, 0, 1) : 0) - UX.wide) * (1 - Math.exp(-dt * 8))
@@ -4018,9 +4016,9 @@ void main(){
       const raw = S.geo.eyes[kk].map(proj)
       const ys0 = raw.map((p) => p[1]), c0 = (Math.min(...ys0) + Math.max(...ys0)) / 2
       const kept = 1 - 0.9 * UX.ow[kk === 'R' ? 0 : 1] // the eye that stays open in a wink is not squeezed by the squint
-      const sq = 1 - 0.2 * Math.max(0, S.ex.v[0]) * kept - 0.38 * S.ex.v[4] * kept - 0.3 * S.ex.v[6] * kept + 0.2 * UX.wide // a smile or a squint narrows the eyes a little, surprise widens them
+      const sq = 1 - 0.05 * Math.max(0, S.ex.v[0]) * kept - 0.09 * S.ex.v[4] * kept - 0.07 * S.ex.v[6] * kept + 0.05 * UX.wide // a smile or a squint narrows the eyes a little, surprise widens them
       const eo = ue ? Math.min(1 - UX.bl[kk === 'R' ? 0 : 1], wk) : open // with a face in front of the camera, each eye blinks as the visitor's does
-      const poly = raw.map((p) => [p[0], c0 + (0.8 * Math.max(0, S.ex.v[0]) + 0.9 * S.ex.v[4]) * kept + (p[1] - c0) * 1.3 * Math.max(0.06, eo) * sq])
+      const poly = raw.map((p) => [p[0], c0 + (0.2 * Math.max(0, S.ex.v[0]) + 0.25 * S.ex.v[4]) * kept + (p[1] - c0) * 1.3 * Math.max(0.06, eo) * sq])
       const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]), cxE = (Math.min(...xs) + Math.max(...xs)) / 2, cyE = (Math.min(...ys) + Math.max(...ys)) / 2, wE = Math.max(...xs) - Math.min(...xs)
       let lx = 0, ly = 0
       if (!ms) { if (now > (S.glanceAt || 0)) { S.glance = [(Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.5]; S.glanceAt = now + 900 + Math.random() * 2600 } lx = S.glance[0]; ly = S.glance[1] }
@@ -4341,14 +4339,14 @@ void main(){
   float f = (q.x * 0.75 - q.y * 0.55) + 0.95 * w1 + 0.7 * w2;
   float g = f * 3.3;
   float fw = max(fwidth(g), 1e-4), d = abs(fract(g) - 0.5);
-  float cov = clamp(uPx * 0.5 - d / fw + 0.5, 0.0, 1.0) * (1.0 - sm(0.3, 0.65, fw));
+  float cov = clamp((uPx * 0.5 - d / fw) / 1.5 + 0.5, 0.0, 1.0); cov = cov * cov * (3.0 - 2.0 * cov); cov *= 1.0 - sm(0.3, 0.65, fw); // a soft edge, a line that is wide enough to be smooth
   // lines come and go along their length, so the page keeps clear, quiet space
   float env = 0.4 + 0.6 * sm(-0.6, 0.6, sin(q.x * 0.85 + q.y * 1.25 + 1.7 + t * 2.4) * 0.6 + sin(q.x * 1.9 - q.y * 0.7 + t * 1.6) * 0.4);
   // drawn in from the side where the head is, hairline first
   vec2 hp = (p - uHead) * vec2(1.0, 1.0);
   float rv = uG - length(hp) * 0.75;
   float live = sm(0.0, 0.45, rv);
-  float a = cov * env * live * mix(0.36, 0.15, uDk);
+  float a = cov * env * live * mix(0.3, 0.12, uDk);
   vec3 lc = mix(vec3(0.42, 0.45, 0.56), vec3(1.0), uDk);
   o = vec4(lc * a, a);
 }`
@@ -4364,12 +4362,12 @@ void main(){
     requestAnimationFrame(draw)
     if (now - last < (coarse ? 42 : 33)) return // about 24 or 30 pictures a second is plenty for something this slow
     last = now
-    const cw = innerWidth, ch = innerHeight, sc = coarse ? 0.55 : 0.7 // a soft, small picture, stretched: the lines stay gentle
+    const cw = innerWidth, ch = innerHeight, sc = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 1.25) // sharp enough that the lines are smooth, not stair-stepped
     if (cw !== W || ch !== H) { W = cw; H = ch; c.width = Math.max(2, Math.round(cw * sc)); c.height = Math.max(2, Math.round(ch * sc)); gl.viewport(0, 0, c.width, c.height) }
     const t = calm ? 40 : (now - t0) / 1000, g = calm ? 3 : Math.min(3, (now - t0) / 2200)
     const narrow = cw / ch < 1.1, rtl = document.documentElement.dir === 'rtl'
     gl.uniform2f(U.uRes, c.width, c.height); gl.uniform1f(U.uT, t); gl.uniform1f(U.uG, g)
-    gl.uniform1f(U.uDk, document.documentElement.dataset.theme === 'dark' ? 1 : 0); gl.uniform1f(U.uPx, 1.25 * sc)
+    gl.uniform1f(U.uDk, document.documentElement.dataset.theme === 'dark' ? 1 : 0); gl.uniform1f(U.uPx, 2.1 * sc)
     gl.uniform2f(U.uHead, (rtl ? 0.1 : 0.9) * (cw / ch), narrow ? 0.45 : 0.6)
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3)
     c.style.opacity = '1'
