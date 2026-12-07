@@ -3720,6 +3720,9 @@ void main(){
   float top = clamp(sm(0.3, 0.92, n.y) * above * 1.15 + 0.5 * sm(uA[2].y + 3.0, uA[2].y + 7.0, vO.y) - 0.2 * streak * above, 0.0, 1.0);
   float rimUp = sm(uA[2].y - 1.0, uA[2].y + 2.5, vO.y); // from the brows upward the outline is soft: the edge dissolves over a wide band instead of ending in a line
   float a = mix(sm(0.0, 0.3, n.z), sm(0.02, 0.78, n.z), rimUp) * (1.0 - top);
+  // under the jaw and the neck: the underside of the head quietly dissolves, so no grey shadow hangs below the chin
+  float neck = max(0.92 * sm(-0.02, -0.5, n.y) * sm(uA[4].y - 1.0, uA[4].y - 4.0, vO.y), sm(uA[5].y - 0.6, uA[5].y - 4.6, vO.y));
+  a *= 1.0 - neck;
   o = vec4(col * a, al * a);
 }`
   const TEXD = { cell: 5, x0: -290, y0: -340, w: 116, h: 134 } // the same grid the memory keeps its picture of the face on
