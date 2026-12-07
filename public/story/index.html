@@ -3806,10 +3806,10 @@ void main(){
   float above = sm(uA[2].y + 0.2, uA[2].y + 3.5, vO.y);
   float top = clamp(sm(0.3, 0.92, n.y) * above * 1.15 + 0.5 * sm(uA[2].y + 3.0, uA[2].y + 7.0, vO.y) - 0.2 * streak * above, 0.0, 1.0);
   float rimLow = sm(uA[4].y + 1.0, uA[4].y - 3.0, vO.y); // and the same below the mouth: the far side of the jaw melts away instead of leaving a grey smear
-  top = max(top, uDk * 0.99 * pow(sm(uA[2].y - 1.2, uA[2].y + 7.5, vO.y), 1.0)); // on a dark page the forehead fades out along one long smooth gradient
+  top = mix(top, 0.99 * sm(uA[2].y - 1.2, uA[2].y + 7.5, vO.y), uDk); // on a dark page the forehead fades out along one long smooth gradient
   float rimUp = sm(uA[2].y - 1.0, uA[2].y + 2.5, vO.y); // from the brows upward the outline is soft: the edge dissolves over a wide band instead of ending in a line
-  float a = mix(mix(mix(sm(0.0, 0.3, n.z), sm(0.1, 0.78, n.z), uDk), mix(sm(0.04, 0.8, n.z), sm(0.12, 0.9, n.z), uDk), rimUp), sm(0.14, 0.96, n.z), rimLow) * (1.0 - top);
-  a *= mix(1.0, pow(sm(0.0, 1.0, n.z), 1.8), uDk * sm(uA[2].y - 3.0, uA[2].y + 1.5, vO.y)); // dark: the forehead's far curve melts away instead of ending in a crest
+  float a = mix(mix(mix(sm(0.0, 0.3, n.z), sm(0.1, 0.78, n.z), uDk), mix(sm(0.04, 0.8, n.z), sm(0.03, 0.32, n.z), uDk), rimUp), sm(0.14, 0.96, n.z), rimLow) * (1.0 - top);
+  a *= mix(1.0, sm(0.0, 0.3, n.z), uDk * sm(uA[2].y - 3.0, uA[2].y + 1.5, vO.y)); // dark: the forehead's far curve melts away instead of ending in a crest
   { float rj = sm(uA[4].y + 5.5, uA[4].y - 1.5, vO.y) * (1.0 - uDk); a = mix(a, a * pow(sm(0.0, 1.1, n.z), 0.9) * sm(0.0, 0.5, n.z), rj * 0.9); } // light: the whole jaw edge dissolves over a longer, softer ramp
   // under the jaw and the neck: the underside of the head quietly dissolves, so no grey shadow hangs below the chin
   float neck = max(0.9 * sm(-0.1, -0.55, n.y) * sm(uA[5].y + 0.9, uA[5].y - 1.6, vO.y), sm(uA[5].y - 1.6, uA[5].y - 5.6, vO.y)); // the chin itself stays; only what lies beneath it dissolves
@@ -3871,7 +3871,7 @@ void main(){
     let sc = wide ? 1.08 * H / (maxY - minY) : Math.min(0.94 * H / (maxY - minY), 1.95 * W / (maxX - minX))
     // the head comes out of the top corner (the right one, or the left one in right-to-left languages), cropped by both edges
     const ohX = wide ? 0.045 * W : 0.46 * W, ohY = wide ? 0.105 * H : 0.035 * H
-    const ox = flip > 0 ? W + ohX - maxX * sc : maxX * sc - ohX, oy = wide ? maxY * sc - ohY : 0.58 * H + ((maxY + minY) / 2) * sc // on a narrow screen the head sits in the middle of the screen, on the right
+    const ox = flip > 0 ? W + ohX - maxX * sc : maxX * sc - ohX, oy = wide ? maxY * sc - ohY : 0.5 * H + ((maxY + minY) / 2) * sc // on a narrow screen the head sits in the middle of the screen, on the right
     S.place = { sc, ox, oy, flip, hx: ox + ((minX + maxX) / 2) * sc * flip, hy: oy - ((minY + maxY) / 2) * sc, rx: (maxX - minX) * sc * 1.25, ry: (maxY - minY) * sc * 1.1 }
     const q = S.place, g = 'radial-gradient(ellipse ' + Math.round(q.rx) + 'px ' + Math.round(q.ry) + 'px at ' + Math.round(q.hx) + 'px ' + Math.round(q.hy) + 'px, rgba(224,225,229,1) 0%, rgba(224,225,229,0.9) 50%, rgba(224,225,229,0) 100%)'
     S.haze.style.background = g
@@ -4350,7 +4350,8 @@ void main(){
   vec2 hp = (p - uHead) * vec2(1.0, 1.0);
   float rv = uG - length(hp) * 0.75;
   float live = sm(0.0, 0.45, rv);
-  float a = cov * env * live * mix(0.3, 0.12, uDk);
+  float hd = length((p - uHead) / vec2(0.46, 0.66)); // the lines keep clear of the head itself
+  float a = cov * env * live * sm(0.8, 1.3, hd) * mix(0.3, 0.12, uDk);
   vec3 lc = mix(vec3(0.42, 0.45, 0.56), vec3(1.0), uDk);
   o = vec4(lc * a, a);
 }`
@@ -4372,7 +4373,7 @@ void main(){
     const narrow = cw / ch < 1.1, rtl = document.documentElement.dir === 'rtl'
     gl.uniform2f(U.uRes, c.width, c.height); gl.uniform1f(U.uT, t); gl.uniform1f(U.uG, g)
     gl.uniform1f(U.uDk, document.documentElement.dataset.theme === 'dark' ? 1 : 0); gl.uniform1f(U.uPx, 2.1 * sc)
-    gl.uniform2f(U.uHead, (rtl ? 0.1 : 0.9) * (cw / ch), narrow ? 0.45 : 0.6)
+    gl.uniform2f(U.uHead, (rtl ? 0.1 : 0.9) * (cw / ch), narrow ? 0.52 : 0.6)
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3)
     c.style.opacity = '1'
   }
