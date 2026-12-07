@@ -85,6 +85,7 @@
   /* the head: fine contour lines on a smooth 3D surface, drawn by the graphics card */
   #head, #headfx, #headbg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 2.6s ease-out; -webkit-mask-image: linear-gradient(#000 80%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(#000 80%, rgba(0,0,0,0) 100%); }
   #headbg { -webkit-mask-image: none; mask-image: none; }
+  #head, #headfx { transition-duration: 1.2s; }
   #wash { position: fixed; inset: 0; pointer-events: none; background: rgba(192,193,198,.62); }
   html[data-theme="dark"] #wash { background: rgba(192,193,198,.34); }
   body[data-away="true"] #head, body[data-away="true"] #headfx, body[data-away="true"] #headbg { opacity: 0 !important; transition-duration: .5s; }
@@ -3649,7 +3650,7 @@ void main(){
   const FS = `#version 300 es
 precision highp float;
 in vec3 vP; in vec3 vN; in float vAO; in vec3 vO;
-uniform vec4 uL; uniform vec4 uM; uniform float uFlip;
+uniform vec4 uL; uniform vec4 uM; uniform float uFlip; uniform float uW;
 uniform vec3 uA[12]; uniform sampler2D uTex; uniform vec4 uTA; uniform vec4 uTB; uniform float uTexAmt;
 out vec4 o;
 float sm(float a, float b, float x){ float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
@@ -3673,15 +3674,21 @@ void main(){
   float f = (vP.z + uL.y * vP.y + 0.12 * vP.x * uFlip) / uL.x + uL.z;
   float fw = max(fwidth(f), 1e-4);
   float d = abs(fract(f) - 0.5);
-  float half_ = (0.04 + uM.z * pow(lb, 1.4)) * (1.0 - 0.4 * hs);
+  // being drawn: the lines are traced outwards from between the eyes, hairlines first, then they thicken and the soft tone fills in behind them
+  vec3 ce = 0.5 * (uA[10] + uA[11]);
+  float dd = length((vO - ce) * vec3(1.0, 0.85, 0.6)) / 11.0;
+  float rv = uW - dd * 0.95 - 0.1 * (0.5 + 0.5 * sin(vO.x * 0.9 + vO.y * 1.3));
+  float q = sm(0.0, 0.34, rv);
+  float half_ = (0.04 + uM.z * pow(lb, 1.4)) * (1.0 - 0.4 * hs) * mix(0.1, 1.0, q);
   float cov = clamp((half_ - d) / (fw * 1.7) + 0.5, 0.0, 1.0);
   cov = cov * cov * (3.0 - 2.0 * cov);
   cov = mix(cov, clamp(half_ * 2.0, 0.0, 1.0), sm(0.7, 1.4, fw)); // lines too fine to see melt into an even tone
-  float la = cov * (0.8 + 0.2 * lb) * (1.0 - 0.3 * hs), ba = 0.55 + 0.3 * lb;
+  float la = cov * (0.8 + 0.2 * lb) * (1.0 - 0.3 * hs) * sm(0.0, 0.3, rv), ba = (0.55 + 0.3 * lb) * sm(0.12, 1.0, q);
   vec3 lc = vec3(0.97, 0.97, 0.96), bc = vec3(0.64, 0.65, 0.69) * (0.5 + 0.5 * lb) * (1.0 - 0.45 * hs);
   float al = la + ba * (1.0 - la);
   vec3 col = lc * la + bc * ba * (1.0 - la);
   col *= 1.0 - 0.14 * hs; // and a touch of shade over all of it
+  col += vec3(0.16) * (q * (1.0 - q) * 4.0) * la; // a soft glow rides the front where the lines are being drawn
   // above the hairline the head dissolves into the haze, a little streaky, like hair, instead of ending in a bright dome
   float streak = 0.5 + 0.5 * sin(f * 2.7 + vO.x * 1.9);
   float above = sm(uA[2].y + 0.2, uA[2].y + 3.5, vO.y);
@@ -3705,7 +3712,7 @@ void main(){
       const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p)
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p))
       S.gl = gl; S.canvas = c; S.fxc = f; S.fx = f.getContext('2d'); S.prog = p
-      for (const u of ['uA', 'uE', 'uE2', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uTex', 'uTA', 'uTB', 'uTexAmt']) S.loc[u] = gl.getUniformLocation(p, u)
+      for (const u of ['uA', 'uE', 'uE2', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uW', 'uTex', 'uTA', 'uTB', 'uTexAmt']) S.loc[u] = gl.getUniformLocation(p, u)
       S.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, TEXD.w, TEXD.h, 0, gl.RG, gl.UNSIGNED_BYTE, new Uint8Array(TEXD.w * TEXD.h * 2).fill(100))
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
@@ -3771,7 +3778,7 @@ void main(){
   // in: { on, mean, conf, dark, flip, W, H, now, pose:{has,t,turn,nod}, mouse:{x,y,t}, calm, alpha }
   function frame(inp) {
     const now = inp.now
-    if (!inp.on) { if (S.canvas) { S.canvas.style.opacity = '0'; S.fxc.style.opacity = '0'; S.haze.style.opacity = '0' } S.wake = 0; return false }
+    if (!inp.on) { if (S.canvas) { S.canvas.style.opacity = '0'; S.fxc.style.opacity = '0'; S.haze.style.opacity = '0' } S.wake = 0; S.grow = 0; return false }
     if (!init()) return false
     const t0 = performance.now()
     if (!S.built || (inp.know - S.builtConf >= 0.04 && now - S.builtAt > 15000)) { build(typeof inp.mean === 'function' ? inp.mean() : inp.mean, inp.know); S.t0 = S.t0 || now }
@@ -3813,7 +3820,7 @@ void main(){
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     gl.useProgram(S.prog); gl.bindVertexArray(S.vao)
     gl.uniformMatrix3fv(S.loc.uR, false, R)
-    gl.uniform4f(S.loc.uS, pl.sc * (1 + 0.003 * br * k), ox, oy, inp.flip)
+    gl.uniform4f(S.loc.uS, pl.sc * (1 + 0.003 * br * k) * (0.955 + 0.045 * smooth(0, 0.8, S.grow || 0)), ox, oy, inp.flip)
     // what has been learned of your face keeps arriving: the picture eases toward it
     if (now - (S.texPoll || 0) > 4000) { S.texPoll = now; const T = typeof inp.tex === 'function' ? inp.tex() : inp.tex; if (T && T.tex) S.texTarget = highpass(T) }
     if (S.texTarget) {
@@ -3857,6 +3864,7 @@ void main(){
     gl.uniform3fv(S.loc.uA, S.geo.anch); gl.uniform4f(S.loc.uE, X.v[0], X.v[1], X.v[2], X.v[3]); gl.uniform4f(S.loc.uE2, X.v[4], X.v[5], 0, 0)
     gl.uniform4f(S.loc.uL, 4.2 / pl.sc, -0.5, k * (0.035 * t + 0.1 * br), 1)
     gl.uniform4f(S.loc.uM, 0.5, 0.95, 0.3, 0)
+    S.grow = Math.min(1, (S.grow || 0) + dt / 6.5); gl.uniform1f(S.loc.uW, S.grow * S.grow * (3 - 2 * S.grow) * 2.0) // the face is drawn in over a few seconds
     gl.drawElements(gl.TRIANGLES, S.nidx, gl.UNSIGNED_INT, 0)
     // the eyes
     const fx = S.fx; fx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.clearRect(0, 0, W, H)
@@ -3864,8 +3872,8 @@ void main(){
     if (!S.blinkAt) S.blinkAt = now + 2200
     let open = 1
     if (now >= S.blinkAt) { const bt = now - S.blinkAt; if (bt < 90) open = 1 - bt / 90; else if (bt < 135) open = 0; else if (bt < 245) open = (bt - 135) / 110; else S.blinkAt = now + 2600 + Math.random() * 4400 }
-    S.wake = Math.min(1, S.wake + dt / 2.4); const wk = S.wake * S.wake * (3 - 2 * S.wake); open = Math.min(open, wk)
-    for (const kk of ['R', 'L']) {
+    const wk = smooth(0.5, 0.92, S.grow || 0); open = Math.min(open, wk) // the eyes open once the face has formed
+    for (const kk of (S.grow || 0) < 0.42 ? [] : ['R', 'L']) {
       const raw = S.geo.eyes[kk].map(proj)
       const ys0 = raw.map((p) => p[1]), c0 = (Math.min(...ys0) + Math.max(...ys0)) / 2
       const sq = 1 - 0.2 * Math.max(0, S.ex.v[0]) - 0.38 * S.ex.v[4] + 0.2 * UX.wide // a smile or a squint narrows the eyes a little, surprise widens them
