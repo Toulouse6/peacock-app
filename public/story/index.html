@@ -48,7 +48,7 @@
   #story { position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; transition: opacity .7s ease; }
   #story::-webkit-scrollbar { display: none; }
   .slide { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex; align-items: center; padding: 0 var(--pad); }
-  .slide { transform-origin: 50% 50%; will-change: transform, opacity, filter; }
+  .slide { transform-origin: 50% 50%; will-change: transform, opacity; }
   .slide__in { width: 100%; }
   .slide.out { visibility: hidden; pointer-events: none; }
   #tail { height: 60vh; }
@@ -91,8 +91,6 @@
   html[data-theme="dark"], html[data-theme="dark"] body { --bg: #000; background: #000; }
   html[data-theme="dark"] #wash { background: transparent; }
   html[data-theme="dark"] #headbg { display: none; }
-  html[data-theme="dark"] #head { filter: brightness(.58); }
-  html[data-theme="dark"] #headfx { filter: invert(1); }
   #wash { position: fixed; inset: 0; pointer-events: none; background: rgba(230,231,235,.6); }
   body[data-away="true"] #head, body[data-away="true"] #headfx, body[data-away="true"] #headbg { opacity: 0 !important; transition-duration: .5s; }
 
@@ -765,7 +763,22 @@ function scrollToIdx(n, instant) {
   const far = Math.abs(sec.offsetTop - track.scrollTop)
   state.scrollUntil = instant ? 0 : performance.now() + Math.min(3500, 700 + far * 0.35) // a long scroll takes longer: until it ends, we are the ones scrolling
   state.restTop = sec.offsetTop
+  cancelAnimationFrame(glideId)
+  if (coarse && !instant && !matchMedia('(prefers-reduced-motion: reduce)').matches) { glide(sec.offsetTop); return }
   track.scrollTo({ top: sec.offsetTop, behavior: instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+}
+// on a phone the page glides on its own clock (the browser's smooth scrolling stutters when a finger has just let go, and fights with it)
+let glideId = 0
+function glide(to) {
+  const from = track.scrollTop, d = to - from
+  if (Math.abs(d) < 1) return
+  const t0 = performance.now(), dur = Math.min(720, 420 + Math.abs(d) * 0.12)
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3) // eases out: it carries on from the swipe and settles gently
+    track.scrollTop = from + d * e
+    if (k < 1) glideId = requestAnimationFrame(step)
+  }
+  glideId = requestAnimationFrame(step)
 }
 
 // when you scroll by hand, whichever section is in the middle of the screen is the one you are on
@@ -773,16 +786,17 @@ let scrollTick = false
 // going deeper, not scrolling down: each idea holds still in the middle of the screen while the page moves, the one you leave rushes towards you and dissolves, the next one arrives out of the distance; going back runs it in reverse
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let depthTick = false
+const coarse = matchMedia('(pointer: coarse)').matches // a phone or a tablet: a finger, not a mouse
 function depth() {
   depthTick = false
   const vh = track.clientHeight || innerHeight, top = track.scrollTop
   for (const sec of sections()) {
     const p = (sec.offsetTop - top) / vh // 0: here, 1: one idea ahead (further in), -1: one idea behind
     if (calmMotion.matches || Math.abs(p) > 1.4) { sec.style.transform = ''; sec.style.opacity = ''; sec.style.filter = ''; sec.classList.toggle('out', !calmMotion.matches); continue }
-    const a = Math.abs(p), o = Math.max(0, 1 - a * 1.7), s = p < 0 ? 1 + 0.75 * a : 1 - 0.32 * Math.min(a, 1)
+    const a = Math.abs(p), o = Math.max(0, 1 - a * (coarse ? 1.5 : 1.7)), s = p < 0 ? 1 + (coarse ? 0.45 : 0.75) * a : 1 - 0.32 * Math.min(a, 1)
     sec.classList.toggle('out', o < 0.02)
     sec.style.opacity = o.toFixed(3)
-    sec.style.filter = a < 0.01 ? '' : 'blur(' + (a * 16).toFixed(1) + 'px)'
+    if (!coarse) sec.style.filter = a < 0.01 ? '' : 'blur(' + (a * 16).toFixed(1) + 'px)' // (a blur that changes with every frame is far too heavy for a phone)
     sec.style.transform = 'translate3d(0,' + (-p * vh).toFixed(1) + 'px,0) scale(' + s.toFixed(4) + ')' // the translation cancels the scrolling: only the zoom is seen
   }
 }
@@ -834,6 +848,46 @@ addEventListener('pointermove', (ev) => {
   state.userAt = now
   track.scrollTop = drag.top - dy * 0.96
 })
+// a finger: the page follows it, and on letting go it goes on to the next or the previous idea (a tall section is read where it is, by scrolling)
+let tdrag = null
+if (coarse) {
+  track.addEventListener('touchstart', (ev) => {
+    tdrag = null
+    if (!state.began || ev.touches.length !== 1 || ev.target.closest('button, a, input, select, textarea, label, [role="switch"], .panel, .help')) return
+    const cur = sections()[state.idx]
+    if (cur && cur.offsetHeight > track.clientHeight + 4) return
+    cancelAnimationFrame(glideId)
+    const t = ev.touches[0]
+    tdrag = { x: t.clientX, y: t.clientY, top: track.scrollTop, lastY: t.clientY, lastT: performance.now(), v: 0, moved: false }
+  }, { passive: true })
+  track.addEventListener('touchmove', (ev) => {
+    if (!tdrag) return
+    const t = ev.touches[0], dy = t.clientY - tdrag.y, dx = t.clientX - tdrag.x
+    if (!tdrag.moved) {
+      if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return
+      if (Math.abs(dx) > Math.abs(dy)) { tdrag = null; return }
+      tdrag.moved = true; state.dragging = true; state.scrollUntil = 0
+    }
+    ev.preventDefault()
+    const now = performance.now(), dt = Math.max(1, now - tdrag.lastT)
+    tdrag.v = 0.7 * tdrag.v + 0.3 * ((t.clientY - tdrag.lastY) / dt); tdrag.lastY = t.clientY; tdrag.lastT = now
+    state.userAt = now
+    track.scrollTop = tdrag.top - dy
+  }, { passive: false })
+  const tEnd = () => {
+    const d = tdrag; tdrag = null
+    if (!d || !d.moved) return
+    state.dragging = false
+    const dy = d.lastY - d.y, pace = d.v
+    let k = state.idx
+    if (dy < -track.clientHeight * 0.12 || pace < -0.3) k = state.idx + 1
+    else if (dy > track.clientHeight * 0.12 || pace > 0.3) k = state.idx - 1
+    if (k >= sections().length && buildAhead()) { /* a new section was built below */ }
+    k = Math.max(0, Math.min(sections().length - 1, k))
+    if (k !== state.idx) { state.voiceUsed = true; focusIdx(k, true) } else scrollToIdx(k)
+  }
+  track.addEventListener('touchend', tEnd, { passive: true }); track.addEventListener('touchcancel', tEnd, { passive: true })
+}
 const endDrag = (ev) => {
   if (!drag || (ev && ev.pointerId !== drag.id)) return
   const d = drag; drag = null
@@ -3761,6 +3815,7 @@ void main(){
   float neck = max(0.9 * sm(-0.1, -0.55, n.y) * sm(uA[5].y + 0.9, uA[5].y - 1.6, vO.y), sm(uA[5].y - 1.6, uA[5].y - 5.6, vO.y)); // the chin itself stays; only what lies beneath it dissolves
   a *= 1.0 - neck;
   col *= mix(1.0, 0.3 + 0.7 * sm(0.04, 0.9, n.z), uDk * (1.0 - rimUp)); // (not over the forehead, where it would make a dark band) // on a dark page the edges of the head sink into the black
+  col *= mix(1.0, 0.58, uDk); // (a dark page: the head is dimmed here, not by a filter that would have to redraw the whole canvas every frame)
   o = vec4(col * a, al * a);
 }`
   const TEXD = { cell: 5, x0: -290, y0: -340, w: 116, h: 134 } // the same grid the memory keeps its picture of the face on
@@ -3811,7 +3866,7 @@ void main(){
       minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y)
     }
     const wide = W / H > 1.1
-    let sc = wide ? 1.08 * H / (maxY - minY) : Math.min(0.64 * H / (maxY - minY), 1.4 * W / (maxX - minX))
+    let sc = wide ? 1.08 * H / (maxY - minY) : Math.min(0.78 * H / (maxY - minY), 1.62 * W / (maxX - minX))
     // the head comes out of the top corner (the right one, or the left one in right-to-left languages), cropped by both edges
     const ohX = wide ? 0.045 * W : 0.05 * W, ohY = wide ? 0.105 * H : 0.035 * H
     const ox = flip > 0 ? W + ohX - maxX * sc : maxX * sc - ohX, oy = wide ? maxY * sc - ohY : 0.58 * H + ((maxY + minY) / 2) * sc // on a narrow screen the head sits in the middle of the screen, on the right
@@ -3953,6 +4008,7 @@ void main(){
     gl.drawElements(gl.TRIANGLES, S.nidx, gl.UNSIGNED_INT, 0)
     // the eyes
     const fx = S.fx; fx.setTransform(fd, 0, 0, fd, 0, 0); fx.clearRect(0, 0, W, H)
+    const EC = document.documentElement.getAttribute('data-theme') === 'dark' ? '0,0,0' : '255,255,255' // the eyes are drawn in the colour that shows on the page
     const proj = (p) => { const x = R[0] * p[0] + R[3] * p[1] + R[6] * p[2], y = R[1] * p[0] + R[4] * p[1] + R[7] * p[2]; return [ox + x * pl.sc * inp.flip, oy - y * pl.sc] }
     if (!S.blinkAt) S.blinkAt = now + 2200
     let open = 1
@@ -3975,18 +4031,18 @@ void main(){
       const curve = (pts, closed) => { const n = pts.length, g = (i) => (closed ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))]); fx.moveTo(pts[0][0], pts[0][1]); const m = closed ? n : n - 1
         for (let i = 0; i < m; i++) { const a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2); fx.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, c[0], c[1]) } if (closed) fx.closePath() }
       fx.save(); fx.beginPath(); curve(poly, true); fx.clip()
-      { const gr = fx.createRadialGradient(ex, ey, ir * 0.15, ex, ey, ir * 1.05); gr.addColorStop(0, 'rgba(255,255,255,0.05)'); gr.addColorStop(0.7, 'rgba(255,255,255,0.28)'); gr.addColorStop(1, 'rgba(255,255,255,0.45)') // a luminous iris, hollow in the middle
+      { const gr = fx.createRadialGradient(ex, ey, ir * 0.15, ex, ey, ir * 1.05); gr.addColorStop(0, 'rgba(' + EC + ',0.05)'); gr.addColorStop(0.7, 'rgba(' + EC + ',0.28)'); gr.addColorStop(1, 'rgba(' + EC + ',0.45)') // a luminous iris, hollow in the middle
         fx.fillStyle = gr; fx.beginPath(); fx.arc(ex, ey, ir * 1.05, 0, 7); fx.fill() }
-      fx.strokeStyle = 'rgba(255,255,255,0.55)'; fx.lineWidth = 0.9; fx.beginPath(); fx.arc(ex, ey, ir * 1.05, 0, 7); fx.stroke()
-      fx.strokeStyle = 'rgba(255,255,255,0.3)'; fx.lineWidth = 0.7; fx.beginPath(); fx.arc(ex, ey, ir * 0.45, 0, 7); fx.stroke()
-      fx.fillStyle = 'rgba(255,255,255,0.9)'; fx.beginPath(); fx.arc(ex - ir * 0.32, ey - ir * 0.34, ir * 0.14, 0, 7); fx.fill()
+      fx.strokeStyle = 'rgba(' + EC + ',0.55)'; fx.lineWidth = 0.9; fx.beginPath(); fx.arc(ex, ey, ir * 1.05, 0, 7); fx.stroke()
+      fx.strokeStyle = 'rgba(' + EC + ',0.3)'; fx.lineWidth = 0.7; fx.beginPath(); fx.arc(ex, ey, ir * 0.45, 0, 7); fx.stroke()
+      fx.fillStyle = 'rgba(' + EC + ',0.9)'; fx.beginPath(); fx.arc(ex - ir * 0.32, ey - ir * 0.34, ir * 0.14, 0, 7); fx.fill()
       fx.restore()
       // the lids: a fine line below, a stronger one above
       fx.save(); fx.globalAlpha = document.documentElement.getAttribute('data-theme') === 'dark' ? 0.38 : 0.8; fx.lineJoin = 'round'; fx.lineCap = 'round'; // the lid lines sit back a little, more so in dark mode
-       fx.shadowColor = 'rgba(255,255,255,0.4)'; fx.shadowBlur = 5
+       fx.shadowColor = 'rgba(' + EC + ',0.4)'; fx.shadowBlur = 5
       const path = (pts) => { fx.beginPath(); curve(pts, false); fx.stroke() }
-      fx.strokeStyle = 'rgba(255,255,255,0.5)'; fx.lineWidth = 1.0; path(poly.slice(0, 9))
-      fx.strokeStyle = 'rgba(255,255,255,0.85)'; fx.lineWidth = 1.6; path(poly.slice(8).concat([poly[0]]))
+      fx.strokeStyle = 'rgba(' + EC + ',0.5)'; fx.lineWidth = 1.0; path(poly.slice(0, 9))
+      fx.strokeStyle = 'rgba(' + EC + ',0.85)'; fx.lineWidth = 1.6; path(poly.slice(8).concat([poly[0]]))
       fx.restore()
     }
     S.canvas.style.opacity = String(inp.alpha); S.fxc.style.opacity = String(inp.alpha); S.haze.style.opacity = String(inp.alpha)
