@@ -91,7 +91,7 @@
   html[data-theme="dark"], html[data-theme="dark"] body { --bg: #000; background: #000; }
   html[data-theme="dark"] #wash { background: transparent; }
   html[data-theme="dark"] #headbg { display: none; }
-  html[data-theme="dark"] #head { filter: brightness(.78); }
+  html[data-theme="dark"] #head { filter: brightness(.58); }
   html[data-theme="dark"] #headfx { filter: invert(1); }
   #wash { position: fixed; inset: 0; pointer-events: none; background: rgba(230,231,235,.6); }
   body[data-away="true"] #head, body[data-away="true"] #headfx, body[data-away="true"] #headbg { opacity: 0 !important; transition-duration: .5s; }
@@ -3933,9 +3933,12 @@ void main(){
     const rate = ue ? 7 : 1
     for (let q = 0; q < 8; q++) X.v[q] += (X.tg[q] - X.v[q]) * (1 - Math.exp(-dt * rate * (X.tg[q] > X.v[q] ? 1.8 : 0.9)))
     // the eyes: the visitor's own blinks (each eye, so a wink too) and wide eyes
-    const UX = S.ux || (S.ux = { bl: [0, 0], wide: 0 })
-    const bt = ue ? [clamp(ue.blinkR * 1.25, 0, 1), clamp(ue.blinkL * 1.25, 0, 1)] : [0, 0]
-    for (let q = 0; q < 2; q++) UX.bl[q] += (bt[q] - UX.bl[q]) * (1 - Math.exp(-dt * 30))
+    const UX = S.ux || (S.ux = { bl: [0, 0], ow: [0, 0], wide: 0 })
+    // a camera's two eyes lean on each other (closing one lifts the other's reading a little): when they clearly differ it is a wink, and the open eye stays open
+    const bR = ue ? ue.blinkR : 0, bL = ue ? ue.blinkL : 0, asym = smooth(0.15, 0.45, Math.abs(bR - bL))
+    const bt = ue ? [clamp((bR < bL ? bR * (1 - asym) : bR) * 1.25, 0, 1), clamp((bL < bR ? bL * (1 - asym) : bL) * 1.25, 0, 1)] : [0, 0]
+    const ow = [bR < bL ? asym : 0, bL < bR ? asym : 0] // how clearly each eye is the one kept open
+    for (let q = 0; q < 2; q++) { UX.bl[q] += (bt[q] - UX.bl[q]) * (1 - Math.exp(-dt * 30)); UX.ow = UX.ow || [0, 0]; UX.ow[q] += (ow[q] - UX.ow[q]) * (1 - Math.exp(-dt * 20)) }
     UX.wide += ((ue ? clamp(ue.wide * 1.6, 0, 1) : 0) - UX.wide) * (1 - Math.exp(-dt * 8))
     gl.uniform3fv(S.loc.uA, S.geo.anch); gl.uniform4f(S.loc.uE, X.v[0], X.v[1], X.v[2], X.v[3]); gl.uniform4f(S.loc.uE2, X.v[4], X.v[5], X.v[6], 0); gl.uniform4f(S.loc.uE3, X.v[7], 0, 0, 0)
     gl.uniform4f(S.loc.uL, 4.2 / pl.sc, -0.5, k * (0.035 * t + 0.1 * br), 1)
@@ -3952,9 +3955,10 @@ void main(){
     for (const kk of (S.grow || 0) < 0.42 ? [] : ['R', 'L']) {
       const raw = S.geo.eyes[kk].map(proj)
       const ys0 = raw.map((p) => p[1]), c0 = (Math.min(...ys0) + Math.max(...ys0)) / 2
-      const sq = 1 - 0.2 * Math.max(0, S.ex.v[0]) - 0.38 * S.ex.v[4] - 0.3 * S.ex.v[6] + 0.2 * UX.wide // a smile or a squint narrows the eyes a little, surprise widens them
+      const kept = 1 - 0.9 * UX.ow[kk === 'R' ? 0 : 1] // the eye that stays open in a wink is not squeezed by the squint
+      const sq = 1 - 0.2 * Math.max(0, S.ex.v[0]) * kept - 0.38 * S.ex.v[4] * kept - 0.3 * S.ex.v[6] * kept + 0.2 * UX.wide // a smile or a squint narrows the eyes a little, surprise widens them
       const eo = ue ? Math.min(1 - UX.bl[kk === 'R' ? 0 : 1], wk) : open // with a face in front of the camera, each eye blinks as the visitor's does
-      const poly = raw.map((p) => [p[0], c0 + 0.8 * Math.max(0, S.ex.v[0]) + 0.9 * S.ex.v[4] + (p[1] - c0) * 1.3 * Math.max(0.06, eo) * sq])
+      const poly = raw.map((p) => [p[0], c0 + (0.8 * Math.max(0, S.ex.v[0]) + 0.9 * S.ex.v[4]) * kept + (p[1] - c0) * 1.3 * Math.max(0.06, eo) * sq])
       const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]), cxE = (Math.min(...xs) + Math.max(...xs)) / 2, cyE = (Math.min(...ys) + Math.max(...ys)) / 2, wE = Math.max(...xs) - Math.min(...xs)
       let lx = 0, ly = 0
       if (!ms) { if (now > (S.glanceAt || 0)) { S.glance = [(Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.5]; S.glanceAt = now + 900 + Math.random() * 2600 } lx = S.glance[0]; ly = S.glance[1] }
