@@ -3512,6 +3512,10 @@ const Head = (() => {
     const rs = box(r, gw, gh, 2, 2)
     for (let k = 0; k < r.length; k++) r[k] = M[k] ? r[k] * 0.55 + rs[k] * 0.45 : rs[k]
     { const rr = box(r, gw, gh, 4, 2); for (let k = 0; k < r.length; k++) r[k] = r[k] * 0.65 + rr[k] * 0.35 } // a touch smoother: no ledges
+    { // the forehead's relief eases into the smooth skull above the brows, so there is no ledge where the face mesh ends
+      const heavy = box(r, gw, gh, 10, 3)
+      for (let k = 0; k < r.length; k++) { const ph = PH0 + Math.floor(k / gw) * GS, w = smooth(24, 46, ph); r[k] = r[k] * (1 - w) + heavy[k] * w }
+    }
     const blur = box(r, gw, gh, 6, 2), fine = box(r, gw, gh, 2, 2)
     return { gw, gh, TH0, PH0, GS, r, ao: new Float32Array(r.map((v, k) => 0.6 * (blur[k] - v) + 1.4 * (fine[k] - v))) }
   }
@@ -3655,7 +3659,8 @@ void main(){
   col *= 1.0 - 0.14 * hs; // and a touch of shade over all of it
   // above the hairline the head dissolves into the haze, a little streaky, like hair, instead of ending in a bright dome
   float streak = 0.5 + 0.5 * sin(f * 2.7 + vO.x * 1.9);
-  float top = clamp(sm(uA[2].y + 2.0, uA[2].y + 6.8, vO.y) * 1.3 - 0.3 * streak * sm(uA[2].y + 2.0, uA[2].y + 5.0, vO.y), 0.0, 1.0);
+  float above = sm(uA[2].y + 0.2, uA[2].y + 3.5, vO.y);
+  float top = clamp(sm(0.3, 0.92, n.y) * above * 1.15 + 0.35 * sm(uA[2].y + 3.0, uA[2].y + 7.0, vO.y) - 0.2 * streak * above, 0.0, 1.0);
   float a = sm(0.0, 0.3, n.z) * (1.0 - top);
   o = vec4(col * a, al * a);
 }`
