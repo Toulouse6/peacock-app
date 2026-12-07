@@ -82,8 +82,8 @@
   #art { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
   body[data-away="true"] #art { opacity: 0 !important; }
   /* the head: fine contour lines on a smooth 3D surface, drawn by the graphics card */
-  #head, #headfx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 2.6s ease-out; -webkit-mask-image: linear-gradient(#000 80%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(#000 80%, rgba(0,0,0,0) 100%); }
-  body[data-away="true"] #head, body[data-away="true"] #headfx { opacity: 0 !important; transition-duration: .5s; }
+  #head, #headfx, #headbg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 2.6s ease-out; -webkit-mask-image: linear-gradient(#000 80%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(#000 80%, rgba(0,0,0,0) 100%); }
+  body[data-away="true"] #head, body[data-away="true"] #headfx, body[data-away="true"] #headbg { opacity: 0 !important; transition-duration: .5s; }
 
   /* privacy: when you look away, the words go */
   body[data-away="true"] #story { opacity: 0; transition-duration: .5s; }
@@ -3404,7 +3404,7 @@ const Portrait = {
     if (this.unsaved && performance.now() - this.lastSave > TUNE.saveMs) this.save() // what it has learned is kept, every half minute and whenever you leave
     const on = !!(cfg && cfg.portrait && state.began && !state.away && state.cam === 'on' && this.ready())
     // the head is drawn as fine contour lines by the graphics card; the older brush portrait only steps in if the card cannot do it
-    if (Head.frame({ on, mean: () => this.view(0, 0), conf: this.confidence(), dark: document.documentElement.dataset.theme === 'dark', flip: cfg && cfg.dir === 'rtl' ? -1 : 1, W: innerWidth, H: innerHeight, now: performance.now(), pose: this.pose, mouse: this.mouse, calm: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), alpha: 1 })) { this.el.style.opacity = '0'; return }
+    if (Head.frame({ on, mean: () => this.view(0, 0), know: 1 - Math.exp(-this.total / 2500), tex: () => this.texFor(0, 0), dark: document.documentElement.dataset.theme === 'dark', flip: cfg && cfg.dir === 'rtl' ? -1 : 1, W: innerWidth, H: innerHeight, now: performance.now(), pose: this.pose, mouse: this.mouse, calm: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), alpha: 0.92 })) { this.el.style.opacity = '0'; return }
     const p = this.preset
     // the face grows out of the background: unseen while it is made, then it comes up slowly out of a haze, a little smaller at first, and settles
     const now0 = performance.now()
@@ -3447,9 +3447,10 @@ const Head = (() => {
   const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
   const C = [0, 1.6, -4.2], RAD = [8.2, 10.6, 9.4]
   const dirOf = (th, ph) => [Math.cos(ph) * Math.sin(th), Math.sin(ph), Math.cos(ph) * Math.cos(th)]
+  let SK = 1 // the head is as wide as the face the camera has seen
   const skull = (d) => {
     const yy = C[1] + d[1] * 8, taper = 1 - 0.3 * smooth(-1, -9, yy)
-    return 1 / Math.sqrt((d[0] / (RAD[0] * taper)) ** 2 + (d[1] / RAD[1]) ** 2 + (d[2] / (RAD[2] * (0.92 + 0.08 * taper))) ** 2)
+    return 1 / Math.sqrt((d[0] / (RAD[0] * SK * taper)) ** 2 + (d[1] / RAD[1]) ** 2 + (d[2] / (RAD[2] * (0.92 + 0.08 * taper))) ** 2)
   }
   const box = (src, w, h, r, passes) => {
     let a = Float32Array.from(src), b = new Float32Array(a.length)
@@ -3515,33 +3516,37 @@ const Head = (() => {
 
   // ---- the learned face, laid onto the generic one ----
   // mean: Float32Array(478*3) in the memory's units (x right as in a mirror, y down, z smaller = nearer; face height 560). conf: 0..1
-  function personalise(mean, conf) {
+  const s0 = 560 / (HEAD_CANON[10][1] - HEAD_CANON[152][1]), yc0 = (HEAD_CANON[10][1] + HEAD_CANON[152][1]) / 2
+  function personalise(mean, know) {
     const out = HEAD_CANON.map((p) => p.slice())
-    if (!mean) return out
+    const base = { canon: out, aff: [s0, 0, -s0, s0 * yc0], wr: 1, has: false }
+    if (!mean) return base
     const known = (i) => !!(mean[3 * i] || mean[3 * i + 1] || mean[3 * i + 2])
-    for (const i of [4, 10, 152, 234, 454, 168]) if (!known(i)) return out
+    for (const i of [4, 10, 152, 234, 454, 168]) if (!known(i)) return base
     const g = (i, a) => mean[3 * i + a]
     const fx = ((HEAD_CANON[234][0] - HEAD_CANON[454][0]) * (g(234, 0) - g(454, 0))) >= 0 ? 1 : -1
     const zs = g(4, 2) < (g(234, 2) + g(454, 2)) / 2 ? -1 : 1
     const U = (i) => [fx * g(i, 0), -g(i, 1), zs * g(i, 2)]
     const hC = HEAD_CANON[10][1] - HEAD_CANON[152][1], hU = U(10)[1] - U(152)[1]
-    if (!(hU > 1)) return out
+    if (!(hU > 1)) return base
     const s = hC / hU
-    const wC = HEAD_CANON[454][0] - HEAD_CANON[234][0], wU = Math.abs(U(454)[0] - U(234)[0]) * (fx > 0 ? 1 : 1)
-    const sx = wU > 1 ? clamp(wC / wU, s * 0.87, s * 1.15) : s
+    const wC = HEAD_CANON[454][0] - HEAD_CANON[234][0], wU = Math.abs(U(454)[0] - U(234)[0])
+    const sx = wU > 1 ? clamp(wC / wU, s * 0.85, s * 1.18) : s
     let cc = [0, 0, 0], cu = [0, 0, 0], n = 0
     for (let i = 0; i < 468; i++) if (known(i)) { const u = U(i); for (let a = 0; a < 3; a++) { cc[a] += HEAD_CANON[i][a]; cu[a] += u[a] } n++ }
     for (let a = 0; a < 3; a++) { cc[a] /= n; cu[a] /= n }
-    const w = clamp(0.25 + 0.6 * conf, 0, 0.85), cap = [1.6, 1.6, 1.0]
+    const w = clamp(0.2 + 0.75 * know, 0, 0.95), cap = [2.4, 2.4, 1.5], sc3 = [sx, s, s]
     for (let i = 0; i < 468; i++) {
       if (!known(i)) continue
-      const u = U(i), sc3 = [sx, s, s]
+      const u = U(i)
       for (let a = 0; a < 3; a++) {
         const v = cc[a] + (u[a] - cu[a]) * sc3[a]
-        out[i][a] = HEAD_CANON[i][a] + clamp((v - HEAD_CANON[i][a]) * w * (a === 2 ? 0.5 : 1), -cap[a], cap[a])
+        out[i][a] = HEAD_CANON[i][a] + clamp((v - HEAD_CANON[i][a]) * w * (a === 2 ? 0.55 : 1), -cap[a], cap[a])
       }
     }
-    return out
+    // canon units -> the memory's grid (where the learned picture of the face is kept)
+    const aff = [fx / sx, fx * (cu[0] - cc[0] / sx), -1 / s, -(cu[1] - cc[1] / s)]
+    return { canon: out, aff, wr: 1 + (sx / s - 1) * w, has: true }
   }
   const smileUp = (canon, sm) => {
     const mouthW = (cx0) => canon.forEach((p) => { const d = Math.hypot(p[0] - cx0, (p[1] + 4.3) * 1.2, (p[2] - 4.3) * 0.8), w = Math.exp(-(d * d) / 5.5); if (w > 0.02) { p[1] += 0.55 * sm * w; p[0] += Math.sign(cx0) * 0.25 * sm * w } })
@@ -3582,17 +3587,18 @@ const Head = (() => {
   // ---- the graphics card ----
   const VS = `#version 300 es
 in vec3 aP; in vec3 aN; in float aAO;
-uniform mat3 uR; uniform vec3 uPiv; uniform vec4 uS; uniform vec2 uRes;
-out vec3 vP; out vec3 vN; out float vAO;
+uniform mat3 uR; uniform vec4 uS; uniform vec2 uRes;
+out vec3 vP; out vec3 vN; out float vAO; out vec3 vO;
 void main(){
-  vec3 q = uR * aP; vP = q; vN = uR * aN; vAO = aAO;
+  vec3 q = uR * aP; vP = q; vN = uR * aN; vAO = aAO; vO = aP;
   float X = uS.y + q.x * uS.x * uS.w, Y = uS.z - q.y * uS.x;
   gl_Position = vec4(X / uRes.x * 2.0 - 1.0, 1.0 - Y / uRes.y * 2.0, -q.z * 0.02, 1.0);
 }`
   const FS = `#version 300 es
 precision highp float;
-in vec3 vP; in vec3 vN; in float vAO;
-uniform vec4 uL; uniform vec4 uM; uniform vec2 uRes; uniform float uDpr; uniform float uFlip;
+in vec3 vP; in vec3 vN; in float vAO; in vec3 vO;
+uniform vec4 uL; uniform vec4 uM; uniform float uFlip;
+uniform sampler2D uTex; uniform vec4 uTA; uniform vec4 uTB; uniform float uTexAmt;
 out vec4 o;
 float sm(float a, float b, float x){ float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 void main(){
@@ -3602,19 +3608,28 @@ void main(){
   float diff = max(0.0, dot(n, L1)), rim = pow(max(0.0, dot(n, LR)), 3.0), fres = pow(1.0 - n.z, 2.0);
   float occ = 1.0 - 0.75 * sm(0.03, 0.8, vAO);
   float lb = clamp((uM.x + 0.8 * pow(diff, 0.8) * occ + 0.25 * fres + 0.5 * rim) * uM.y, 0.0, 1.0);
+  // what the camera has learned of this face: where it is darker (brows, eyes, lips, shadow) and lighter than around it
+  vec2 m = vec2(uTA.x * vO.x + uTA.y, uTA.z * vO.y + uTA.w);
+  vec2 tc = (m - uTB.xy) / uTB.zw;
+  float r = texture(uTex, tc).r * 2.55;
+  float inside = sm(0.0, 0.06, tc.x) * sm(0.0, 0.06, 1.0 - tc.x) * sm(0.0, 0.06, tc.y) * sm(0.0, 0.06, 1.0 - tc.y);
+  float face = sm(-3.5, -0.5, vO.z) * inside * uTexAmt;
+  lb = clamp(lb * mix(1.0, clamp(pow(r, 0.9), 0.5, 1.3), face), 0.0, 1.0);
   float f = (vP.z + uL.y * vP.y + 0.12 * vP.x * uFlip) / uL.x;
   float fw = max(fwidth(f), 1e-4);
   float d = abs(fract(f) - 0.5);
-  float half_ = 0.04 + uM.z * pow(lb, 1.1);
-  float cov = clamp((half_ - d) / (fw * 1.1) + 0.5, 0.0, 1.0);
+  float half_ = 0.05 + uM.z * pow(lb, 1.15);
+  float cov = clamp((half_ - d) / (fw * 1.7) + 0.5, 0.0, 1.0);
+  cov = cov * cov * (3.0 - 2.0 * cov);
   cov = mix(cov, clamp(half_ * 2.0, 0.0, 1.0), sm(0.7, 1.4, fw)); // lines too fine to see melt into an even tone
-  float e = cov * (0.8 + 0.2 * lb);
-  vec3 col;
-  if (uL.w > 0.5) { float b0 = (52.0 + 78.0 * lb) / 255.0; col = vec3(mix(b0, 1.0, e)); col.b += 0.02; }
-  else { float b0 = mix(0.55, 0.80, lb); col = vec3(mix(b0, 1.0, e * 0.92)); col.b += 0.012; }
-  float a = sm(0.0, 0.22, n.z);
-  o = vec4(col * a, a);
+  float la = cov * (0.8 + 0.2 * lb), ba = 0.42 + 0.3 * lb;
+  vec3 lc = vec3(0.97, 0.97, 0.96), bc = vec3(0.26, 0.27, 0.3);
+  float al = la + ba * (1.0 - la);
+  vec3 col = lc * la + bc * ba * (1.0 - la);
+  float a = sm(0.0, 0.3, n.z);
+  o = vec4(col * a, al * a);
 }`
+  const TEXD = { cell: 5, x0: -290, y0: -340, w: 116, h: 134 } // the same grid the memory keeps its picture of the face on
   const S = { gl: null, canvas: null, fx: null, fxc: null, prog: null, built: false, builtAt: 0, builtConf: -1, geo: null, vao: null, nidx: 0, loc: {}, dpr: 1, W: 0, H: 0, place: null, cur: { yaw: 0, pitch: 0, roll: 0, x: 0, y: 0 }, tgt: { yaw: 0, pitch: 0, roll: 0, x: 0, y: 0 }, t0: 0, eyeLook: [0, 0], blinkAt: 0, wake: 0, ok: true, key: '' }
 
   function init() {
@@ -3622,14 +3637,18 @@ void main(){
     try {
       const c = document.createElement('canvas'), f = document.createElement('canvas')
       c.id = 'head'; f.id = 'headfx'
-      const art = document.getElementById('art'); art.parentNode.insertBefore(c, art.nextSibling); art.parentNode.insertBefore(f, c.nextSibling)
+      const hz = document.createElement('div'); hz.id = 'headbg'
+      const art = document.getElementById('art'); art.parentNode.insertBefore(hz, art.nextSibling); art.parentNode.insertBefore(c, hz.nextSibling); art.parentNode.insertBefore(f, c.nextSibling); S.haze = hz
       const gl = c.getContext('webgl2', { premultipliedAlpha: true, antialias: true, alpha: true })
       if (!gl) throw new Error('no webgl2')
       const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x }
       const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p)
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p))
       S.gl = gl; S.canvas = c; S.fxc = f; S.fx = f.getContext('2d'); S.prog = p
-      for (const u of ['uR', 'uPiv', 'uS', 'uRes', 'uL', 'uM', 'uDpr', 'uFlip']) S.loc[u] = gl.getUniformLocation(p, u)
+      for (const u of ['uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uTex', 'uTA', 'uTB', 'uTexAmt']) S.loc[u] = gl.getUniformLocation(p, u)
+      S.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, TEXD.w, TEXD.h, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(TEXD.w * TEXD.h).fill(100))
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
       S.vao = gl.createVertexArray(); S.vbo = gl.createBuffer(); S.ibo = gl.createBuffer()
       gl.bindVertexArray(S.vao); gl.bindBuffer(gl.ARRAY_BUFFER, S.vbo)
       const at = (n, size, off) => { const l = gl.getAttribLocation(p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 28, off) }
@@ -3649,17 +3668,25 @@ void main(){
   function layout(W, H, flip) {
     const R = rot(REST.yaw * D2R, REST.pitch * D2R, 0)
     let minY = 1e9, maxY = -1e9, minX = 1e9, maxX = -1e9
-    const P = S.geo.P
-    for (let k = 0; k < P.length; k += 3) { const x = R[0] * P[k] + R[3] * P[k + 1] + R[6] * P[k + 2], y = R[1] * P[k] + R[4] * P[k + 1] + R[7] * P[k + 2]; minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y) }
+    const V = S.geo.V
+    for (let k = 0; k < V.length; k += 7) {
+      const nz = R[2] * V[k + 3] + R[5] * V[k + 4] + R[8] * V[k + 5]
+      if (nz < 0.12) continue // only what can be seen
+      const x = R[0] * V[k] + R[3] * V[k + 1] + R[6] * V[k + 2], y = R[1] * V[k] + R[4] * V[k + 1] + R[7] * V[k + 2]
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y)
+    }
     const wide = W / H > 1.1
-    let sc = (wide ? 1.1 : 1.0) * H / (maxY - minY)
-    if (!wide) sc = Math.min(0.64 * H / (maxY - minY), 1.1 * W / (maxX - minX))
-    const cx = wide ? 0.8 : 0.62, cyy = wide ? 0.5 : 0.7
-    const ox = (flip > 0 ? cx : 1 - cx) * W - ((minX + maxX) / 2) * sc * flip, oy = cyy * H + ((minY + maxY) / 2) * sc
-    S.place = { sc, ox, oy, flip }
+    let sc = wide ? 1.0 * H / (maxY - minY) : Math.min(0.56 * H / (maxY - minY), 1.15 * W / (maxX - minX))
+    // the head comes out of the top corner (the right one, or the left one in right-to-left languages), cropped by both edges
+    const ohX = wide ? 0.035 * W : 0.03 * W, ohY = wide ? 0.07 * H : 0.035 * H
+    const ox = flip > 0 ? W + ohX - maxX * sc : maxX * sc - ohX, oy = maxY * sc - ohY
+    S.place = { sc, ox, oy, flip, hx: ox + ((minX + maxX) / 2) * sc * flip, hy: oy - ((minY + maxY) / 2) * sc, rx: (maxX - minX) * sc * 1.25, ry: (maxY - minY) * sc * 1.1 }
+    const q = S.place, g = 'radial-gradient(ellipse ' + Math.round(q.rx) + 'px ' + Math.round(q.ry) + 'px at ' + Math.round(q.hx) + 'px ' + Math.round(q.hy) + 'px, rgba(138,139,144,1) 0%, rgba(138,139,144,0.88) 50%, rgba(138,139,144,0) 100%)'
+    S.haze.style.background = g
   }
-  function build(mean, conf) {
-    const canon = personalise(mean, conf); smileUp(canon, 1.0)
+  function build(mean, know) {
+    const pr = personalise(mean, know), canon = pr.canon; smileUp(canon, 1.0)
+    SK = pr.wr; S.aff = pr.aff; S.hasFace = pr.has
     const geo = geometry(canon)
     const gl = S.gl
     const old = S.built && S.geo ? S.cmp || S.geo.V : null
@@ -3669,16 +3696,25 @@ void main(){
     S.cmp = Float32Array.from(geo.V)
     gl.bindVertexArray(S.vao); gl.bindBuffer(gl.ARRAY_BUFFER, S.vbo); gl.bufferData(gl.ARRAY_BUFFER, S.morph ? S.morph.from : geo.V, gl.DYNAMIC_DRAW)
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, S.ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geo.idx, gl.STATIC_DRAW); S.nidx = geo.idx.length
-    S.built = true; S.builtAt = performance.now(); S.builtConf = conf; S.place = null
+    S.built = true; S.builtAt = performance.now(); S.builtConf = know; S.place = null
+  }
+
+  // the learned picture of the face (brightness relative to the face's own average), as 'darker or lighter than around it': brows, eyes, lips, shadow, a beard
+  function highpass(T) {
+    const { w, h } = TEXD, n = w * h, a = new Float32Array(n), known = new Uint8Array(n)
+    for (let c = 0; c < n; c++) { if (T.texN[c] >= 3) { a[c] = T.tex[c]; known[c] = 1 } else a[c] = 1 }
+    const bl = box(a, w, h, 7, 2), r = new Float32Array(n)
+    for (let c = 0; c < n; c++) r[c] = known[c] ? clamp(a[c] / Math.max(0.25, bl[c]), 0.35, 1.6) : 1
+    return r
   }
 
   // in: { on, mean, conf, dark, flip, W, H, now, pose:{has,t,turn,nod}, mouse:{x,y,t}, calm, alpha }
   function frame(inp) {
     const now = inp.now
-    if (!inp.on) { if (S.canvas) { S.canvas.style.opacity = '0'; S.fxc.style.opacity = '0' } S.wake = 0; return false }
+    if (!inp.on) { if (S.canvas) { S.canvas.style.opacity = '0'; S.fxc.style.opacity = '0'; S.haze.style.opacity = '0' } S.wake = 0; return false }
     if (!init()) return false
     const t0 = performance.now()
-    if (!S.built || (inp.conf - S.builtConf >= 0.08 && now - S.builtAt > 20000)) { build(typeof inp.mean === 'function' ? inp.mean() : inp.mean, inp.conf); S.t0 = S.t0 || now }
+    if (!S.built || (inp.know - S.builtConf >= 0.04 && now - S.builtAt > 15000)) { build(typeof inp.mean === 'function' ? inp.mean() : inp.mean, inp.know); S.t0 = S.t0 || now }
     const gl = S.gl, W = inp.W, H = inp.H, dpr = Math.min(window.devicePixelRatio || 1, 1.5)
     if (S.W !== W || S.H !== H || S.dpr !== dpr || !S.place || S.place.flip !== inp.flip) {
       S.W = W; S.H = H; S.dpr = dpr
@@ -3714,8 +3750,23 @@ void main(){
     gl.useProgram(S.prog); gl.bindVertexArray(S.vao)
     gl.uniformMatrix3fv(S.loc.uR, false, R)
     gl.uniform4f(S.loc.uS, pl.sc * (1 + 0.003 * br * k), ox, oy, inp.flip)
-    gl.uniform2f(S.loc.uRes, W, H); gl.uniform1f(S.loc.uDpr, dpr); gl.uniform1f(S.loc.uFlip, inp.flip)
-    gl.uniform4f(S.loc.uL, 4.2 / pl.sc, -0.5, 0, inp.dark ? 1 : 0)
+    // what has been learned of your face keeps arriving: the picture eases toward it
+    if (now - (S.texPoll || 0) > 4000) { S.texPoll = now; const T = typeof inp.tex === 'function' ? inp.tex() : inp.tex; if (T && T.tex) S.texTarget = highpass(T) }
+    if (S.texTarget) {
+      if (!S.texCur) S.texCur = new Float32Array(S.texTarget.length).fill(1)
+      const er = 1 - Math.exp(-dt * 0.3), A = S.texCur, B = S.texTarget
+      for (let i = 0; i < A.length; i++) A[i] += (B[i] - A[i]) * er
+      if (now - (S.texUp || 0) > 250) {
+        S.texUp = now; const u = new Uint8Array(A.length); for (let i = 0; i < A.length; i++) u[i] = clamp(Math.round(A[i] * 100), 1, 255)
+        gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TEXD.w, TEXD.h, gl.RED, gl.UNSIGNED_BYTE, u)
+      }
+      S.texAmt = Math.min(1, (S.texAmt || 0) + dt * 0.1)
+    }
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.uniform1i(S.loc.uTex, 0)
+    gl.uniform4f(S.loc.uTA, S.aff[0], S.aff[1], S.aff[2], S.aff[3]); gl.uniform4f(S.loc.uTB, TEXD.x0, TEXD.y0, TEXD.cell * TEXD.w, TEXD.cell * TEXD.h)
+    gl.uniform1f(S.loc.uTexAmt, S.hasFace && S.texTarget ? S.texAmt : 0)
+    gl.uniform2f(S.loc.uRes, W, H); gl.uniform1f(S.loc.uFlip, inp.flip)
+    gl.uniform4f(S.loc.uL, 4.2 / pl.sc, -0.5, 0, 1)
     gl.uniform4f(S.loc.uM, 0.5, 0.95, 0.3, 0)
     gl.drawElements(gl.TRIANGLES, S.nidx, gl.UNSIGNED_INT, 0)
     // the eyes
@@ -3733,15 +3784,22 @@ void main(){
       let lx = 0, ly = 0
       if (ms) { const dx = ms.x - cxE, dy = ms.y - cyE, d = Math.hypot(dx, dy) || 1, a = smooth(0, 220, d); lx = dx / d * a; ly = dy / d * a }
       S.eyeLook[0] += (lx - S.eyeLook[0]) * (1 - Math.exp(-dt * 9)); S.eyeLook[1] += (ly - S.eyeLook[1]) * (1 - Math.exp(-dt * 9))
-      fx.save(); fx.beginPath(); poly.forEach((p, i) => (i ? fx.lineTo(p[0], p[1]) : fx.moveTo(p[0], p[1]))); fx.closePath()
-      fx.fillStyle = inp.dark ? '#050507' : '#2a2c33'; fx.fill(); fx.save(); fx.clip()
-      const ir = wE * 0.3, ex = cxE + wE * 0.03 + S.eyeLook[0] * wE * 0.11, ey = cyE + S.eyeLook[1] * wE * 0.05
-      for (let r = 1; r <= 4; r++) { fx.strokeStyle = 'rgba(255,255,255,' + (0.25 + 0.15 * r) + ')'; fx.lineWidth = 0.9; fx.beginPath(); fx.arc(ex, ey, ir * (0.3 + r * 0.17), 0, 7); fx.stroke() }
-      fx.fillStyle = '#000'; fx.beginPath(); fx.arc(ex, ey, ir * 0.36, 0, 7); fx.fill()
-      fx.fillStyle = '#fff'; fx.beginPath(); fx.arc(ex - ir * 0.3, ey - ir * 0.34, ir * 0.15, 0, 7); fx.fill()
-      fx.restore(); fx.strokeStyle = 'rgba(255,255,255,0.95)'; fx.lineWidth = 1.5; fx.lineJoin = 'round'; fx.beginPath(); poly.forEach((p, i) => (i ? fx.lineTo(p[0], p[1]) : fx.moveTo(p[0], p[1]))); fx.closePath(); fx.stroke(); fx.restore()
+      const ex = cxE + wE * 0.03 + S.eyeLook[0] * wE * 0.11, ey = cyE + S.eyeLook[1] * wE * 0.05, ir = wE * 0.3
+      fx.save(); fx.beginPath(); poly.forEach((p, i) => (i ? fx.lineTo(p[0], p[1]) : fx.moveTo(p[0], p[1]))); fx.closePath(); fx.clip()
+      { const gr = fx.createRadialGradient(ex, ey, ir * 0.15, ex, ey, ir * 1.05); gr.addColorStop(0, 'rgba(255,255,255,0.05)'); gr.addColorStop(0.7, 'rgba(255,255,255,0.28)'); gr.addColorStop(1, 'rgba(255,255,255,0.45)') // a luminous iris, hollow in the middle
+        fx.fillStyle = gr; fx.beginPath(); fx.arc(ex, ey, ir * 1.05, 0, 7); fx.fill() }
+      fx.strokeStyle = 'rgba(255,255,255,0.55)'; fx.lineWidth = 0.9; fx.beginPath(); fx.arc(ex, ey, ir * 1.05, 0, 7); fx.stroke()
+      fx.strokeStyle = 'rgba(255,255,255,0.3)'; fx.lineWidth = 0.7; fx.beginPath(); fx.arc(ex, ey, ir * 0.45, 0, 7); fx.stroke()
+      fx.fillStyle = 'rgba(255,255,255,0.9)'; fx.beginPath(); fx.arc(ex - ir * 0.32, ey - ir * 0.34, ir * 0.14, 0, 7); fx.fill()
+      fx.restore()
+      // the lids: a fine line below, a stronger one above
+      fx.save(); fx.lineJoin = 'round'; fx.lineCap = 'round'; fx.shadowColor = 'rgba(255,255,255,0.5)'; fx.shadowBlur = 4
+      const path = (pts) => { fx.beginPath(); pts.forEach((p, i) => (i ? fx.lineTo(p[0], p[1]) : fx.moveTo(p[0], p[1]))); fx.stroke() }
+      fx.strokeStyle = 'rgba(255,255,255,0.5)'; fx.lineWidth = 1.0; path(poly.slice(0, 9))
+      fx.strokeStyle = 'rgba(255,255,255,0.85)'; fx.lineWidth = 1.6; path(poly.slice(8).concat([poly[0]]))
+      fx.restore()
     }
-    S.canvas.style.opacity = String(inp.alpha); S.fxc.style.opacity = String(inp.alpha)
+    S.canvas.style.opacity = String(inp.alpha); S.fxc.style.opacity = String(inp.alpha); S.haze.style.opacity = String(inp.alpha)
     S.lastMs = performance.now() - t0
     return true
   }
