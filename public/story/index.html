@@ -3651,6 +3651,10 @@ float gs(vec3 p, vec3 a, float s){ vec3 d = p - a; return exp(-dot(d, d) / (s * 
 void main(){
   vec3 P = aP;
   // expressions, very slight: a smile (corners and cheeks), raised brows, lips parting, nostrils breathing
+  { // fuller, rounder lips: the upper and the lower lip each stand out a little as a soft oval
+    float up = exp(-(pow(aP.x / 1.9, 2.0) + pow((aP.y + 4.2) / 0.78, 2.0))), lo = exp(-(pow(aP.x / 1.75, 2.0) + pow((aP.y + 5.55) / 0.9, 2.0)));
+    P.z += 0.2 * up + 0.3 * lo;
+  }
   float ml = gs(aP, uA[0], 3.6), mr = gs(aP, uA[1], 3.6), ck = gs(aP, uA[6], 4.2) + gs(aP, uA[7], 4.2);
   P.y += uE.x * (0.05 * (ml + mr) + 0.03 * ck); // the lips only widen a little, they do not rise
   P.x += uE.x * 0.2 * (ml * sign(uA[0].x) + mr * sign(uA[1].x));
@@ -3713,9 +3717,9 @@ void main(){
   float tuft = 0.88 + 0.12 * sin(vO.x * 7.3 + sin(vO.y * 5.1) * 2.0) * sin(vO.y * 9.7 + vO.x * 1.7); // a little grain, so it reads as hair and not as a smudge
   float hs = sm(0.96, 0.46, tv.y) * face * grows * tuft * (1.0 - clamp(gs(vO, uA[10], 2.0) + gs(vO, uA[11], 2.0), 0.0, 1.0));
   // the lips: a slightly deeper tone over both lips, a clear line where they meet, and a soft light on the lower lip
-  float lipBody = sm(-3.55, -4.0, vO.y) * sm(-6.7, -6.1, vO.y) * (1.0 - sm(2.4, 3.1, abs(vO.x)));
-  float lipLine = exp(-pow((vO.y + 4.9) / 0.24, 2.0)) * (1.0 - sm(2.5, 3.1, abs(vO.x)));
-  float lipLow = exp(-pow((vO.y + 5.7) / 0.4, 2.0)) * (1.0 - sm(1.9, 2.7, abs(vO.x)));
+  float lipBody = 1.0 - sm(0.62, 1.0, length(vec2(vO.x / 3.0, (vO.y + 5.0) / 1.85))); // an oval, not a band: the ends round off
+  float lipLine = exp(-pow((vO.y + 4.9 - 0.04 * vO.x * vO.x) / 0.22, 2.0)) * (1.0 - sm(2.0, 2.9, abs(vO.x))); // the line where the lips meet curves gently
+  float lipLow = exp(-pow((vO.y + 5.65) / 0.42, 2.0)) * (1.0 - sm(1.2, 2.3, abs(vO.x)));
   lb = clamp(lb * (1.0 - 0.2 * lipBody) + 0.07 * lipLow, 0.0, 1.0);
   float f = (vP.z + uL.y * vP.y + 0.12 * vP.x * uFlip) / uL.x + uL.z;
   float fw = max(fwidth(f), 1e-4);
