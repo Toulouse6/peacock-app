@@ -1658,6 +1658,8 @@ function readFace(res) {
       brow: clamp(g('browInnerUp') * 1.5 + ((g('browOuterUpLeft') + g('browOuterUpRight')) / 2) * 1.2 - ((g('browDownLeft') + g('browDownRight')) / 2) * 2.2, -1.2, 1.2),
       squint: (g('eyeSquintLeft') + g('eyeSquintRight')) / 2, wide: (g('eyeWideLeft') + g('eyeWideRight')) / 2,
       blinkL: g('eyeBlinkLeft'), blinkR: g('eyeBlinkRight'), jaw: g('jawOpen'), pucker: g('mouthPucker'), sneer: (g('noseSneerLeft') + g('noseSneerRight')) / 2,
+      // an angry face: brows down (and drawn together), eyes narrowed, nostrils up, lips pressed or turned down, with no smile
+      anger: clamp(((g('browDownLeft') + g('browDownRight')) / 2) * 2.4 + ((g('mouthPressLeft') + g('mouthPressRight')) / 2) * 1.2 + ((g('noseSneerLeft') + g('noseSneerRight')) / 2) * 1.2 + ((g('eyeSquintLeft') + g('eyeSquintRight')) / 2) * 0.7 + ((g('mouthFrownLeft') + g('mouthFrownRight')) / 2) * 1.0 + ((g('mouthLowerDownLeft') + g('mouthLowerDownRight')) / 2) * 0.2 - ((g('mouthSmileLeft') + g('mouthSmileRight')) / 2) * 1.6 - g('browInnerUp') * 1.2 - g('jawOpen') * 0.8, 0, 1.2),
     },
     // a neutral face is what the portrait should learn: not a blink, a smile, or an open mouth
     neutral: (g('eyeBlinkLeft') + g('eyeBlinkRight')) / 2 < 0.35 && g('jawOpen') < 0.12 && (g('mouthSmileLeft') + g('mouthSmileRight')) / 2 < 0.4,
@@ -3658,6 +3660,16 @@ void main(){
   // the visitor's own: squinting lifts the cheeks and lowers the brows a little; a pucker draws the corners of the mouth in
   P.y += uE2.x * 0.26 * ck - uE2.x * 0.2 * (gs(aP, uA[2], 2.4) + gs(aP, uA[3], 2.4));
   P.x -= uE2.y * 0.3 * (ml * sign(uA[0].x) + mr * sign(uA[1].x)); P.z += uE2.y * 0.2 * (ml + mr);
+  { // anger: the brows come down and are drawn together, a crease sets between them, the cheeks lift under narrowed eyes, the lips tighten and the corners turn down
+    float an = uE2.z;
+    float inL = gs(aP, vec3(-1.9, uA[2].y - 0.2, uA[2].z), 1.7), inR = gs(aP, vec3(1.9, uA[3].y - 0.2, uA[3].z), 1.7);
+    P.y -= an * (0.66 * (gs(aP, uA[2], 2.4) + gs(aP, uA[3], 2.4)) + 0.5 * (inL + inR));
+    P.x += an * 0.38 * (inL - inR);
+    P.z -= an * 0.5 * gs(aP, vec3(0.0, uA[2].y - 0.5, uA[2].z), 1.3);
+    P.y += an * 0.16 * ck;
+    P.y -= an * 0.3 * (ml + mr);
+    P.x -= an * 0.16 * (ml * sign(uA[0].x) + mr * sign(uA[1].x));
+  }
   vec3 q = uR * P; vP = q; vN = uR * aN; vAO = aAO; vO = aP;
   float X = uS.y + q.x * uS.x * uS.w, Y = uS.z - q.y * uS.x;
   gl_Position = vec4(X / uRes.x * 2.0 - 1.0, 1.0 - Y / uRes.y * 2.0, -q.z * 0.02, 1.0);
@@ -3688,14 +3700,14 @@ void main(){
   // brows, moustache, beard and sideburns: only where such hair grows, with the lips, nostrils and the eyes left out, and only where the face is clearly darker than the visitor's own skin
   float ax = abs(vO.x), by = vO.y;
   float wBrow = 1.0 - sm(0.6, 1.2, length(vec2((ax - 4.2) / 2.8, (by - 5.0) / 0.95)));
-  float wMous = sm(-4.4, -3.9, by) * (1.0 - sm(-2.7, -2.1, by)) * (1.0 - sm(2.6, 3.4, ax));
+  float wMous = sm(-4.9, -3.6, by) * (1.0 - sm(-3.0, -1.7, by)) * (1.0 - sm(1.8, 3.9, ax)); // wide soft edges: the moustache melts into the skin around it
   float wChin = sm(-6.0, -6.9, by) * (1.0 - sm(8.2, 9.2, ax));
   float wCheek = sm(-1.6, -3.6, by) * sm(2.6, 3.8, ax);
   float wBurn = sm(5.8, 7.0, ax) * sm(4.2, 2.2, by) * sm(-4.0, -1.5, by);
   float wLip = sm(-3.6, -4.0, by) * sm(-6.9, -6.4, by) * (1.0 - sm(3.2, 3.8, ax)); // the lips themselves are darker than skin and are not hair
   float grows = max(max(wBrow, 0.85 * wMous), max(0.8 * max(wChin, wCheek), 0.8 * wBurn)) * (1.0 - 0.9 * wLip * (1.0 - wBrow));
-  float tuft = 0.8 + 0.2 * sin(vO.x * 7.3 + sin(vO.y * 5.1) * 2.0) * sin(vO.y * 9.7 + vO.x * 1.7); // a little grain, so it reads as hair and not as a smudge
-  float hs = sm(0.9, 0.56, tv.y) * face * grows * tuft * (1.0 - clamp(gs(vO, uA[10], 2.0) + gs(vO, uA[11], 2.0), 0.0, 1.0));
+  float tuft = 0.88 + 0.12 * sin(vO.x * 7.3 + sin(vO.y * 5.1) * 2.0) * sin(vO.y * 9.7 + vO.x * 1.7); // a little grain, so it reads as hair and not as a smudge
+  float hs = sm(0.96, 0.46, tv.y) * face * grows * tuft * (1.0 - clamp(gs(vO, uA[10], 2.0) + gs(vO, uA[11], 2.0), 0.0, 1.0));
   float f = (vP.z + uL.y * vP.y + 0.12 * vP.x * uFlip) / uL.x + uL.z;
   float fw = max(fwidth(f), 1e-4);
   float d = abs(fract(f) - 0.5);
@@ -3877,7 +3889,7 @@ void main(){
     gl.uniform1f(S.loc.uTexAmt, S.hasFace && S.texTarget ? S.texAmt : 0)
     gl.uniform2f(S.loc.uRes, W, H); gl.uniform1f(S.loc.uFlip, inp.flip)
     // a little life: a slow, random, slight expression now and then, and the visitor's own smile is answered
-    const X = S.ex || (S.ex = { v: [0, 0, 0, 0, 0, 0], tg: [0, 0, 0, 0, 0, 0], next: now + 2500, end: 0 })
+    const X = S.ex || (S.ex = { v: [0, 0, 0, 0, 0, 0, 0], tg: [0, 0, 0, 0, 0, 0, 0], next: now + 2500, end: 0 })
     if (now > X.next) {
       const r = Math.random(), dur = 2600 + Math.random() * 2600
       X.tgv = r < 0.38 ? [0.35 + Math.random() * 0.3, 0, 0.15] : r < 0.62 ? [0, 0.6 + Math.random() * 0.4, 0] : r < 0.8 ? [0.45, 0.4, 0.2] : r < 0.9 ? [0, 0, 0.7] : [0, 0, 0]
@@ -3893,14 +3905,16 @@ void main(){
     X.tg[3] = calm ? 0 : 0.2 + 0.7 * bz + (ue ? clamp(ue.sneer * 1.4, 0, 0.8) : 0)
     X.tg[4] = ue ? clamp(ue.squint * 1.8, 0, 1) : 0
     X.tg[5] = ue ? clamp(ue.pucker * 1.6, 0, 1) : 0
+    X.tg[6] = ue ? smooth(0.12, 0.62, ue.anger || 0) : 0 // an angry face
+    X.tg[3] += 0.45 * X.tg[6]
     const rate = ue ? 7 : 1
-    for (let q = 0; q < 6; q++) X.v[q] += (X.tg[q] - X.v[q]) * (1 - Math.exp(-dt * rate * (X.tg[q] > X.v[q] ? 1.8 : 0.9)))
+    for (let q = 0; q < 7; q++) X.v[q] += (X.tg[q] - X.v[q]) * (1 - Math.exp(-dt * rate * (X.tg[q] > X.v[q] ? 1.8 : 0.9)))
     // the eyes: the visitor's own blinks (each eye, so a wink too) and wide eyes
     const UX = S.ux || (S.ux = { bl: [0, 0], wide: 0 })
     const bt = ue ? [clamp(ue.blinkR * 1.25, 0, 1), clamp(ue.blinkL * 1.25, 0, 1)] : [0, 0]
     for (let q = 0; q < 2; q++) UX.bl[q] += (bt[q] - UX.bl[q]) * (1 - Math.exp(-dt * 30))
     UX.wide += ((ue ? clamp(ue.wide * 1.6, 0, 1) : 0) - UX.wide) * (1 - Math.exp(-dt * 8))
-    gl.uniform3fv(S.loc.uA, S.geo.anch); gl.uniform4f(S.loc.uE, X.v[0], X.v[1], X.v[2], X.v[3]); gl.uniform4f(S.loc.uE2, X.v[4], X.v[5], 0, 0)
+    gl.uniform3fv(S.loc.uA, S.geo.anch); gl.uniform4f(S.loc.uE, X.v[0], X.v[1], X.v[2], X.v[3]); gl.uniform4f(S.loc.uE2, X.v[4], X.v[5], X.v[6], 0)
     gl.uniform4f(S.loc.uL, 4.2 / pl.sc, -0.5, k * (0.035 * t + 0.1 * br), 1)
     gl.uniform4f(S.loc.uM, 0.5, 0.95, 0.3, 0)
     S.grow = Math.min(1, (S.grow || 0) + dt / 6.5); gl.uniform1f(S.loc.uW, S.grow * S.grow * (3 - 2 * S.grow) * 2.0) // the face is drawn in over a few seconds
@@ -3915,7 +3929,7 @@ void main(){
     for (const kk of (S.grow || 0) < 0.42 ? [] : ['R', 'L']) {
       const raw = S.geo.eyes[kk].map(proj)
       const ys0 = raw.map((p) => p[1]), c0 = (Math.min(...ys0) + Math.max(...ys0)) / 2
-      const sq = 1 - 0.2 * Math.max(0, S.ex.v[0]) - 0.38 * S.ex.v[4] + 0.2 * UX.wide // a smile or a squint narrows the eyes a little, surprise widens them
+      const sq = 1 - 0.2 * Math.max(0, S.ex.v[0]) - 0.38 * S.ex.v[4] - 0.3 * S.ex.v[6] + 0.2 * UX.wide // a smile or a squint narrows the eyes a little, surprise widens them
       const eo = ue ? Math.min(1 - UX.bl[kk === 'R' ? 0 : 1], wk) : open // with a face in front of the camera, each eye blinks as the visitor's does
       const poly = raw.map((p) => [p[0], c0 + 0.8 * Math.max(0, S.ex.v[0]) + 0.9 * S.ex.v[4] + (p[1] - c0) * 1.3 * Math.max(0.06, eo) * sq])
       const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]), cxE = (Math.min(...xs) + Math.max(...xs)) / 2, cyE = (Math.min(...ys) + Math.max(...ys)) / 2, wE = Math.max(...xs) - Math.min(...xs)
