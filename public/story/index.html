@@ -3712,6 +3712,11 @@ void main(){
   float grows = max(max(wBrow, 0.85 * wMous), max(0.8 * max(wChin, wCheek), 0.8 * wBurn)) * (1.0 - 0.9 * wLip * (1.0 - wBrow));
   float tuft = 0.88 + 0.12 * sin(vO.x * 7.3 + sin(vO.y * 5.1) * 2.0) * sin(vO.y * 9.7 + vO.x * 1.7); // a little grain, so it reads as hair and not as a smudge
   float hs = sm(0.96, 0.46, tv.y) * face * grows * tuft * (1.0 - clamp(gs(vO, uA[10], 2.0) + gs(vO, uA[11], 2.0), 0.0, 1.0));
+  // the lips: a slightly deeper tone over both lips, a clear line where they meet, and a soft light on the lower lip
+  float lipBody = sm(-3.55, -4.0, vO.y) * sm(-6.7, -6.1, vO.y) * (1.0 - sm(2.4, 3.1, abs(vO.x)));
+  float lipLine = exp(-pow((vO.y + 4.9) / 0.24, 2.0)) * (1.0 - sm(2.5, 3.1, abs(vO.x)));
+  float lipLow = exp(-pow((vO.y + 5.7) / 0.4, 2.0)) * (1.0 - sm(1.9, 2.7, abs(vO.x)));
+  lb = clamp(lb * (1.0 - 0.2 * lipBody) + 0.07 * lipLow, 0.0, 1.0);
   float f = (vP.z + uL.y * vP.y + 0.12 * vP.x * uFlip) / uL.x + uL.z;
   float fw = max(fwidth(f), 1e-4);
   float d = abs(fract(f) - 0.5);
@@ -3725,6 +3730,7 @@ void main(){
   cov = cov * cov * (3.0 - 2.0 * cov);
   cov = mix(cov, clamp(half_ * 2.0, 0.0, 1.0), sm(0.7, 1.4, fw)); // lines too fine to see melt into an even tone
   float la = cov * (0.8 + 0.2 * lb) * (1.0 - 0.3 * hs) * sm(0.0, 0.3, rv), ba = (0.55 + 0.3 * lb) * sm(0.12, 1.0, q);
+  la *= 1.0 - 0.55 * lipLine; ba = min(1.0, ba + 0.12 * lipLine);
   vec3 lc = vec3(0.97, 0.97, 0.96), bc = vec3(0.64, 0.65, 0.69) * (0.5 + 0.5 * lb) * (1.0 - 0.45 * hs);
   float al = la + ba * (1.0 - la);
   vec3 col = lc * la + bc * ba * (1.0 - la);
@@ -3769,6 +3775,7 @@ void main(){
       return true
     } catch (e) { S.ok = false; console.warn('head: ' + e.message); return false }
   }
+  const RSIGN = -1, XSIGN = 1 // as in a mirror: tilting counter-clockwise on the screen is a negative roll in the camera's picture
   const rot = (yaw, pitch, roll) => { // the same turn as the pictures: about the vertical axis, then a nod, then a slight tilt
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll)
     const A = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]], B = [[1, 0, 0], [0, cp, -sp], [0, sp, cp]], R = [[cr, -sr, 0], [sr, cr, 0], [0, 0, 1]]
@@ -3857,10 +3864,10 @@ void main(){
     const k = calm ? 0 : 1
     if (!S.nextMove || now > S.nextMove) { const rest = Math.random() < 0.25; S.pose = rest ? [0, 0, 0] : [(Math.random() - 0.5) * 7, (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 2]; S.nextMove = now + 3000 + Math.random() * 4500 }
     const pz = S.pose || [0, 0, 0]
-    S.tgt.yaw = k * (pz[0] + 2.6 * Math.sin(t * 2 * Math.PI / 13) + 1.2 * Math.sin(t * 2 * Math.PI / 7.3 + 1) + (fresh ? clamp(P.turn / 0.3, -1.2, 1.2) * 2.2 : 0) + pm.x * 8)
-    S.tgt.pitch = k * (pz[1] + 1.5 * Math.sin(t * 2 * Math.PI / 10 + 0.5) + 0.4 * br + (fresh ? clamp(P.nod / 0.25, -1.2, 1.2) * 1.4 : 0) + pm.y * 5)
-    S.tgt.roll = k * (pz[2] + 0.9 * Math.sin(t * 2 * Math.PI / 17))
-    S.tgt.x = k * (3.4 * Math.sin(t * 2 * Math.PI / 15 + 2) + pz[0] * 0.8 + pm.x * 9 * inp.flip); S.tgt.y = k * (2.6 * Math.sin(t * 2 * Math.PI / 11) - 1.2 * br + pz[1] * 0.8 + pm.y * 7)
+    S.tgt.yaw = k * (pz[0] + 2.6 * Math.sin(t * 2 * Math.PI / 13) + 1.2 * Math.sin(t * 2 * Math.PI / 7.3 + 1) + (fresh ? clamp(P.turn / 0.3, -1.2, 1.2) * 3.6 : 0) + pm.x * 8)
+    S.tgt.pitch = k * (pz[1] + 1.5 * Math.sin(t * 2 * Math.PI / 10 + 0.5) + 0.4 * br + (fresh ? clamp(P.nod / 0.25, -1.2, 1.2) * 2.4 : 0) + pm.y * 5)
+    S.tgt.roll = k * (pz[2] + 0.9 * Math.sin(t * 2 * Math.PI / 17) + (fresh ? clamp((P.roll || 0) / 0.25, -1.2, 1.2) * RSIGN * 2.6 : 0)) // your head's tilt, very slightly
+    S.tgt.x = k * (3.4 * Math.sin(t * 2 * Math.PI / 15 + 2) + pz[0] * 0.8 + pm.x * 9 * inp.flip + (fresh ? clamp((P.px || 0) / 0.15, -1.2, 1.2) * XSIGN * 9 : 0)); S.tgt.y = k * (2.6 * Math.sin(t * 2 * Math.PI / 11) - 1.2 * br + pz[1] * 0.8 + pm.y * 7)
     const e = 1 - Math.exp(-dt * 1.7), c = S.cur
     for (const q of ['yaw', 'pitch', 'roll', 'x', 'y']) c[q] += (S.tgt[q] - c[q]) * e
     if (S.morph) {
