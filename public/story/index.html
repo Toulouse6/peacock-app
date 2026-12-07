@@ -3979,7 +3979,8 @@ void main(){
       fx.fillStyle = 'rgba(255,255,255,0.9)'; fx.beginPath(); fx.arc(ex - ir * 0.32, ey - ir * 0.34, ir * 0.14, 0, 7); fx.fill()
       fx.restore()
       // the lids: a fine line below, a stronger one above
-      fx.save(); fx.lineJoin = 'round'; fx.lineCap = 'round'; fx.shadowColor = 'rgba(255,255,255,0.4)'; fx.shadowBlur = 5
+      fx.save(); fx.globalAlpha = document.documentElement.getAttribute('data-theme') === 'dark' ? 0.38 : 0.8; fx.lineJoin = 'round'; fx.lineCap = 'round'; // the lid lines sit back a little, more so in dark mode
+       fx.shadowColor = 'rgba(255,255,255,0.4)'; fx.shadowBlur = 5
       const path = (pts) => { fx.beginPath(); curve(pts, false); fx.stroke() }
       fx.strokeStyle = 'rgba(255,255,255,0.5)'; fx.lineWidth = 1.0; path(poly.slice(0, 9))
       fx.strokeStyle = 'rgba(255,255,255,0.85)'; fx.lineWidth = 1.6; path(poly.slice(8).concat([poly[0]]))
