@@ -3548,8 +3548,8 @@ const Head = (() => {
     for (let k = 0; k < r.length; k++) r[k] = M[k] ? r[k] * 0.55 + rs[k] * 0.45 : rs[k]
     { const rr = box(r, gw, gh, 4, 2); for (let k = 0; k < r.length; k++) r[k] = r[k] * 0.65 + rr[k] * 0.35 } // a touch smoother: no ledges
     { // the forehead's relief eases into the smooth skull above the brows, so there is no ledge where the face mesh ends
-      const heavy = box(r, gw, gh, 10, 3)
-      for (let k = 0; k < r.length; k++) { const ph = PH0 + Math.floor(k / gw) * GS, w = smooth(24, 46, ph); r[k] = r[k] * (1 - w) + heavy[k] * w }
+      const heavy = box(r, gw, gh, 12, 4)
+      for (let k = 0; k < r.length; k++) { const ph = PH0 + Math.floor(k / gw) * GS, w = smooth(17, 42, ph); r[k] = r[k] * (1 - w) + heavy[k] * w }
     }
     const blur = box(r, gw, gh, 6, 2), fine = box(r, gw, gh, 2, 2)
     return { gw, gh, TH0, PH0, GS, r, ao: new Float32Array(r.map((v, k) => 0.6 * (blur[k] - v) + 1.4 * (fine[k] - v))) }
@@ -3699,15 +3699,17 @@ void main(){
   if (n.z < 0.02) discard;
   vec3 L1 = normalize(vec3(-0.2 * uFlip, 0.5, 0.8)), LR = normalize(vec3(0.95 * uFlip, 0.25, -0.25));
   float diff = max(0.0, dot(n, L1)), rim = pow(max(0.0, dot(n, LR)), 3.0), fres = pow(1.0 - n.z, 2.0);
-  float occ = 1.0 - 0.92 * sm(0.02, 0.7, vAO);
+  float fhD = uDk * sm(uA[2].y + 0.2, uA[2].y + 2.8, vO.y); // dark page: above the brows no learned shade or crease shadow, so no dark band crosses the forehead
+  float occ = 1.0 - 0.92 * mix(sm(0.02, 0.7, vAO), 0.0, fhD);
   float lb = clamp((uM.x * (0.45 + 0.55 * occ) + 0.85 * pow(diff, 0.95) * occ + 0.2 * fres + 0.5 * rim) * uM.y, 0.0, 1.0);
   // what the camera has learned of this face: where it is darker (brows, eyes, lips, shadow) and lighter than around it
   vec2 m = vec2(uTA.x * vO.x + uTA.y, uTA.z * vO.y + uTA.w);
   vec2 tc = (m - uTB.xy) / uTB.zw;
   vec2 tv = texture(uTex, tc).rg * 2.55; float r = tv.x;
   float inside = sm(0.0, 0.06, tc.x) * sm(0.0, 0.06, 1.0 - tc.x) * sm(0.0, 0.06, tc.y) * sm(0.0, 0.06, 1.0 - tc.y);
-  float face = sm(-3.5, -0.5, vO.z) * inside * uTexAmt;
+  float face = sm(-3.5, -0.5, vO.z) * inside * uTexAmt * (1.0 - fhD);
   lb = clamp(lb * mix(1.0, clamp(pow(r, 1.25), 0.3, 1.35), face), 0.0, 1.0);
+  lb = mix(lb, 0.5, fhD * 0.92); // dark page: an even tone over the forehead, so the creases of the surface cannot cut a dark seam through it
   // brows and facial hair: where the face is clearly darker than your own skin, below the forehead and away from the eyes, a light shade
   // brows, moustache, beard and sideburns: only where such hair grows, with the lips, nostrils and the eyes left out, and only where the face is clearly darker than the visitor's own skin
   float ax = abs(vO.x), by = vO.y;
