@@ -90,6 +90,15 @@
   #headbg { -webkit-mask-image: none; mask-image: none; }
   #head, #headfx { transition-duration: 1.2s; }
   html:not([data-theme="dark"]) .line { color: #1f2230; text-shadow: none; }
+  html:not([data-theme="dark"]) .panel .seg { background: rgba(31,34,48,.07); box-shadow: none; }
+  html:not([data-theme="dark"]) .panel .seg button:not([aria-pressed="true"]) { color: #5b6073; text-shadow: none; }
+  html:not([data-theme="dark"]) .panel .seg button[aria-pressed="true"] { color: #1f2230; text-shadow: none; background: #fff; box-shadow: 0 1px 4px rgba(30,36,90,.16); }
+  html[data-theme="dark"] .panel, html[data-theme="dark"] .help { background: #111114; box-shadow: 0 18px 50px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.09); }
+  html[data-theme="dark"] .panel .seg { background: rgba(255,255,255,.08); box-shadow: none; }
+  html[data-theme="dark"] .panel .seg button:not([aria-pressed="true"]) { color: #a3a6b2; text-shadow: none; }
+  html[data-theme="dark"] .panel .seg button[aria-pressed="true"] { background: #30313a; color: #fff; box-shadow: none; text-shadow: none; }
+  html[data-theme="dark"] .switch i { background: #f2f3f7; }
+  html[data-theme="dark"] .switch:not([aria-checked="true"]) { background: rgba(255,255,255,.14); }
   html:not([data-theme="dark"]) .line .old { color: #1f2230; }
   html[data-theme="dark"], html[data-theme="dark"] body { --bg: #000; background: #000; }
   html[data-theme="dark"] #wash { background: transparent; }
