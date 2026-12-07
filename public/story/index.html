@@ -91,7 +91,8 @@
   html[data-theme="dark"], html[data-theme="dark"] body { --bg: #000; background: #000; }
   html[data-theme="dark"] #wash { background: transparent; }
   html[data-theme="dark"] #headbg { display: none; }
-  html[data-theme="dark"] #head, html[data-theme="dark"] #headfx { filter: brightness(.52); }
+  html[data-theme="dark"] #head { filter: brightness(.78); }
+  html[data-theme="dark"] #headfx { filter: invert(1); }
   #wash { position: fixed; inset: 0; pointer-events: none; background: rgba(230,231,235,.6); }
   body[data-away="true"] #head, body[data-away="true"] #headfx, body[data-away="true"] #headbg { opacity: 0 !important; transition-duration: .5s; }
 
@@ -3688,7 +3689,7 @@ void main(){
   const FS = `#version 300 es
 precision highp float;
 in vec3 vP; in vec3 vN; in float vAO; in vec3 vO;
-uniform vec4 uL; uniform vec4 uM; uniform float uFlip; uniform float uW;
+uniform vec4 uL; uniform vec4 uM; uniform float uFlip; uniform float uW; uniform float uDk;
 uniform vec3 uA[12]; uniform sampler2D uTex; uniform vec4 uTA; uniform vec4 uTB; uniform float uTexAmt;
 out vec4 o;
 float sm(float a, float b, float x){ float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
@@ -3738,7 +3739,8 @@ void main(){
   cov = mix(cov, clamp(half_ * 2.0, 0.0, 1.0), sm(0.7, 1.4, fw)); // lines too fine to see melt into an even tone
   float la = cov * (0.8 + 0.2 * lb) * (1.0 - 0.3 * hs) * sm(0.0, 0.3, rv), ba = (0.55 + 0.3 * lb) * sm(0.12, 1.0, q);
   la *= 1.0 - 0.55 * lipLine; ba = min(1.0, ba + 0.12 * lipLine);
-  vec3 lc = vec3(0.97, 0.97, 0.96), bc = vec3(0.64, 0.65, 0.69) * (0.5 + 0.5 * lb) * (1.0 - 0.45 * hs);
+  vec3 lc = mix(vec3(0.97, 0.97, 0.96), vec3(0.025), uDk), // on a dark page the light lines turn black
+      bc = vec3(0.64, 0.65, 0.69) * (0.5 + 0.5 * lb) * (1.0 - 0.45 * hs);
   float al = la + ba * (1.0 - la);
   vec3 col = lc * la + bc * ba * (1.0 - la);
   col *= 1.0 - 0.14 * hs; // and a touch of shade over all of it
@@ -3771,7 +3773,7 @@ void main(){
       const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p)
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p))
       S.gl = gl; S.canvas = c; S.fxc = f; S.fx = f.getContext('2d'); S.prog = p
-      for (const u of ['uA', 'uE', 'uE2', 'uE3', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uW', 'uTex', 'uTA', 'uTB', 'uTexAmt']) S.loc[u] = gl.getUniformLocation(p, u)
+      for (const u of ['uA', 'uE', 'uE2', 'uE3', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uW', 'uDk', 'uTex', 'uTA', 'uTB', 'uTexAmt']) S.loc[u] = gl.getUniformLocation(p, u)
       S.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, TEXD.w, TEXD.h, 0, gl.RG, gl.UNSIGNED_BYTE, new Uint8Array(TEXD.w * TEXD.h * 2).fill(100))
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
@@ -3906,7 +3908,7 @@ void main(){
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.uniform1i(S.loc.uTex, 0)
     gl.uniform4f(S.loc.uTA, S.aff[0], S.aff[1], S.aff[2], S.aff[3]); gl.uniform4f(S.loc.uTB, TEXD.x0, TEXD.y0, TEXD.cell * TEXD.w, TEXD.cell * TEXD.h)
     gl.uniform1f(S.loc.uTexAmt, S.hasFace && S.texTarget ? S.texAmt : 0)
-    gl.uniform2f(S.loc.uRes, W, H); gl.uniform1f(S.loc.uFlip, inp.flip)
+    gl.uniform2f(S.loc.uRes, W, H); gl.uniform1f(S.loc.uFlip, inp.flip); gl.uniform1f(S.loc.uDk, inp.dark ? 1 : 0)
     // a little life: a slow, random, slight expression now and then, and the visitor's own smile is answered
     const X = S.ex || (S.ex = { v: [0, 0, 0, 0, 0, 0, 0, 0], tg: [0, 0, 0, 0, 0, 0, 0, 0], next: now + 2500, end: 0 })
     if (now > X.next) {
