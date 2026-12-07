@@ -86,8 +86,10 @@
   #head, #headfx, #headbg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 2.6s ease-out; -webkit-mask-image: linear-gradient(#000 80%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(#000 80%, rgba(0,0,0,0) 100%); }
   #headbg { -webkit-mask-image: none; mask-image: none; }
   #head, #headfx { transition-duration: 1.2s; }
-  #wash { position: fixed; inset: 0; pointer-events: none; background: rgba(214,215,220,.62); }
-  html[data-theme="dark"] #wash { background: rgba(200,201,206,.54); }
+  html:not([data-theme="dark"]) .line { color: #1f2230; text-shadow: none; }
+  html:not([data-theme="dark"]) .line .old { color: #1f2230; }
+  #wash { position: fixed; inset: 0; pointer-events: none; background: rgba(230,231,235,.6); }
+  html[data-theme="dark"] #wash { background: rgba(218,219,224,.68); }
   body[data-away="true"] #head, body[data-away="true"] #headfx, body[data-away="true"] #headbg { opacity: 0 !important; transition-duration: .5s; }
 
   /* privacy: when you look away, the words go */
@@ -3758,7 +3760,7 @@ void main(){
     const ohX = wide ? 0.045 * W : 0.05 * W, ohY = wide ? 0.08 * H : 0.035 * H
     const ox = flip > 0 ? W + ohX - maxX * sc : maxX * sc - ohX, oy = wide ? maxY * sc - ohY : 0.58 * H + ((maxY + minY) / 2) * sc // on a narrow screen the head sits in the middle of the screen, on the right
     S.place = { sc, ox, oy, flip, hx: ox + ((minX + maxX) / 2) * sc * flip, hy: oy - ((minY + maxY) / 2) * sc, rx: (maxX - minX) * sc * 1.25, ry: (maxY - minY) * sc * 1.1 }
-    const q = S.place, g = 'radial-gradient(ellipse ' + Math.round(q.rx) + 'px ' + Math.round(q.ry) + 'px at ' + Math.round(q.hx) + 'px ' + Math.round(q.hy) + 'px, rgba(212,213,218,1) 0%, rgba(212,213,218,0.9) 50%, rgba(212,213,218,0) 100%)'
+    const q = S.place, g = 'radial-gradient(ellipse ' + Math.round(q.rx) + 'px ' + Math.round(q.ry) + 'px at ' + Math.round(q.hx) + 'px ' + Math.round(q.hy) + 'px, rgba(224,225,229,1) 0%, rgba(224,225,229,0.9) 50%, rgba(224,225,229,0) 100%)'
     S.haze.style.background = g
   }
   function build(mean, know) {
