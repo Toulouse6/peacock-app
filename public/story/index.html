@@ -3750,12 +3750,14 @@ void main(){
   float above = sm(uA[2].y + 0.2, uA[2].y + 3.5, vO.y);
   float top = clamp(sm(0.3, 0.92, n.y) * above * 1.15 + 0.5 * sm(uA[2].y + 3.0, uA[2].y + 7.0, vO.y) - 0.2 * streak * above, 0.0, 1.0);
   float rimLow = sm(uA[4].y + 1.0, uA[4].y - 3.0, vO.y); // and the same below the mouth: the far side of the jaw melts away instead of leaving a grey smear
+  top = max(top, uDk * 0.96 * pow(sm(uA[2].y + 0.2, uA[2].y + 8.0, vO.y), 1.25)); // on a dark page the forehead fades out along one long smooth gradient
   float rimUp = sm(uA[2].y - 1.0, uA[2].y + 2.5, vO.y); // from the brows upward the outline is soft: the edge dissolves over a wide band instead of ending in a line
   float a = mix(mix(mix(sm(0.0, 0.3, n.z), sm(0.1, 0.78, n.z), uDk), mix(sm(0.04, 0.8, n.z), sm(0.12, 0.9, n.z), uDk), rimUp), sm(0.14, 0.96, n.z), rimLow) * (1.0 - top);
+  { float rj = sm(uA[4].y + 5.5, uA[4].y - 1.5, vO.y) * (1.0 - uDk); a = mix(a, a * pow(sm(0.0, 1.1, n.z), 0.9) * sm(0.0, 0.5, n.z), rj * 0.9); } // light: the whole jaw edge dissolves over a longer, softer ramp
   // under the jaw and the neck: the underside of the head quietly dissolves, so no grey shadow hangs below the chin
   float neck = max(0.9 * sm(-0.1, -0.55, n.y) * sm(uA[5].y + 0.9, uA[5].y - 1.6, vO.y), sm(uA[5].y - 1.6, uA[5].y - 5.6, vO.y)); // the chin itself stays; only what lies beneath it dissolves
   a *= 1.0 - neck;
-  col *= mix(1.0, 0.3 + 0.7 * sm(0.04, 0.9, n.z), uDk); // on a dark page the edges of the head sink into the black
+  col *= mix(1.0, 0.3 + 0.7 * sm(0.04, 0.9, n.z), uDk * (1.0 - rimUp)); // (not over the forehead, where it would make a dark band) // on a dark page the edges of the head sink into the black
   o = vec4(col * a, al * a);
 }`
   const TEXD = { cell: 5, x0: -290, y0: -340, w: 116, h: 134 } // the same grid the memory keeps its picture of the face on
@@ -3856,9 +3858,10 @@ void main(){
     const t0 = performance.now()
     if (!S.built || (inp.know - S.builtConf >= 0.04 && now - S.builtAt > 9000)) { build(typeof inp.mean === 'function' ? inp.mean() : inp.mean, inp.know); S.t0 = S.t0 || now }
     const gl = S.gl, W = inp.W, H = inp.H, dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-    if (S.W !== W || S.H !== H || S.dpr !== dpr || !S.place || S.place.flip !== inp.flip) {
-      S.W = W; S.H = H; S.dpr = dpr
-      for (const c of [S.canvas, S.fxc]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr) }
+    const fd = Math.min(window.devicePixelRatio || 1, 2) // the eye outlines get a finer canvas than the face
+    if (S.W !== W || S.H !== H || S.dpr !== dpr || S.fd !== fd || !S.place || S.place.flip !== inp.flip) {
+      S.W = W; S.H = H; S.dpr = dpr; S.fd = fd
+      S.canvas.width = Math.round(W * dpr); S.canvas.height = Math.round(H * dpr); S.fxc.width = Math.round(W * fd); S.fxc.height = Math.round(H * fd)
       layout(W, H, inp.flip)
     }
     // the sway: very slow and very small; it breathes, drifts, and turns a hair toward the pointer and with the visitor's own head
@@ -3946,7 +3949,7 @@ void main(){
     S.grow = Math.min(1, (S.grow || 0) + dt / 6.5); gl.uniform1f(S.loc.uW, S.grow * S.grow * (3 - 2 * S.grow) * 2.0) // the face is drawn in over a few seconds
     gl.drawElements(gl.TRIANGLES, S.nidx, gl.UNSIGNED_INT, 0)
     // the eyes
-    const fx = S.fx; fx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.clearRect(0, 0, W, H)
+    const fx = S.fx; fx.setTransform(fd, 0, 0, fd, 0, 0); fx.clearRect(0, 0, W, H)
     const proj = (p) => { const x = R[0] * p[0] + R[3] * p[1] + R[6] * p[2], y = R[1] * p[0] + R[4] * p[1] + R[7] * p[2]; return [ox + x * pl.sc * inp.flip, oy - y * pl.sc] }
     if (!S.blinkAt) S.blinkAt = now + 2200
     let open = 1
@@ -3965,7 +3968,10 @@ void main(){
       if (ms) { const dx = ms.x - cxE, dy = ms.y - cyE, d = Math.hypot(dx, dy) || 1, a = smooth(0, 220, d); lx = dx / d * a; ly = dy / d * a }
       S.eyeLook[0] += (lx - S.eyeLook[0]) * (1 - Math.exp(-dt * 9)); S.eyeLook[1] += (ly - S.eyeLook[1]) * (1 - Math.exp(-dt * 9))
       const ex = cxE + wE * 0.03 + S.eyeLook[0] * wE * 0.11, ey = cyE + S.eyeLook[1] * wE * 0.05, ir = wE * 0.3
-      fx.save(); fx.beginPath(); poly.forEach((p, i) => (i ? fx.lineTo(p[0], p[1]) : fx.moveTo(p[0], p[1]))); fx.closePath(); fx.clip()
+      // smooth curves through the eye's points (Catmull-Rom), so the outline is a clean curve and not a many-sided shape
+      const curve = (pts, closed) => { const n = pts.length, g = (i) => (closed ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))]); fx.moveTo(pts[0][0], pts[0][1]); const m = closed ? n : n - 1
+        for (let i = 0; i < m; i++) { const a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2); fx.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, c[0], c[1]) } if (closed) fx.closePath() }
+      fx.save(); fx.beginPath(); curve(poly, true); fx.clip()
       { const gr = fx.createRadialGradient(ex, ey, ir * 0.15, ex, ey, ir * 1.05); gr.addColorStop(0, 'rgba(255,255,255,0.05)'); gr.addColorStop(0.7, 'rgba(255,255,255,0.28)'); gr.addColorStop(1, 'rgba(255,255,255,0.45)') // a luminous iris, hollow in the middle
         fx.fillStyle = gr; fx.beginPath(); fx.arc(ex, ey, ir * 1.05, 0, 7); fx.fill() }
       fx.strokeStyle = 'rgba(255,255,255,0.55)'; fx.lineWidth = 0.9; fx.beginPath(); fx.arc(ex, ey, ir * 1.05, 0, 7); fx.stroke()
@@ -3973,8 +3979,8 @@ void main(){
       fx.fillStyle = 'rgba(255,255,255,0.9)'; fx.beginPath(); fx.arc(ex - ir * 0.32, ey - ir * 0.34, ir * 0.14, 0, 7); fx.fill()
       fx.restore()
       // the lids: a fine line below, a stronger one above
-      fx.save(); fx.lineJoin = 'round'; fx.lineCap = 'round'; fx.shadowColor = 'rgba(255,255,255,0.5)'; fx.shadowBlur = 4
-      const path = (pts) => { fx.beginPath(); pts.forEach((p, i) => (i ? fx.lineTo(p[0], p[1]) : fx.moveTo(p[0], p[1]))); fx.stroke() }
+      fx.save(); fx.lineJoin = 'round'; fx.lineCap = 'round'; fx.shadowColor = 'rgba(255,255,255,0.4)'; fx.shadowBlur = 5
+      const path = (pts) => { fx.beginPath(); curve(pts, false); fx.stroke() }
       fx.strokeStyle = 'rgba(255,255,255,0.5)'; fx.lineWidth = 1.0; path(poly.slice(0, 9))
       fx.strokeStyle = 'rgba(255,255,255,0.85)'; fx.lineWidth = 1.6; path(poly.slice(8).concat([poly[0]]))
       fx.restore()
