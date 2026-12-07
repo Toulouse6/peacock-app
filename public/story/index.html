@@ -3740,8 +3740,9 @@ void main(){
   float streak = 0.5 + 0.5 * sin(f * 2.7 + vO.x * 1.9);
   float above = sm(uA[2].y + 0.2, uA[2].y + 3.5, vO.y);
   float top = clamp(sm(0.3, 0.92, n.y) * above * 1.15 + 0.5 * sm(uA[2].y + 3.0, uA[2].y + 7.0, vO.y) - 0.2 * streak * above, 0.0, 1.0);
+  float rimLow = sm(uA[4].y + 1.0, uA[4].y - 3.0, vO.y); // and the same below the mouth: the far side of the jaw melts away instead of leaving a grey smear
   float rimUp = sm(uA[2].y - 1.0, uA[2].y + 2.5, vO.y); // from the brows upward the outline is soft: the edge dissolves over a wide band instead of ending in a line
-  float a = mix(sm(0.0, 0.3, n.z), sm(0.02, 0.78, n.z), rimUp) * (1.0 - top);
+  float a = mix(mix(sm(0.0, 0.3, n.z), sm(0.04, 0.8, n.z), rimUp), sm(0.14, 0.96, n.z), rimLow) * (1.0 - top);
   // under the jaw and the neck: the underside of the head quietly dissolves, so no grey shadow hangs below the chin
   float neck = max(0.9 * sm(-0.1, -0.55, n.y) * sm(uA[5].y + 0.9, uA[5].y - 1.6, vO.y), sm(uA[5].y - 1.6, uA[5].y - 5.6, vO.y)); // the chin itself stays; only what lies beneath it dissolves
   a *= 1.0 - neck;
