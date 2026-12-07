@@ -3580,8 +3580,8 @@ const Head = (() => {
     const onSurf = (p) => { const d = [p[0] - C[0], p[1] - C[1], p[2] - C[2]], l = Math.hypot(d[0], d[1], d[2]), th = Math.atan2(d[0], d[2]) / D2R, ph = Math.asin(d[1] / l) / D2R, r = sample(S, S.r, th, ph) + 0.04, e = dirOf(th * D2R, ph * D2R); return [C[0] + e[0] * r, C[1] + e[1] * r, C[2] + e[2] * r] }
     const eyes = {}
     for (const k of ['R', 'L']) eyes[k] = EYE[k].map((i) => onSurf(canon[i]))
-    const ids = [61, 291, 105, 334, 17, 152, 205, 425, 98, 327] // mouth corners, brows, lower lip, chin, cheeks, nostrils
-    const anch = new Float32Array(30)
+    const ids = [61, 291, 105, 334, 17, 152, 205, 425, 98, 327, 159, 386] // mouth corners, brows, lower lip, chin, cheeks, nostrils, eyes
+    const anch = new Float32Array(36)
     ids.forEach((id, i) => { const q = onSurf(canon[id]); anch[3 * i] = q[0]; anch[3 * i + 1] = q[1]; anch[3 * i + 2] = q[2] })
     return { V, idx, eyes, P, anch }
   }
@@ -3590,7 +3590,7 @@ const Head = (() => {
   // ---- the graphics card ----
   const VS = `#version 300 es
 in vec3 aP; in vec3 aN; in float aAO;
-uniform mat3 uR; uniform vec4 uS; uniform vec2 uRes; uniform vec3 uA[10]; uniform vec4 uE;
+uniform mat3 uR; uniform vec4 uS; uniform vec2 uRes; uniform vec3 uA[12]; uniform vec4 uE;
 out vec3 vP; out vec3 vN; out float vAO; out vec3 vO;
 float gs(vec3 p, vec3 a, float s){ vec3 d = p - a; return exp(-dot(d, d) / (s * s)); }
 void main(){
@@ -3611,9 +3611,10 @@ void main(){
 precision highp float;
 in vec3 vP; in vec3 vN; in float vAO; in vec3 vO;
 uniform vec4 uL; uniform vec4 uM; uniform float uFlip;
-uniform sampler2D uTex; uniform vec4 uTA; uniform vec4 uTB; uniform float uTexAmt;
+uniform vec3 uA[12]; uniform sampler2D uTex; uniform vec4 uTA; uniform vec4 uTB; uniform float uTexAmt;
 out vec4 o;
 float sm(float a, float b, float x){ float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+float gs(vec3 p, vec3 a, float s){ vec3 d = p - a; return exp(-dot(d, d) / (s * s)); }
 void main(){
   vec3 n = normalize(vN);
   if (n.z < 0.02) discard;
@@ -3624,21 +3625,24 @@ void main(){
   // what the camera has learned of this face: where it is darker (brows, eyes, lips, shadow) and lighter than around it
   vec2 m = vec2(uTA.x * vO.x + uTA.y, uTA.z * vO.y + uTA.w);
   vec2 tc = (m - uTB.xy) / uTB.zw;
-  float r = texture(uTex, tc).r * 2.55;
+  vec2 tv = texture(uTex, tc).rg * 2.55; float r = tv.x;
   float inside = sm(0.0, 0.06, tc.x) * sm(0.0, 0.06, 1.0 - tc.x) * sm(0.0, 0.06, tc.y) * sm(0.0, 0.06, 1.0 - tc.y);
   float face = sm(-3.5, -0.5, vO.z) * inside * uTexAmt;
   lb = clamp(lb * mix(1.0, clamp(pow(r, 1.25), 0.3, 1.35), face), 0.0, 1.0);
+  // brows and facial hair: where the face is clearly darker than your own skin, below the forehead and away from the eyes, a light shade
+  float hs = sm(0.84, 0.52, tv.y) * face * sm(uA[2].y + 1.8, uA[2].y + 0.6, vO.y) * (1.0 - clamp(gs(vO, uA[10], 2.0) + gs(vO, uA[11], 2.0), 0.0, 1.0));
   float f = (vP.z + uL.y * vP.y + 0.12 * vP.x * uFlip) / uL.x + uL.z;
   float fw = max(fwidth(f), 1e-4);
   float d = abs(fract(f) - 0.5);
-  float half_ = 0.04 + uM.z * pow(lb, 1.4);
+  float half_ = (0.04 + uM.z * pow(lb, 1.4)) * (1.0 - 0.4 * hs);
   float cov = clamp((half_ - d) / (fw * 1.7) + 0.5, 0.0, 1.0);
   cov = cov * cov * (3.0 - 2.0 * cov);
   cov = mix(cov, clamp(half_ * 2.0, 0.0, 1.0), sm(0.7, 1.4, fw)); // lines too fine to see melt into an even tone
-  float la = cov * (0.8 + 0.2 * lb), ba = 0.55 + 0.3 * lb;
-  vec3 lc = vec3(0.97, 0.97, 0.96), bc = vec3(0.52, 0.53, 0.57) * (0.38 + 0.62 * lb);
+  float la = cov * (0.8 + 0.2 * lb) * (1.0 - 0.3 * hs), ba = 0.55 + 0.3 * lb;
+  vec3 lc = vec3(0.97, 0.97, 0.96), bc = vec3(0.52, 0.53, 0.57) * (0.38 + 0.62 * lb) * (1.0 - 0.6 * hs);
   float al = la + ba * (1.0 - la);
   vec3 col = lc * la + bc * ba * (1.0 - la);
+  col *= 1.0 - 0.14 * hs; // and a touch of shade over all of it
   float a = sm(0.0, 0.3, n.z);
   o = vec4(col * a, al * a);
 }`
@@ -3660,7 +3664,7 @@ void main(){
       S.gl = gl; S.canvas = c; S.fxc = f; S.fx = f.getContext('2d'); S.prog = p
       for (const u of ['uA', 'uE', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uTex', 'uTA', 'uTB', 'uTexAmt']) S.loc[u] = gl.getUniformLocation(p, u)
       S.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, TEXD.w, TEXD.h, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(TEXD.w * TEXD.h).fill(100))
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, TEXD.w, TEXD.h, 0, gl.RG, gl.UNSIGNED_BYTE, new Uint8Array(TEXD.w * TEXD.h * 2).fill(100))
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
       S.vao = gl.createVertexArray(); S.vbo = gl.createBuffer(); S.ibo = gl.createBuffer()
       gl.bindVertexArray(S.vao); gl.bindBuffer(gl.ARRAY_BUFFER, S.vbo)
@@ -3716,8 +3720,8 @@ void main(){
   function highpass(T) {
     const { w, h } = TEXD, n = w * h, a = new Float32Array(n), known = new Uint8Array(n)
     for (let c = 0; c < n; c++) { if (T.texN[c] >= 3) { a[c] = T.tex[c]; known[c] = 1 } else a[c] = 1 }
-    const bl = box(a, w, h, 7, 2), r = new Float32Array(n)
-    for (let c = 0; c < n; c++) r[c] = known[c] ? clamp(a[c] / Math.max(0.25, bl[c]), 0.35, 1.6) : 1
+    const bl = box(a, w, h, 7, 2), plain = box(a, w, h, 2, 1), r = new Float32Array(2 * n)
+    for (let c = 0; c < n; c++) { r[2 * c] = known[c] ? clamp(a[c] / Math.max(0.25, bl[c]), 0.35, 1.6) : 1; r[2 * c + 1] = known[c] ? clamp(plain[c], 0.2, 1.6) : 1 }
     return r
   }
 
@@ -3775,7 +3779,7 @@ void main(){
       for (let i = 0; i < A.length; i++) A[i] += (B[i] - A[i]) * er
       if (now - (S.texUp || 0) > 250) {
         S.texUp = now; const u = new Uint8Array(A.length); for (let i = 0; i < A.length; i++) u[i] = clamp(Math.round(A[i] * 100), 1, 255)
-        gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TEXD.w, TEXD.h, gl.RED, gl.UNSIGNED_BYTE, u)
+        gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TEXD.w, TEXD.h, gl.RG, gl.UNSIGNED_BYTE, u)
       }
       S.texAmt = Math.min(1, (S.texAmt || 0) + dt * 0.1)
     }
