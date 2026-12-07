@@ -48,8 +48,9 @@
   #story { position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; transition: opacity .7s ease; }
   #story::-webkit-scrollbar { display: none; }
   .slide { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; display: flex; align-items: center; padding: 0 var(--pad); }
-  .slide__in { width: 100%; opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .9s cubic-bezier(.2, .7, .2, 1); }
-  .slide.active .slide__in { opacity: 1; transform: none; }
+  .slide { transform-origin: 50% 50%; will-change: transform, opacity, filter; }
+  .slide__in { width: 100%; }
+  .slide.out { visibility: hidden; pointer-events: none; }
   #tail { height: 60vh; }
   .line {
     margin: 0; max-width: 14em; white-space: pre-line; font-family: var(--display); font-weight: 500;
@@ -759,6 +760,26 @@ function scrollToIdx(n, instant) {
 
 // when you scroll by hand, whichever section is in the middle of the screen is the one you are on
 let scrollTick = false
+// going deeper, not scrolling down: each idea holds still in the middle of the screen while the page moves, the one you leave rushes towards you and dissolves, the next one arrives out of the distance; going back runs it in reverse
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)')
+let depthTick = false
+function depth() {
+  depthTick = false
+  const vh = track.clientHeight || innerHeight, top = track.scrollTop
+  for (const sec of sections()) {
+    const p = (sec.offsetTop - top) / vh // 0: here, 1: one idea ahead (further in), -1: one idea behind
+    if (calmMotion.matches || Math.abs(p) > 1.4) { sec.style.transform = ''; sec.style.opacity = ''; sec.style.filter = ''; sec.classList.toggle('out', !calmMotion.matches); continue }
+    const a = Math.abs(p), o = Math.max(0, 1 - a * 1.7), s = p < 0 ? 1 + 0.75 * a : 1 - 0.32 * Math.min(a, 1)
+    sec.classList.toggle('out', o < 0.02)
+    sec.style.opacity = o.toFixed(3)
+    sec.style.filter = a < 0.01 ? '' : 'blur(' + (a * 16).toFixed(1) + 'px)'
+    sec.style.transform = 'translate3d(0,' + (-p * vh).toFixed(1) + 'px,0) scale(' + s.toFixed(4) + ')' // the translation cancels the scrolling: only the zoom is seen
+  }
+}
+const askDepth = () => { if (!depthTick) { depthTick = true; requestAnimationFrame(depth) } }
+track.addEventListener('scroll', askDepth, { passive: true })
+addEventListener('resize', askDepth)
+setInterval(depth, 500) // sections are added as the journey grows
 track.addEventListener('scroll', () => { if (!scrollTick) { scrollTick = true; requestAnimationFrame(onScroll) } }, { passive: true })
 // only a wheel, a trackpad or a finger counts as you scrolling: the page's own scrolling never changes which section it thinks you are on
 for (const ev of ['wheel', 'touchstart', 'touchmove']) track.addEventListener(ev, () => { state.scrollUntil = 0; state.userAt = performance.now() }, { passive: true })
