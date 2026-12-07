@@ -3717,8 +3717,9 @@ void main(){
   // above the hairline the head dissolves into the haze, a little streaky, like hair, instead of ending in a bright dome
   float streak = 0.5 + 0.5 * sin(f * 2.7 + vO.x * 1.9);
   float above = sm(uA[2].y + 0.2, uA[2].y + 3.5, vO.y);
-  float top = clamp(sm(0.3, 0.92, n.y) * above * 1.15 + 0.35 * sm(uA[2].y + 3.0, uA[2].y + 7.0, vO.y) - 0.2 * streak * above, 0.0, 1.0);
-  float a = sm(0.0, 0.3, n.z) * (1.0 - top);
+  float top = clamp(sm(0.3, 0.92, n.y) * above * 1.15 + 0.5 * sm(uA[2].y + 3.0, uA[2].y + 7.0, vO.y) - 0.2 * streak * above, 0.0, 1.0);
+  float rimUp = sm(uA[2].y - 1.0, uA[2].y + 2.5, vO.y); // from the brows upward the outline is soft: the edge dissolves over a wide band instead of ending in a line
+  float a = mix(sm(0.0, 0.3, n.z), sm(0.02, 0.78, n.z), rimUp) * (1.0 - top);
   o = vec4(col * a, al * a);
 }`
   const TEXD = { cell: 5, x0: -290, y0: -340, w: 116, h: 134 } // the same grid the memory keeps its picture of the face on
