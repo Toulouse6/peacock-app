@@ -88,8 +88,11 @@
   #head, #headfx { transition-duration: 1.2s; }
   html:not([data-theme="dark"]) .line { color: #1f2230; text-shadow: none; }
   html:not([data-theme="dark"]) .line .old { color: #1f2230; }
+  html[data-theme="dark"], html[data-theme="dark"] body { --bg: #000; background: #000; }
+  html[data-theme="dark"] #wash { background: transparent; }
+  html[data-theme="dark"] #headbg { filter: brightness(.36); }
+  html[data-theme="dark"] #head, html[data-theme="dark"] #headfx { filter: brightness(.9); }
   #wash { position: fixed; inset: 0; pointer-events: none; background: rgba(230,231,235,.6); }
-  html[data-theme="dark"] #wash { background: rgba(218,219,224,.68); }
   body[data-away="true"] #head, body[data-away="true"] #headfx, body[data-away="true"] #headbg { opacity: 0 !important; transition-duration: .5s; }
 
   /* privacy: when you look away, the words go */
