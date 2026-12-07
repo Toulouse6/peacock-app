@@ -1624,6 +1624,13 @@ function readFace(res) {
     gh: (g('eyeLookInLeft') + g('eyeLookOutRight')) / 2 - (g('eyeLookOutLeft') + g('eyeLookInRight')) / 2,
     gv: (g('eyeLookUpLeft') + g('eyeLookUpRight')) / 2 - (g('eyeLookDownLeft') + g('eyeLookDownRight')) / 2,
     blink: (g('eyeBlinkLeft') + g('eyeBlinkRight')) / 2,
+    // the face's own expressions, as the camera reads them (all near zero when the face is at rest): brows, squint, wide eyes, each blink, jaw, pucker, frown, sneer
+    ex: {
+      smile: (g('mouthSmileLeft') + g('mouthSmileRight')) / 2, frown: (g('mouthFrownLeft') + g('mouthFrownRight')) / 2,
+      brow: clamp(g('browInnerUp') * 1.5 + ((g('browOuterUpLeft') + g('browOuterUpRight')) / 2) * 1.2 - ((g('browDownLeft') + g('browDownRight')) / 2) * 2.2, -1.2, 1.2),
+      squint: (g('eyeSquintLeft') + g('eyeSquintRight')) / 2, wide: (g('eyeWideLeft') + g('eyeWideRight')) / 2,
+      blinkL: g('eyeBlinkLeft'), blinkR: g('eyeBlinkRight'), jaw: g('jawOpen'), pucker: g('mouthPucker'), sneer: (g('noseSneerLeft') + g('noseSneerRight')) / 2,
+    },
     // a neutral face is what the portrait should learn: not a blink, a smile, or an open mouth
     neutral: (g('eyeBlinkLeft') + g('eyeBlinkRight')) / 2 < 0.35 && g('jawOpen') < 0.12 && (g('mouthSmileLeft') + g('mouthSmileRight')) / 2 < 0.4,
   }
@@ -3326,7 +3333,7 @@ const Portrait = {
     P.bt += (f.turn - P.bt) * a; P.bn += (f.nod - P.bn) * a
     P.bp += (f.px - P.bp) * a
     P.has = true; P.t = now
-    P.turn = f.turn - P.bt; P.nod = f.nod - P.bn; P.px = f.px - P.bp; P.roll = f.roll; P.smile = f.smile
+    P.turn = f.turn - P.bt; P.nod = f.nod - P.bn; P.px = f.px - P.bp; P.roll = f.roll; P.smile = f.smile; P.ex = f.ex
   },
   live(now) {
     const set = this.set
@@ -3590,7 +3597,7 @@ const Head = (() => {
   // ---- the graphics card ----
   const VS = `#version 300 es
 in vec3 aP; in vec3 aN; in float aAO;
-uniform mat3 uR; uniform vec4 uS; uniform vec2 uRes; uniform vec3 uA[12]; uniform vec4 uE;
+uniform mat3 uR; uniform vec4 uS; uniform vec2 uRes; uniform vec3 uA[12]; uniform vec4 uE; uniform vec4 uE2;
 out vec3 vP; out vec3 vN; out float vAO; out vec3 vO;
 float gs(vec3 p, vec3 a, float s){ vec3 d = p - a; return exp(-dot(d, d) / (s * s)); }
 void main(){
@@ -3603,6 +3610,9 @@ void main(){
   P.y += uE.y * 0.5 * (gs(aP, uA[2], 2.4) + gs(aP, uA[3], 2.4));
   P.y -= uE.z * (0.4 * gs(aP, uA[4], 1.9) + 0.28 * gs(aP, uA[5], 3.2));
   P.x += uE.w * 0.14 * (gs(aP, uA[8], 1.2) * sign(uA[8].x) + gs(aP, uA[9], 1.2) * sign(uA[9].x));
+  // the visitor's own: squinting lifts the cheeks and lowers the brows a little; a pucker draws the corners of the mouth in
+  P.y += uE2.x * 0.26 * ck - uE2.x * 0.2 * (gs(aP, uA[2], 2.4) + gs(aP, uA[3], 2.4));
+  P.x -= uE2.y * 0.42 * (ml * sign(uA[0].x) + mr * sign(uA[1].x)); P.z += uE2.y * 0.28 * (ml + mr);
   vec3 q = uR * P; vP = q; vN = uR * aN; vAO = aAO; vO = aP;
   float X = uS.y + q.x * uS.x * uS.w, Y = uS.z - q.y * uS.x;
   gl_Position = vec4(X / uRes.x * 2.0 - 1.0, 1.0 - Y / uRes.y * 2.0, -q.z * 0.02, 1.0);
@@ -3662,7 +3672,7 @@ void main(){
       const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p)
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p))
       S.gl = gl; S.canvas = c; S.fxc = f; S.fx = f.getContext('2d'); S.prog = p
-      for (const u of ['uA', 'uE', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uTex', 'uTA', 'uTB', 'uTexAmt']) S.loc[u] = gl.getUniformLocation(p, u)
+      for (const u of ['uA', 'uE', 'uE2', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uTex', 'uTA', 'uTB', 'uTexAmt']) S.loc[u] = gl.getUniformLocation(p, u)
       S.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, TEXD.w, TEXD.h, 0, gl.RG, gl.UNSIGNED_BYTE, new Uint8Array(TEXD.w * TEXD.h * 2).fill(100))
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
@@ -3788,18 +3798,30 @@ void main(){
     gl.uniform1f(S.loc.uTexAmt, S.hasFace && S.texTarget ? S.texAmt : 0)
     gl.uniform2f(S.loc.uRes, W, H); gl.uniform1f(S.loc.uFlip, inp.flip)
     // a little life: a slow, random, slight expression now and then, and the visitor's own smile is answered
-    const X = S.ex || (S.ex = { v: [0, 0, 0, 0], tg: [0, 0, 0, 0], next: now + 2500, end: 0 })
+    const X = S.ex || (S.ex = { v: [0, 0, 0, 0, 0, 0], tg: [0, 0, 0, 0, 0, 0], next: now + 2500, end: 0 })
     if (now > X.next) {
       const r = Math.random(), dur = 2600 + Math.random() * 2600
       X.tgv = r < 0.38 ? [0.55 + Math.random() * 0.45, 0, 0.25] : r < 0.62 ? [0, 0.6 + Math.random() * 0.4, 0] : r < 0.8 ? [0.45, 0.4, 0.2] : r < 0.9 ? [0, 0, 0.7] : [0, 0, 0]
       X.end = now + dur; X.next = now + dur + 2200 + Math.random() * 3800
     }
-    const live = now < X.end && !calm ? X.tgv : [0, 0, 0]
-    const us = fresh ? smooth(0.2, 0.75, P.smile) : 0
-    const bz = Math.max(0, br)
-    X.tg[0] = Math.max(live[0], us) * (calm ? 0 : 1); X.tg[1] = live[1] * (calm ? 0 : 1) + 0.05 * bz; X.tg[2] = live[2] + 0.12 * bz; X.tg[3] = calm ? 0 : 0.2 + 0.7 * bz
-    for (let q = 0; q < 4; q++) X.v[q] += (X.tg[q] - X.v[q]) * (1 - Math.exp(-dt * (X.tg[q] > X.v[q] ? 1.8 : 0.9)))
-    gl.uniform3fv(S.loc.uA, S.geo.anch); gl.uniform4f(S.loc.uE, X.v[0], X.v[1], X.v[2], X.v[3])
+    const ue = fresh && P.ex ? P.ex : null // the camera sees a face: copy it
+    const idle = calm ? 0 : ue ? 0.25 : 1
+    const live = now < X.end ? X.tgv : [0, 0, 0]
+    const bz = Math.max(0, br) * (calm ? 0 : 1)
+    X.tg[0] = live[0] * idle + (ue ? clamp(smooth(0.08, 0.6, ue.smile) * 1.1 - ue.frown * 1.7, -0.8, 1.2) : 0)
+    X.tg[1] = live[1] * idle + (ue ? ue.brow : 0) + 0.05 * bz
+    X.tg[2] = live[2] * idle + (ue ? clamp(ue.jaw * 1.4, 0, 1) : 0) + 0.12 * bz
+    X.tg[3] = calm ? 0 : 0.2 + 0.7 * bz + (ue ? clamp(ue.sneer * 1.4, 0, 0.8) : 0)
+    X.tg[4] = ue ? clamp(ue.squint * 1.8, 0, 1) : 0
+    X.tg[5] = ue ? clamp(ue.pucker * 1.6, 0, 1) : 0
+    const rate = ue ? 7 : 1
+    for (let q = 0; q < 6; q++) X.v[q] += (X.tg[q] - X.v[q]) * (1 - Math.exp(-dt * rate * (X.tg[q] > X.v[q] ? 1.8 : 0.9)))
+    // the eyes: the visitor's own blinks (each eye, so a wink too) and wide eyes
+    const UX = S.ux || (S.ux = { bl: [0, 0], wide: 0 })
+    const bt = ue ? [clamp(ue.blinkR * 1.25, 0, 1), clamp(ue.blinkL * 1.25, 0, 1)] : [0, 0]
+    for (let q = 0; q < 2; q++) UX.bl[q] += (bt[q] - UX.bl[q]) * (1 - Math.exp(-dt * 30))
+    UX.wide += ((ue ? clamp(ue.wide * 1.6, 0, 1) : 0) - UX.wide) * (1 - Math.exp(-dt * 8))
+    gl.uniform3fv(S.loc.uA, S.geo.anch); gl.uniform4f(S.loc.uE, X.v[0], X.v[1], X.v[2], X.v[3]); gl.uniform4f(S.loc.uE2, X.v[4], X.v[5], 0, 0)
     gl.uniform4f(S.loc.uL, 4.2 / pl.sc, -0.5, k * (0.035 * t + 0.1 * br), 1)
     gl.uniform4f(S.loc.uM, 0.5, 0.95, 0.3, 0)
     gl.drawElements(gl.TRIANGLES, S.nidx, gl.UNSIGNED_INT, 0)
@@ -3813,8 +3835,9 @@ void main(){
     for (const kk of ['R', 'L']) {
       const raw = S.geo.eyes[kk].map(proj)
       const ys0 = raw.map((p) => p[1]), c0 = (Math.min(...ys0) + Math.max(...ys0)) / 2
-      const sq = 1 - 0.2 * S.ex.v[0] // a smile narrows the eyes a little
-      const poly = raw.map((p) => [p[0], c0 + 0.8 * S.ex.v[0] + (p[1] - c0) * 1.3 * Math.max(0.06, open) * sq])
+      const sq = 1 - 0.2 * Math.max(0, S.ex.v[0]) - 0.38 * S.ex.v[4] + 0.2 * UX.wide // a smile or a squint narrows the eyes a little, surprise widens them
+      const eo = ue ? Math.min(1 - UX.bl[kk === 'R' ? 0 : 1], wk) : open // with a face in front of the camera, each eye blinks as the visitor's does
+      const poly = raw.map((p) => [p[0], c0 + 0.8 * Math.max(0, S.ex.v[0]) + 0.9 * S.ex.v[4] + (p[1] - c0) * 1.3 * Math.max(0.06, eo) * sq])
       const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]), cxE = (Math.min(...xs) + Math.max(...xs)) / 2, cyE = (Math.min(...ys) + Math.max(...ys)) / 2, wE = Math.max(...xs) - Math.min(...xs)
       let lx = 0, ly = 0
       if (!ms) { if (now > (S.glanceAt || 0)) { S.glance = [(Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.5]; S.glanceAt = now + 900 + Math.random() * 2600 } lx = S.glance[0]; ly = S.glance[1] }
