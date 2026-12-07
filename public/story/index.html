@@ -3580,17 +3580,30 @@ const Head = (() => {
     const onSurf = (p) => { const d = [p[0] - C[0], p[1] - C[1], p[2] - C[2]], l = Math.hypot(d[0], d[1], d[2]), th = Math.atan2(d[0], d[2]) / D2R, ph = Math.asin(d[1] / l) / D2R, r = sample(S, S.r, th, ph) + 0.04, e = dirOf(th * D2R, ph * D2R); return [C[0] + e[0] * r, C[1] + e[1] * r, C[2] + e[2] * r] }
     const eyes = {}
     for (const k of ['R', 'L']) eyes[k] = EYE[k].map((i) => onSurf(canon[i]))
-    return { V, idx, eyes, P }
+    const ids = [61, 291, 105, 334, 17, 152, 205, 425, 98, 327] // mouth corners, brows, lower lip, chin, cheeks, nostrils
+    const anch = new Float32Array(30)
+    ids.forEach((id, i) => { const q = onSurf(canon[id]); anch[3 * i] = q[0]; anch[3 * i + 1] = q[1]; anch[3 * i + 2] = q[2] })
+    return { V, idx, eyes, P, anch }
   }
   const EYE = { R: [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246], L: [263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466] }
 
   // ---- the graphics card ----
   const VS = `#version 300 es
 in vec3 aP; in vec3 aN; in float aAO;
-uniform mat3 uR; uniform vec4 uS; uniform vec2 uRes;
+uniform mat3 uR; uniform vec4 uS; uniform vec2 uRes; uniform vec3 uA[10]; uniform vec4 uE;
 out vec3 vP; out vec3 vN; out float vAO; out vec3 vO;
+float gs(vec3 p, vec3 a, float s){ vec3 d = p - a; return exp(-dot(d, d) / (s * s)); }
 void main(){
-  vec3 q = uR * aP; vP = q; vN = uR * aN; vAO = aAO; vO = aP;
+  vec3 P = aP;
+  // expressions, very slight: a smile (corners and cheeks), raised brows, lips parting, nostrils breathing
+  float ml = gs(aP, uA[0], 2.0), mr = gs(aP, uA[1], 2.0), ck = gs(aP, uA[6], 2.8) + gs(aP, uA[7], 2.8);
+  P.y += uE.x * (0.55 * (ml + mr) + 0.28 * ck);
+  P.x += uE.x * 0.24 * (ml * sign(uA[0].x) + mr * sign(uA[1].x));
+  P.z += uE.x * 0.12 * (ml + mr + ck);
+  P.y += uE.y * 0.5 * (gs(aP, uA[2], 2.4) + gs(aP, uA[3], 2.4));
+  P.y -= uE.z * (0.4 * gs(aP, uA[4], 1.9) + 0.28 * gs(aP, uA[5], 3.2));
+  P.x += uE.w * 0.14 * (gs(aP, uA[8], 1.2) * sign(uA[8].x) + gs(aP, uA[9], 1.2) * sign(uA[9].x));
+  vec3 q = uR * P; vP = q; vN = uR * aN; vAO = aAO; vO = aP;
   float X = uS.y + q.x * uS.x * uS.w, Y = uS.z - q.y * uS.x;
   gl_Position = vec4(X / uRes.x * 2.0 - 1.0, 1.0 - Y / uRes.y * 2.0, -q.z * 0.02, 1.0);
 }`
@@ -3615,7 +3628,7 @@ void main(){
   float inside = sm(0.0, 0.06, tc.x) * sm(0.0, 0.06, 1.0 - tc.x) * sm(0.0, 0.06, tc.y) * sm(0.0, 0.06, 1.0 - tc.y);
   float face = sm(-3.5, -0.5, vO.z) * inside * uTexAmt;
   lb = clamp(lb * mix(1.0, clamp(pow(r, 0.9), 0.5, 1.3), face), 0.0, 1.0);
-  float f = (vP.z + uL.y * vP.y + 0.12 * vP.x * uFlip) / uL.x;
+  float f = (vP.z + uL.y * vP.y + 0.12 * vP.x * uFlip) / uL.x + uL.z;
   float fw = max(fwidth(f), 1e-4);
   float d = abs(fract(f) - 0.5);
   float half_ = 0.05 + uM.z * pow(lb, 1.15);
@@ -3645,7 +3658,7 @@ void main(){
       const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p)
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p))
       S.gl = gl; S.canvas = c; S.fxc = f; S.fx = f.getContext('2d'); S.prog = p
-      for (const u of ['uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uTex', 'uTA', 'uTB', 'uTexAmt']) S.loc[u] = gl.getUniformLocation(p, u)
+      for (const u of ['uA', 'uE', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uTex', 'uTA', 'uTB', 'uTexAmt']) S.loc[u] = gl.getUniformLocation(p, u)
       S.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, TEXD.w, TEXD.h, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(TEXD.w * TEXD.h).fill(100))
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
@@ -3766,7 +3779,20 @@ void main(){
     gl.uniform4f(S.loc.uTA, S.aff[0], S.aff[1], S.aff[2], S.aff[3]); gl.uniform4f(S.loc.uTB, TEXD.x0, TEXD.y0, TEXD.cell * TEXD.w, TEXD.cell * TEXD.h)
     gl.uniform1f(S.loc.uTexAmt, S.hasFace && S.texTarget ? S.texAmt : 0)
     gl.uniform2f(S.loc.uRes, W, H); gl.uniform1f(S.loc.uFlip, inp.flip)
-    gl.uniform4f(S.loc.uL, 4.2 / pl.sc, -0.5, 0, 1)
+    // a little life: a slow, random, slight expression now and then, and the visitor's own smile is answered
+    const X = S.ex || (S.ex = { v: [0, 0, 0, 0], tg: [0, 0, 0, 0], next: now + 2500, end: 0 })
+    if (now > X.next) {
+      const r = Math.random(), dur = 2600 + Math.random() * 2600
+      X.tgv = r < 0.38 ? [0.55 + Math.random() * 0.45, 0, 0.25] : r < 0.62 ? [0, 0.6 + Math.random() * 0.4, 0] : r < 0.8 ? [0.45, 0.4, 0.2] : r < 0.9 ? [0, 0, 0.7] : [0, 0, 0]
+      X.end = now + dur; X.next = now + dur + 2200 + Math.random() * 3800
+    }
+    const live = now < X.end && !calm ? X.tgv : [0, 0, 0]
+    const us = fresh ? smooth(0.2, 0.75, P.smile) : 0
+    const bz = Math.max(0, br)
+    X.tg[0] = Math.max(live[0], us) * (calm ? 0 : 1); X.tg[1] = live[1] * (calm ? 0 : 1) + 0.05 * bz; X.tg[2] = live[2] + 0.12 * bz; X.tg[3] = calm ? 0 : 0.2 + 0.7 * bz
+    for (let q = 0; q < 4; q++) X.v[q] += (X.tg[q] - X.v[q]) * (1 - Math.exp(-dt * (X.tg[q] > X.v[q] ? 1.8 : 0.9)))
+    gl.uniform3fv(S.loc.uA, S.geo.anch); gl.uniform4f(S.loc.uE, X.v[0], X.v[1], X.v[2], X.v[3])
+    gl.uniform4f(S.loc.uL, 4.2 / pl.sc, -0.5, k * (0.035 * t + 0.1 * br), 1)
     gl.uniform4f(S.loc.uM, 0.5, 0.95, 0.3, 0)
     gl.drawElements(gl.TRIANGLES, S.nidx, gl.UNSIGNED_INT, 0)
     // the eyes
@@ -3779,9 +3805,11 @@ void main(){
     for (const kk of ['R', 'L']) {
       const raw = S.geo.eyes[kk].map(proj)
       const ys0 = raw.map((p) => p[1]), c0 = (Math.min(...ys0) + Math.max(...ys0)) / 2
-      const poly = raw.map((p) => [p[0], c0 + (p[1] - c0) * 1.3 * Math.max(0.06, open)])
+      const sq = 1 - 0.2 * S.ex.v[0] // a smile narrows the eyes a little
+      const poly = raw.map((p) => [p[0], c0 + 0.8 * S.ex.v[0] + (p[1] - c0) * 1.3 * Math.max(0.06, open) * sq])
       const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]), cxE = (Math.min(...xs) + Math.max(...xs)) / 2, cyE = (Math.min(...ys) + Math.max(...ys)) / 2, wE = Math.max(...xs) - Math.min(...xs)
       let lx = 0, ly = 0
+      if (!ms) { if (now > (S.glanceAt || 0)) { S.glance = [(Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.5]; S.glanceAt = now + 900 + Math.random() * 2600 } lx = S.glance[0]; ly = S.glance[1] }
       if (ms) { const dx = ms.x - cxE, dy = ms.y - cyE, d = Math.hypot(dx, dy) || 1, a = smooth(0, 220, d); lx = dx / d * a; ly = dy / d * a }
       S.eyeLook[0] += (lx - S.eyeLook[0]) * (1 - Math.exp(-dt * 9)); S.eyeLook[1] += (ly - S.eyeLook[1]) * (1 - Math.exp(-dt * 9))
       const ex = cxE + wE * 0.03 + S.eyeLook[0] * wE * 0.11, ey = cyE + S.eyeLook[1] * wE * 0.05, ir = wE * 0.3
