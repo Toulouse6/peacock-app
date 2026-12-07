@@ -3639,7 +3639,7 @@ void main(){
   cov = cov * cov * (3.0 - 2.0 * cov);
   cov = mix(cov, clamp(half_ * 2.0, 0.0, 1.0), sm(0.7, 1.4, fw)); // lines too fine to see melt into an even tone
   float la = cov * (0.8 + 0.2 * lb) * (1.0 - 0.3 * hs), ba = 0.55 + 0.3 * lb;
-  vec3 lc = vec3(0.97, 0.97, 0.96), bc = vec3(0.52, 0.53, 0.57) * (0.38 + 0.62 * lb) * (1.0 - 0.6 * hs);
+  vec3 lc = vec3(0.97, 0.97, 0.96), bc = vec3(0.64, 0.65, 0.69) * (0.5 + 0.5 * lb) * (1.0 - 0.45 * hs);
   float al = la + ba * (1.0 - la);
   vec3 col = lc * la + bc * ba * (1.0 - la);
   col *= 1.0 - 0.14 * hs; // and a touch of shade over all of it
