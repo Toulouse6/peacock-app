@@ -3553,7 +3553,8 @@ const Head = (() => {
     const yy = C[1] + d[1] * 8, taper = 1 - 0.2 * smooth(-1, -9, yy) // the head keeps its width down to the jaw
     const P = 2.3 // a squarer head: the sides run straighter and the jaw is more angular than an egg's
     const q = (Math.abs(d[0] / (RAD[0] * SK * taper)) ** P + Math.abs(d[2] / (RAD[2] * (0.92 + 0.08 * taper))) ** P) ** (2 / P)
-    return 1 / Math.sqrt(q + (d[1] / RAD[1]) ** 2)
+    const qh = Math.sqrt(q), vv = Math.abs(d[1] / RAD[1]), m = 2 + 0.8 * smooth(0, -0.45, d[1]) // below the middle the head's underside is flatter: the jaw carries on out to the side instead of curling back up
+    return 1 / (qh ** m + vv ** m) ** (1 / m)
   }
   const box = (src, w, h, r, passes) => {
     let a = Float32Array.from(src), b = new Float32Array(a.length)
@@ -3906,13 +3907,14 @@ void main(){
   float above = sm(uA[2].y + 0.2, uA[2].y + 3.5, vO.y);
   float top = clamp(sm(0.3, 0.92, n.y) * above * 1.15 + 0.5 * sm(uA[2].y + 3.0, uA[2].y + 7.0, vO.y) - 0.2 * streak * above, 0.0, 1.0);
   float rimLow = sm(uA[4].y + 1.0, uA[4].y - 3.0, vO.y); // and the same below the mouth: the far side of the jaw melts away instead of leaving a grey smear
-  top = mix(top, 0.99 * sm(uA[2].y - 1.2, uA[2].y + 7.5, vO.y), uDk); // on a dark page the forehead fades out along one long smooth gradient
+  top = mix(max(top, 0.985 * sm(uA[2].y + 0.2, uA[2].y + 4.4, vO.y)), 0.99 * sm(uA[2].y - 1.2, uA[2].y + 5.6, vO.y), uDk); // the forehead fades out early, along one long smooth gradient, and is gone well below the hairline
   float rimUp = sm(uA[2].y - 1.0, uA[2].y + 2.5, vO.y); // from the brows upward the outline is soft: the edge dissolves over a wide band instead of ending in a line
   float a = mix(mix(mix(sm(0.0, 0.3, n.z), sm(0.1, 0.78, n.z), uDk), mix(sm(0.04, 0.8, n.z), sm(0.03, 0.32, n.z), uDk), rimUp), sm(0.0, 0.4, n.z), rimLow) * (1.0 - top);
   a *= mix(1.0, sm(0.0, 0.3, n.z), uDk * sm(uA[2].y - 3.0, uA[2].y + 1.5, vO.y)); // dark: the forehead's far curve melts away instead of ending in a crest
   { float rj = sm(uA[4].y + 5.5, uA[4].y - 1.5, vO.y) * (1.0 - uDk); a = mix(a, a * pow(sm(0.0, 0.6, n.z), 0.9) * sm(0.0, 0.2, n.z), rj * 0.35); } // light: the whole jaw edge dissolves over a longer, softer ramp
   // under the jaw and the neck: the underside of the head quietly dissolves, so no grey shadow hangs below the chin
   float neck = max(0.9 * sm(-0.1, -0.55, n.y) * sm(uA[5].y + 0.9, uA[5].y - 1.6, vO.y), sm(uA[5].y - 1.6, uA[5].y - 5.6, vO.y)); // the chin itself stays; only what lies beneath it dissolves
+  neck = max(neck, sm(-0.02, -0.28, n.y) * sm(uA[5].y + 2.2, uA[5].y + 0.2, vO.y)); // and no shade hangs under the jaw: its underside is not drawn at all
   a *= 1.0 - neck;
   col *= mix(1.0, 0.3 + 0.7 * sm(0.04, 0.9, n.z), uDk * (1.0 - rimUp)); // (not over the forehead, where it would make a dark band) // on a dark page the edges of the head sink into the black
   { vec2 sp = gl_FragCoord.xy / uCv; float side = uFlip > 0.0 ? 1.0 - sp.x : sp.x, tp = 1.0 - sp.y; // dark page: where the head is cut by the screen's edges it fades to black instead
