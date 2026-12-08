@@ -3995,7 +3995,7 @@ void main(){
     let sc = wide ? 1.08 * H / (maxY - minY) : Math.min((0.94 - 0.12 * tab) * H / (maxY - minY), (1.95 - 0.5 * tab) * W / (maxX - minX))
     // the head comes out of the top corner (the right one, or the left one in right-to-left languages), cropped by both edges
     const ohX = wide ? 0.045 * W : (0.46 - 0.4 * tab) * W, ohY = wide ? 0.105 * H : 0.035 * H
-    const EDGE = 0.8 // the art is shown only from this line on: the head's near edge sits at four fifths of the width (the mirror of it in right-to-left languages), and the rest of the head runs off the far side
+    const EDGE = 0.8 - Math.min(200, 0.3 * W) / W // the art is shown only from this line on: the head's near edge sits at four fifths of the width, minus 200px (30% of the width at most on a phone), and the mirror of it in right-to-left languages; the rest of the head runs off the far side
     const ox = flip > 0 ? EDGE * W - minX * sc : (1 - EDGE) * W + minX * sc, oy = wide ? maxY * sc - ohY : 0.5 * H + ((maxY + minY) / 2) * sc // on a narrow screen the head sits in the middle of the screen, on the right
     S.place = { sc, ox, oy, flip, hx: ox + ((minX + maxX) / 2) * sc * flip, hy: oy - ((minY + maxY) / 2) * sc, rx: (maxX - minX) * sc * 1.25, ry: (maxY - minY) * sc * 1.1 }
     const q = S.place, g = 'radial-gradient(ellipse ' + Math.round(q.rx) + 'px ' + Math.round(q.ry) + 'px at ' + Math.round(q.hx) + 'px ' + Math.round(q.hy) + 'px, rgba(224,225,229,1) 0%, rgba(224,225,229,0.9) 50%, rgba(224,225,229,0) 100%)'
