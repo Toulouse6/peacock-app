@@ -3632,8 +3632,9 @@ const Head = (() => {
     for (let i = 0; i < out.length; i++) {
       const p = out[i], nw = Math.exp(-((p[0] / 2.9) ** 2 + ((p[1] + 0.2) / 4.6) ** 2))
       if (nw < 0.02) continue
-      p[2] = zc + (p[2] - zc) * (1 - 0.24 * nw)
-      p[0] *= 1 - 0.1 * nw
+      p[2] = zc + (p[2] - zc) * (1 - 0.42 * nw)
+      p[0] *= 1 - 0.2 * nw
+      p[1] += (0.4 - p[1]) * 0.1 * nw // and a little shorter, drawn in toward the bridge
     }
   }
   function personalise(mean, know) {
