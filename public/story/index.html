@@ -511,7 +511,7 @@ const Engine = {
 const HE_UI = {
   'Live now': 'עכשיו בלייב', 'Video': 'וידאו', 'Image': 'תמונה', 'Article': 'כתבה', 'Updated': 'עודכן', 'just now': 'הרגע', 'views in the last hour': 'צפיות בשעה האחרונה', 'views in total': 'צפיות בסך הכול', 'views': 'צפיות', 'views yesterday': 'צפיות אתמול',
   'upvotes': 'הצבעות', 'comments': 'תגובות', 'points': 'נקודות', 'Picture of the day': 'תמונת היום', 'Most read yesterday': 'הנקרא ביותר אתמול', 'Watch': 'צפו', 'View': 'צפו', 'Read the article': 'לקריאת הכתבה',
-  'Scroll, swipe or use the arrow keys': 'גללו, החליקו או השתמשו בחצים', 'Tuning into the world…': 'מתחברים לעולם…', 'Demo data: live sources can’t be reached from here': 'נתוני הדגמה: אי אפשר להגיע למקורות החיים מכאן',
+  'Translated': 'תורגם', 'Scroll, swipe or use the arrow keys': 'גללו, החליקו או השתמשו בחצים', 'Tuning into the world…': 'מתחברים לעולם…', 'Demo data: live sources can’t be reached from here': 'נתוני הדגמה: אי אפשר להגיע למקורות החיים מכאן',
   'Begin': 'התחל', 'Back': 'חזרה', 'Next': 'הבא', 'Adapt': 'התאמה',
   'Uses your microphone and camera, on your device.': 'משתמש במיקרופון ובמצלמה, על המכשיר שלך.',
   'Scroll, swing your hand down, or say “next”.': 'גללו, הניפו את היד כלפי מטה, או אמרו “הבא”.',
@@ -4564,6 +4564,60 @@ const Feed = (() => {
   const clip = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const c = t.slice(0, n); return c.slice(0, Math.max(40, c.lastIndexOf(' '))) + '…' }
   const plainText = (html) => { try { return new DOMParser().parseFromString(String(html || '').replace(/<p>/gi, ' '), 'text/html').body.textContent || '' } catch (e) { return '' } }
 
+
+  // ---- anything that is not in your language is translated: on this device when the browser can do it, otherwise through the local server ----
+  const Tx = (() => {
+    const cache = new Map(), pending = new Set(), waiting = []
+    let active = 0, detector = null
+    const tw = new Map()
+    const key = (t, to) => to + '\u0001' + t
+    const peek = (t, to) => { const c = cache.get(key(t, to)); return c && c.t ? c.t : '' }
+    const EN = new Set(['the', 'and', 'of', 'to', 'in', 'is', 'for', 'on', 'with', 'a', 'that', 'it', 'as', 'are', 'was', 'this', 'by', 'from', 'at', 'an', 'be', 'how', 'why', 'what', 'new', 'you', 'we', 'i'])
+    const inTarget = (t, to) => { // cheap checks first: no need to ask anyone when the text is plainly in your language already
+      const letters = t.match(/\p{L}/gu) || []; if (!letters.length) return true
+      if (to === 'he') return letters.filter((c) => /[֐-׿]/.test(c)).length / letters.length >= 0.5
+      if (letters.filter((c) => /[֐-׿Ѐ-ӿ؀-ۿ一-鿿぀-ヿ가-힯]/.test(c)).length / letters.length > 0.3) return false
+      return t.toLowerCase().split(/[^a-z']+/).filter((w) => EN.has(w)).length >= 2
+    }
+    async function viaBrowser(text, to) {
+      if (!('Translator' in self) || !('LanguageDetector' in self)) return null
+      try {
+        detector = detector || await LanguageDetector.create()
+        const top = (await detector.detect(text))[0]
+        if (!top || top.confidence < 0.4 || top.detectedLanguage === 'und') return null
+        const from = top.detectedLanguage.split('-')[0]
+        if (from === to) return { t: '', from }
+        if ((await Translator.availability({ sourceLanguage: from, targetLanguage: to })) !== 'available') return null
+        let t = tw.get(from + '>' + to); if (!t) { t = await Translator.create({ sourceLanguage: from, targetLanguage: to }); tw.set(from + '>' + to, t) }
+        return { t: await t.translate(text), from }
+      } catch (e) { return null }
+    }
+    async function viaNet(text, to) {
+      const q = encodeURIComponent(text.slice(0, 700))
+      try { const j = await getJSON('/proxy/translate?to=' + to + '&q=' + q, 9000); if (typeof j.t === 'string') return j } catch (e) { /* no local server: ask the translation service directly */ }
+      try {
+        const j = await getJSON('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=auto&tl=' + to + '&q=' + q, 9000), from = String(j[2] || '')
+        return { t: from.split('-')[0] === to ? '' : (j[0] || []).map((x) => x[0]).join(''), from }
+      } catch (e) { return null }
+    }
+    async function run(text, to) {
+      const k = key(text, to)
+      let r = await viaBrowser(text, to); if (!r) r = await viaNet(text, to)
+      cache.set(k, r || { t: '', from: '' }); pending.delete(k)
+    }
+    let changed = null
+    function pump() { while (active < 3 && waiting.length) { const j = waiting.shift(); active++; run(j.text, j.to).then(() => { active--; if (changed) changed(); pump() }) } }
+    function want(texts, to) {
+      for (const t of texts) {
+        if (!t || t.length < 4) continue
+        const k = key(t, to); if (cache.has(k) || pending.has(k)) continue
+        if (inTarget(t, to)) { cache.set(k, { t: '', from: to }); continue }
+        pending.add(k); waiting.push({ text: t, to }); pump()
+      }
+    }
+    return { peek, want, onChange: (f) => { changed = f } }
+  })()
+
   // ---- where the posts come from ----
   let wiki = null
   async function wikiFeed() { // the encyclopedia's feed: the picture of the day and the most read articles (it allows the page to ask directly)
@@ -4667,9 +4721,11 @@ const Feed = (() => {
     el._p = p
     const set = (sel, text) => { const e = el.querySelector(sel); if (e) e.textContent = text }
     set('.rank', '#' + p.rank + ' ' + tr(KIND_LABEL[p.type]))
-    set('.src', [p.tag ? tr(p.tag) : '', p.src, p.type !== 'article' ? p.by : ''].filter(Boolean).join(' · '))
-    set('.art__title', p.title)
-    set('.art__text', p.text || ''); set('.art__who', p.type !== 'article' ? '' : p.who ? '— ' + p.who + (p.by ? ' · ' + p.by : '') : (p.by || ''))
+    set('.src', [p.tag ? tr(p.tag) : '', p.src, p.type !== 'article' ? p.by : '', (p.title && Tx.peek(p.title, lang())) || (p.text && Tx.peek(p.text, lang())) ? tr('Translated') : ''].filter(Boolean).join(' · '))
+    const L = lang(), vt = (t) => (t && Tx.peek(t, L)) || t || '', shown = !!((p.title && Tx.peek(p.title, L)) || (p.text && Tx.peek(p.text, L)))
+    set('.art__title', vt(p.title)); el.querySelector('.art__title').title = shown ? p.title : ''
+    Tx.want([p.title, p.text], L)
+    set('.art__text', vt(p.text)); set('.art__who', p.type !== 'article' ? '' : p.who ? '— ' + p.who + (p.by ? ' · ' + p.by : '') : (p.by || ''))
     const mets = el.querySelector('.mets')
     if (mets) {
       if (mets.children.length !== p.metrics.length) mets.innerHTML = p.metrics.map(() => '<span class="m"><b></b><i></i></span>').join('')
@@ -4713,7 +4769,7 @@ const Feed = (() => {
     idx = i; layout()
     const h = root.querySelector('.feed__hint'); if (h) h.classList.add('gone')
   }
-  const step = (d) => { const now = Date.now(); if (now - lockT < 650) return; lockT = now; go(idx + d) }
+  const step = (d) => { const now = Date.now(); if (now - lockT < 800) return; lockT = now; go(idx + d) }
 
   // ---- keeping the posts fresh ----
   function sync(next, isDemo) {
@@ -4748,12 +4804,23 @@ const Feed = (() => {
     const bg = root.querySelector('.feed__begin'); for (const sel of ['#begin', '#fine']) { const e = document.querySelector(sel); if (e) bg.appendChild(e) } // the button that starts the camera, and what it does with it
     const bb = document.querySelector('#beginBtn'); if (bb) { bb.classList.add('small'); bb.addEventListener('click', () => begin()) }
     stage = root.querySelector('.stage'); stage.style.cssText = 'position:absolute;inset:0'
+    let repaintT = 0; Tx.onChange(() => { clearTimeout(repaintT); repaintT = setTimeout(() => els.forEach((el) => paint(el, el._p)), 60) })
     bgRoot = document.createElement('div'); bgRoot.id = 'feedbg'; bgRoot.setAttribute('aria-hidden', 'true'); document.body.appendChild(bgRoot)
     relabel()
-    root.addEventListener('wheel', (e) => { e.preventDefault(); acc += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX; clearTimeout(accT); accT = setTimeout(() => { acc = 0 }, 180); if (Math.abs(acc) > 40) { step(acc > 0 ? 1 : -1); acc = 0 } }, { passive: false })
+    // one swipe of the trackpad (and its long, gliding tail) or one turn of the wheel is one slide: after a slide, the wheel is ignored until it has been quiet for a moment
+    let wheelLock = false, lastW = 0
+    root.addEventListener('wheel', (e) => {
+      e.preventDefault()
+      if (e.timeStamp - lastW > 260) { acc = 0; wheelLock = false } // a new gesture: the last one has been quiet for a moment (judged by when the events happened, so a busy page cannot confuse it)
+      lastW = e.timeStamp
+      if (wheelLock) return
+      const k = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1
+      acc += (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * k
+      if (Math.abs(acc) >= 100) { step(acc > 0 ? 1 : -1); acc = 0; wheelLock = true }
+    }, { passive: false })
     let sx = 0, sy = 0, down = false
     root.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; down = true; sx = e.clientX; sy = e.clientY })
-    root.addEventListener('pointerup', (e) => { if (!down) return; down = false; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dy) > 46 && Math.abs(dy) > Math.abs(dx)) step(dy < 0 ? 1 : -1); else if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1) })
+    root.addEventListener('pointerup', (e) => { if (!down) return; down = false; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dy) > 70 && Math.abs(dy) > Math.abs(dx)) step(dy < 0 ? 1 : -1); else if (Math.abs(dx) > 90 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1) })
     root.addEventListener('pointercancel', () => { down = false })
     root.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; px = (e.clientX / innerWidth - 0.5) * 2; py = (e.clientY / innerHeight - 0.5) * 2; if (!raf) raf = requestAnimationFrame(() => { raf = 0; root.style.setProperty('--px', px.toFixed(3)); root.style.setProperty('--py', py.toFixed(3)) }) })
     addEventListener('keydown', (e) => {
