@@ -3550,8 +3550,10 @@ const Head = (() => {
   const dirOf = (th, ph) => [Math.cos(ph) * Math.sin(th), Math.sin(ph), Math.cos(ph) * Math.cos(th)]
   let SK = 1 // the head is as wide as the face the camera has seen
   const skull = (d) => {
-    const yy = C[1] + d[1] * 8, taper = 1 - 0.3 * smooth(-1, -9, yy)
-    return 1 / Math.sqrt((d[0] / (RAD[0] * SK * taper)) ** 2 + (d[1] / RAD[1]) ** 2 + (d[2] / (RAD[2] * (0.92 + 0.08 * taper))) ** 2)
+    const yy = C[1] + d[1] * 8, taper = 1 - 0.2 * smooth(-1, -9, yy) // the head keeps its width down to the jaw
+    const P = 2.3 // a squarer head: the sides run straighter and the jaw is more angular than an egg's
+    const q = (Math.abs(d[0] / (RAD[0] * SK * taper)) ** P + Math.abs(d[2] / (RAD[2] * (0.92 + 0.08 * taper))) ** P) ** (2 / P)
+    return 1 / Math.sqrt(q + (d[1] / RAD[1]) ** 2)
   }
   const box = (src, w, h, r, passes) => {
     let a = Float32Array.from(src), b = new Float32Array(a.length)
@@ -3689,6 +3691,9 @@ const Head = (() => {
       JAW.forEach((jn, k) => { const q = out[jn], d = ((out[i][0] - q[0]) ** 2 + (out[i][1] - q[1]) ** 2 + (out[i][2] - q[2]) ** 2) / 5, w = Math.exp(-d); ax += dj[k][0] * w; ay += dj[k][1] * w; az += dj[k][2] * w; ws += w })
       if (ws > 0.05) { const f = Math.min(1, ws); out[i][0] += ax / ws * f; out[i][1] += ay / ws * f; out[i][2] += az / ws * f }
     }
+    // the space between the nose and the mouth is shortened a quarter: the lips (and, less, the chin) come up toward the nose
+    { const yN = out[2][1], yU = out[0][1], yC = out[152][1], gap = yN - yU
+      if (gap > 0.3) { const dl = 0.25 * gap; for (let i = 0; i < N; i++) { const y = out[i][1]; out[i][1] += dl * smooth(yN, yU, y) * (1 - 0.7 * smooth(yU, yC, y)) } } }
   }
   function personalise(mean, know) {
     const out = HEAD_CANON.map((p) => p.slice())
