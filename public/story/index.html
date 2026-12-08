@@ -3938,8 +3938,8 @@ void main(){
   float noseX = (uR * vec3(0.0, 0.0, 1.0)).x, far = clamp(-n.x * sign(noseX), 0.0, 1.0) * sm(0.03, 0.22, abs(noseX));
   a *= 1.0 - far * (1.0 - sm(0.0, 0.9, n.z)) * 0.98;
   // under the jaw and the neck: the underside of the head quietly dissolves, so no grey shadow hangs below the chin
-  float neck = max(0.9 * sm(-0.1, -0.55, n.y) * sm(uA[5].y + 0.9, uA[5].y - 1.6, vO.y), sm(uA[5].y - 1.6, uA[5].y - 5.6, vO.y)); // the chin itself stays; only what lies beneath it dissolves
-  neck = max(neck, sm(-0.02, -0.28, n.y) * sm(uA[5].y + 2.2, uA[5].y + 0.2, vO.y) * sm(1.6, 3.4, abs(vO.x))); // and no shade hangs under the jaw to either side of the chin: that underside is not drawn
+  float neck = max(0.95 * sm(-0.04, -0.4, n.y) * sm(uA[5].y + 1.4, uA[5].y - 1.6, vO.y), sm(uA[5].y - 1.6, uA[5].y - 5.6, vO.y)); // the chin itself stays; only what lies beneath it dissolves
+  neck = max(neck, sm(0.04, -0.2, n.y) * sm(uA[5].y + 3.6, uA[5].y + 0.4, vO.y) * sm(1.6, 3.4, abs(vO.x))); // and no shade hangs under the jaw to either side of the chin: that underside is not drawn
   a *= 1.0 - neck;
   { // the outer frame of the chin and jaw: a soft, thin line where the surface turns away, so the shape of the chin is read
     float chinZ = sm(uA[4].y + 0.5, uA[4].y - 1.5, vO.y) * (1.0 - sm(uA[5].y - 1.6, uA[5].y - 4.4, vO.y));
@@ -4004,7 +4004,7 @@ void main(){
     let sc = wide ? 1.08 * H / (maxY - minY) : Math.min((0.94 - 0.12 * tab) * H / (maxY - minY), (1.95 - 0.5 * tab) * W / (maxX - minX))
     // the head comes out of the top corner (the right one, or the left one in right-to-left languages), cropped by both edges
     const ohX = wide ? 0.045 * W : (0.46 - 0.4 * tab) * W, ohY = wide ? 0.105 * H : 0.035 * H
-    const EDGE = 0.8 - ((1 - tab) * 0.5 * W + tab * 200) / W // the art is shown only from this line on: the head's near edge sits at four fifths of the width, minus 200px (half the width on a phone, easing to 200px on a desktop), and the mirror of it in right-to-left languages; the rest of the head runs off the far side
+    const EDGE = 0.8 - ((1 - tab) * 0.5 * W + tab * 200 + 50) / W // the art is shown only from this line on: the head's near edge sits at four fifths of the width, minus 250px (half the width plus 50px on a phone, easing to 250px on a desktop), and the mirror of it in right-to-left languages; the rest of the head runs off the far side
     const ox = flip > 0 ? EDGE * W - minX * sc : (1 - EDGE) * W + minX * sc, oy = wide ? maxY * sc - ohY : 0.5 * H + ((maxY + minY) / 2) * sc // on a narrow screen the head sits in the middle of the screen, on the right
     S.place = { sc, ox, oy, flip, hx: ox + ((minX + maxX) / 2) * sc * flip, hy: oy - ((minY + maxY) / 2) * sc, rx: (maxX - minX) * sc * 1.25, ry: (maxY - minY) * sc * 1.1 }
     const q = S.place, g = 'radial-gradient(ellipse ' + Math.round(q.rx) + 'px ' + Math.round(q.ry) + 'px at ' + Math.round(q.hx) + 'px ' + Math.round(q.hy) + 'px, rgba(224,225,229,1) 0%, rgba(224,225,229,0.9) 50%, rgba(224,225,229,0) 100%)'
