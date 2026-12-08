@@ -3914,8 +3914,14 @@ void main(){
   { float rj = sm(uA[4].y + 5.5, uA[4].y - 1.5, vO.y) * (1.0 - uDk); a = mix(a, a * pow(sm(0.0, 0.6, n.z), 0.9) * sm(0.0, 0.2, n.z), rj * 0.35); } // light: the whole jaw edge dissolves over a longer, softer ramp
   // under the jaw and the neck: the underside of the head quietly dissolves, so no grey shadow hangs below the chin
   float neck = max(0.9 * sm(-0.1, -0.55, n.y) * sm(uA[5].y + 0.9, uA[5].y - 1.6, vO.y), sm(uA[5].y - 1.6, uA[5].y - 5.6, vO.y)); // the chin itself stays; only what lies beneath it dissolves
-  neck = max(neck, sm(-0.02, -0.28, n.y) * sm(uA[5].y + 2.2, uA[5].y + 0.2, vO.y)); // and no shade hangs under the jaw: its underside is not drawn at all
+  neck = max(neck, sm(-0.02, -0.28, n.y) * sm(uA[5].y + 2.2, uA[5].y + 0.2, vO.y) * sm(1.6, 3.4, abs(vO.x))); // and no shade hangs under the jaw to either side of the chin: that underside is not drawn
   a *= 1.0 - neck;
+  { // the outer frame of the chin and jaw: a soft, thin line where the surface turns away, so the shape of the chin is read
+    float chinZ = sm(uA[4].y + 0.5, uA[4].y - 1.5, vO.y) * (1.0 - sm(uA[5].y - 1.6, uA[5].y - 4.4, vO.y));
+    float edgeL = exp(-pow((n.z - 0.12) / 0.085, 2.0)) * chinZ * (1.0 - 0.8 * smoothstep(0.0, 1.0, 0.0));
+    col = mix(col, mix(vec3(0.6, 0.61, 0.66), vec3(0.3, 0.3, 0.33), uDk), 0.85 * edgeL);
+    a = max(a, 0.72 * edgeL);
+  }
   col *= mix(1.0, 0.3 + 0.7 * sm(0.04, 0.9, n.z), uDk * (1.0 - rimUp)); // (not over the forehead, where it would make a dark band) // on a dark page the edges of the head sink into the black
   { vec2 sp = gl_FragCoord.xy / uCv; float side = uFlip > 0.0 ? 1.0 - sp.x : sp.x, tp = 1.0 - sp.y; // dark page: where the head is cut by the screen's edges it fades to black instead
     a *= mix(1.0, pow(sm(0.0, 0.2, side), 1.2) * pow(sm(0.0, 0.17, tp), 1.2), uDk); }
@@ -3973,7 +3979,8 @@ void main(){
     let sc = wide ? 1.08 * H / (maxY - minY) : Math.min((0.94 - 0.12 * tab) * H / (maxY - minY), (1.95 - 0.5 * tab) * W / (maxX - minX))
     // the head comes out of the top corner (the right one, or the left one in right-to-left languages), cropped by both edges
     const ohX = wide ? 0.045 * W : (0.46 - 0.4 * tab) * W, ohY = wide ? 0.105 * H : 0.035 * H
-    const ox = flip > 0 ? W + ohX - maxX * sc : maxX * sc - ohX, oy = wide ? maxY * sc - ohY : 0.5 * H + ((maxY + minY) / 2) * sc // on a narrow screen the head sits in the middle of the screen, on the right
+    const EDGE = 0.8 // the art is shown only from this line on: the head's near edge sits at four fifths of the width (the mirror of it in right-to-left languages), and the rest of the head runs off the far side
+    const ox = flip > 0 ? EDGE * W - minX * sc : (1 - EDGE) * W + minX * sc, oy = wide ? maxY * sc - ohY : 0.5 * H + ((maxY + minY) / 2) * sc // on a narrow screen the head sits in the middle of the screen, on the right
     S.place = { sc, ox, oy, flip, hx: ox + ((minX + maxX) / 2) * sc * flip, hy: oy - ((minY + maxY) / 2) * sc, rx: (maxX - minX) * sc * 1.25, ry: (maxY - minY) * sc * 1.1 }
     const q = S.place, g = 'radial-gradient(ellipse ' + Math.round(q.rx) + 'px ' + Math.round(q.ry) + 'px at ' + Math.round(q.hx) + 'px ' + Math.round(q.hy) + 'px, rgba(224,225,229,1) 0%, rgba(224,225,229,0.9) 50%, rgba(224,225,229,0) 100%)'
     S.haze.style.background = g
