@@ -3650,17 +3650,17 @@ const Head = (() => {
     if (!(hU > 1)) { softNose(out); return base }
     const s = hC / hU
     const wC = HEAD_CANON[454][0] - HEAD_CANON[234][0], wU = Math.abs(U(454)[0] - U(234)[0])
-    const sx = wU > 1 ? clamp(wC / wU, s * 0.78, s * 1.3) : s // a face may be much narrower or wider than the average one
+    const sx = wU > 1 ? clamp(wC / wU, s * 0.7, s * 1.45) : s // a face may be much narrower or wider than the average one
     let cc = [0, 0, 0], cu = [0, 0, 0], n = 0
     for (let i = 0; i < 468; i++) if (known(i)) { const u = U(i); for (let a = 0; a < 3; a++) { cc[a] += HEAD_CANON[i][a]; cu[a] += u[a] } n++ }
     for (let a = 0; a < 3; a++) { cc[a] /= n; cu[a] /= n }
-    const w = clamp(0.3 + 0.7 * know, 0, 1), cl = 0.65 + 0.35 * know, cap = [3.6 * cl, 3.6 * cl, 2.4 * cl], sc3 = [sx, s, s] // the more it has seen, the closer the head may stray from the average one
+    const w = clamp(0.6 + 9 * know, 0, 1), cl = 1, cap = [6.2 * cl, 6.2 * cl, 4.2 * cl], sc3 = [sx, s, s] // the head takes on your proportions almost at once (a few seconds of seeing you): an average of many pictures is steady
     for (let i = 0; i < 468; i++) {
       if (!known(i)) continue
       const u = U(i)
       for (let a = 0; a < 3; a++) {
         const v = cc[a] + (u[a] - cu[a]) * sc3[a]
-        out[i][a] = HEAD_CANON[i][a] + clamp((v - HEAD_CANON[i][a]) * w * (a === 2 ? 0.8 : 1), -cap[a], cap[a])
+        out[i][a] = HEAD_CANON[i][a] + clamp((v - HEAD_CANON[i][a]) * w * (a === 2 ? 0.95 : 1), -cap[a], cap[a])
       }
     }
     softNose(out)
@@ -3705,7 +3705,11 @@ const Head = (() => {
     const ids = [61, 291, 105, 334, 17, 152, 205, 425, 98, 327, 159, 386] // mouth corners, brows, lower lip, chin, cheeks, nostrils, eyes
     const anch = new Float32Array(36)
     ids.forEach((id, i) => { const q = onSurf(canon[id]); anch[3 * i] = q[0]; anch[3 * i + 1] = q[1]; anch[3 * i + 2] = q[2] })
-    return { V, idx, eyes, P, anch }
+    // where your features sit, against the average face: heights (chin, lower lip, mouth, nose, eyes, brows) and the widths of mouth, brows and eyes
+    const yv = (Q) => { const g = (i) => Q[i][1], v = [g(152), g(17), (g(61) + g(291)) / 2, (g(98) + g(327)) / 2, (g(159) + g(386)) / 2, (g(105) + g(334)) / 2]; for (let i = 1; i < 6; i++) v[i] = Math.max(v[i], v[i - 1] + 0.45); return v }
+    const xh = (Q, a, b) => Math.max(0.5, Math.abs(Q[a][0] - Q[b][0]) / 2)
+    const yw = { u: yv(canon), c: yv(HEAD_CANON), xs: [xh(HEAD_CANON, 61, 291) / xh(canon, 61, 291), xh(HEAD_CANON, 105, 334) / xh(canon, 105, 334), xh(HEAD_CANON, 159, 386) / xh(canon, 159, 386)].map((v) => clamp(v, 0.6, 1.7)) }
+    return { V, idx, eyes, P, anch, yw }
   }
   const EYE = { R: [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246], L: [263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466] }
 
@@ -3753,9 +3757,14 @@ void main(){
 precision highp float;
 in vec3 vP; in vec3 vN; in float vAO; in vec3 vO;
 uniform vec4 uL; uniform vec4 uM; uniform float uFlip; uniform float uW; uniform float uDk;
-uniform vec3 uA[12]; uniform sampler2D uTex; uniform vec4 uTA; uniform vec4 uTB; uniform float uTexAmt; uniform vec2 uCv;
+uniform vec3 uA[12]; uniform sampler2D uTex; uniform vec4 uTA; uniform vec4 uTB; uniform float uTexAmt; uniform vec2 uCv; uniform float uYu[6]; uniform float uYc[6]; uniform vec3 uXs;
 out vec4 o;
 float sm(float a, float b, float x){ float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+float yw(float y){ // your face's heights (chin, lower lip, mouth, nose, eyes, brows) mapped onto the average face's, so every drawn feature sits where yours does
+  if (y <= uYu[0]) return uYc[0] + (y - uYu[0]);
+  for (int i = 0; i < 5; i++) if (y <= uYu[i + 1]) return mix(uYc[i], uYc[i + 1], (y - uYu[i]) / (uYu[i + 1] - uYu[i]));
+  return uYc[5] + (y - uYu[5]);
+}
 float gs(vec3 p, vec3 a, float s){ vec3 d = p - a; return exp(-dot(d, d) / (s * s)); }
 void main(){
   vec3 n = normalize(vN);
@@ -3775,20 +3784,20 @@ void main(){
   lb = mix(lb, 0.5, fhD * 0.92); // dark page: an even tone over the forehead, so the creases of the surface cannot cut a dark seam through it
   // brows and facial hair: where the face is clearly darker than your own skin, below the forehead and away from the eyes, a light shade
   // brows, moustache, beard and sideburns: only where such hair grows, with the lips, nostrils and the eyes left out, and only where the face is clearly darker than the visitor's own skin
-  float ax = abs(vO.x), by = vO.y;
-  float wBrow = 1.0 - sm(0.6, 1.2, length(vec2((ax - 4.2) / 2.8, (by - 5.0) / 0.95)));
-  float wMous = sm(-4.9, -3.6, by) * (1.0 - sm(-3.0, -1.7, by)) * (1.0 - sm(1.8, 3.9, ax)); // wide soft edges: the moustache melts into the skin around it
+  float yc = yw(vO.y), ax = abs(vO.x) * uXs.z, axm = abs(vO.x) * uXs.x, axb = abs(vO.x) * uXs.y, by = yc;
+  float wBrow = 1.0 - sm(0.6, 1.2, length(vec2((axb - 4.2) / 2.8, (by - 5.0) / 0.95)));
+  float wMous = sm(-4.9, -3.6, by) * (1.0 - sm(-3.0, -1.7, by)) * (1.0 - sm(1.8, 3.9, axm)); // wide soft edges: the moustache melts into the skin around it
   float wChin = sm(-6.0, -6.9, by) * (1.0 - sm(8.2, 9.2, ax));
   float wCheek = sm(-1.6, -3.6, by) * sm(2.6, 3.8, ax);
   float wBurn = sm(5.8, 7.0, ax) * sm(4.2, 2.2, by) * sm(-4.0, -1.5, by);
-  float wLip = sm(-3.6, -4.0, by) * sm(-6.9, -6.4, by) * (1.0 - sm(3.2, 3.8, ax)); // the lips themselves are darker than skin and are not hair
+  float wLip = sm(-3.6, -4.0, by) * sm(-6.9, -6.4, by) * (1.0 - sm(3.2, 3.8, axm)); // the lips themselves are darker than skin and are not hair
   float grows = max(max(wBrow, 0.85 * wMous), max(0.8 * max(wChin, wCheek), 0.8 * wBurn)) * (1.0 - 0.9 * wLip * (1.0 - wBrow));
   float tuft = 0.88 + 0.12 * sin(vO.x * 7.3 + sin(vO.y * 5.1) * 2.0) * sin(vO.y * 9.7 + vO.x * 1.7); // a little grain, so it reads as hair and not as a smudge
   float hs = sm(0.96, 0.46, tv.y) * face * grows * tuft * (1.0 - clamp(gs(vO, uA[10], 2.0) + gs(vO, uA[11], 2.0), 0.0, 1.0));
   // the lips: a slightly deeper tone over both lips, a clear line where they meet, and a soft light on the lower lip
-  float lipBody = 1.0 - sm(0.62, 1.0, length(vec2(vO.x / 3.0, (vO.y + 5.0) / 1.85))); // an oval, not a band: the ends round off
-  float lipLine = exp(-pow((vO.y + 4.9 - 0.04 * vO.x * vO.x) / 0.22, 2.0)) * (1.0 - sm(2.0, 2.9, abs(vO.x))); // the line where the lips meet curves gently
-  float lipLow = exp(-pow((vO.y + 5.65) / 0.42, 2.0)) * (1.0 - sm(1.2, 2.3, abs(vO.x)));
+  float lipBody = 1.0 - sm(0.62, 1.0, length(vec2(vO.x * uXs.x / 3.0, (yc + 5.0) / 1.85))); // an oval, not a band: the ends round off
+  float lipLine = exp(-pow((yc + 4.9 - 0.04 * axm * axm) / 0.22, 2.0)) * (1.0 - sm(2.0, 2.9, axm)); // the line where the lips meet curves gently
+  float lipLow = exp(-pow((yc + 5.65) / 0.42, 2.0)) * (1.0 - sm(1.2, 2.3, axm));
   lb = clamp(lb * (1.0 - 0.2 * lipBody) + 0.07 * lipLow, 0.0, 1.0);
   float f = (vP.z + uL.y * vP.y + 0.12 * vP.x * uFlip) / uL.x + uL.z;
   float fw = max(fwidth(f), 1e-4);
@@ -3845,7 +3854,7 @@ void main(){
       const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p)
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p))
       S.gl = gl; S.canvas = c; S.fxc = f; S.fx = f.getContext('2d'); S.prog = p
-      for (const u of ['uA', 'uE', 'uE2', 'uE3', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uW', 'uDk', 'uTex', 'uTA', 'uTB', 'uTexAmt', 'uCv']) S.loc[u] = gl.getUniformLocation(p, u)
+      for (const u of ['uA', 'uE', 'uE2', 'uE3', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uW', 'uDk', 'uTex', 'uTA', 'uTB', 'uTexAmt', 'uCv', 'uYu', 'uYc', 'uXs']) S.loc[u] = gl.getUniformLocation(p, u)
       S.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, TEXD.w, TEXD.h, 0, gl.RG, gl.UNSIGNED_BYTE, new Uint8Array(TEXD.w * TEXD.h * 2).fill(100))
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
@@ -3925,7 +3934,7 @@ void main(){
     if (!inp.on) { if (S.canvas) { S.canvas.style.opacity = '0'; S.fxc.style.opacity = '0'; S.haze.style.opacity = '0' } S.wake = 0; S.grow = 0; return false }
     if (!init()) return false
     const t0 = performance.now()
-    if (!S.built || (inp.know - S.builtConf >= 0.04 && now - S.builtAt > 9000)) { build(typeof inp.mean === 'function' ? inp.mean() : inp.mean, inp.know); S.t0 = S.t0 || now }
+    if (!S.built || (!S.hasFace && inp.know >= 0.012 && now - S.builtAt > 2500) || (inp.know - S.builtConf >= 0.025 && now - S.builtAt > 7000)) { build(typeof inp.mean === 'function' ? inp.mean() : inp.mean, inp.know); S.t0 = S.t0 || now }
     const gl = S.gl, W = inp.W, H = inp.H, dpr = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.25 : 1.5)
     const fd = Math.min(window.devicePixelRatio || 1, 2) // the eye outlines get a finer canvas than the face
     if (S.W !== W || S.H !== H || S.dpr !== dpr || S.fd !== fd || !S.place || S.place.flip !== inp.flip) {
@@ -3981,7 +3990,7 @@ void main(){
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.uniform1i(S.loc.uTex, 0)
     gl.uniform4f(S.loc.uTA, S.aff[0], S.aff[1], S.aff[2], S.aff[3]); gl.uniform4f(S.loc.uTB, TEXD.x0, TEXD.y0, TEXD.cell * TEXD.w, TEXD.cell * TEXD.h)
     gl.uniform1f(S.loc.uTexAmt, S.hasFace && S.texTarget ? S.texAmt : 0)
-    gl.uniform2f(S.loc.uCv, S.canvas.width, S.canvas.height); gl.uniform2f(S.loc.uRes, W, H); gl.uniform1f(S.loc.uFlip, inp.flip); gl.uniform1f(S.loc.uDk, inp.dark ? 1 : 0)
+    gl.uniform2f(S.loc.uCv, S.canvas.width, S.canvas.height); gl.uniform2f(S.loc.uRes, W, H); gl.uniform1f(S.loc.uFlip, inp.flip); gl.uniform1f(S.loc.uDk, inp.dark ? 1 : 0); gl.uniform1fv(S.loc.uYu, S.geo.yw.u); gl.uniform1fv(S.loc.uYc, S.geo.yw.c); gl.uniform3fv(S.loc.uXs, S.geo.yw.xs)
     // a little life: a slow, random, slight expression now and then, and the visitor's own smile is answered
     const X = S.ex || (S.ex = { v: [0, 0, 0, 0, 0, 0, 0, 0], tg: [0, 0, 0, 0, 0, 0, 0, 0], next: now + 2500, end: 0 })
     if (now > X.next) {
@@ -4070,7 +4079,7 @@ void main(){
     el.textContent = f ? 'likeness (share of face height)\n' + FIT_NAMES.map((n, i) => n.padEnd(12) + ' you ' + (f.you[i] * 100).toFixed(1).padStart(5) + '  head ' + (f.head[i] * 100).toFixed(1).padStart(5) + '  ' + ((f.head[i] - f.you[i]) * 100).toFixed(1).padStart(5)).join('\n') + '\nlearned ' + Math.round((S.know || 0) * 100) + '%  blend ' + f.w.toFixed(2) : 'no face learned yet'
   }
   setInterval(debugPanel, 700)
-  return { frame, state: S, build }
+  return { frame, state: S, build, REST }
 })()
 
 const mean2 = (a) => a.reduce((t, v) => t + v, 0) / a.length
