@@ -3870,7 +3870,7 @@ void main(){
   float yb = -4.9 + 0.72 * (1.0 - sm(0.0, 3.3, axm)) + 0.1 * exp(-pow((axm - 0.8) / 0.45, 2.0)) - 0.09 * exp(-pow(axm / 0.32, 2.0));
   float upEdge = exp(-pow((yc - yb) / 0.3, 2.0)) * (1.0 - sm(2.4, 3.4, axm));
   float underLow = exp(-pow((yc + 6.6) / 0.5, 2.0)) * (1.0 - sm(1.0, 2.4, axm));
-  lb = clamp(lb * (1.0 - 0.24 * lipBody) + 0.13 * lipLow - 0.17 * upEdge - 0.1 * underLow, 0.0, 1.0);
+  lb = clamp(lb * (1.0 - 0.24 * lipBody) + 0.13 * lipLow - 0.09 * upEdge - 0.08 * underLow, 0.0, 1.0);
   float f = (vP.z + uL.y * vP.y + 0.12 * vP.x * uFlip) / uL.x + uL.z;
   float fw = max(fwidth(f), 1e-4);
   float d = abs(fract(f) - 0.5);
@@ -3889,7 +3889,7 @@ void main(){
       bc = vec3(0.64, 0.65, 0.69) * (0.5 + 0.5 * lb) * (1.0 - 0.45 * hs);
   float al = la + ba * (1.0 - la);
   vec3 col = lc * la + bc * ba * (1.0 - la);
-  col *= (1.0 - 0.14 * hs) * (1.0 - 0.12 * upEdge - 0.06 * underLow); // and a touch of shade over all of it, and the soft edge of the lips
+  col *= (1.0 - 0.14 * hs) * (1.0 - 0.06 * upEdge - 0.05 * underLow); // and a touch of shade over all of it, and the soft edge of the lips
   col += vec3(0.16) * (q * (1.0 - q) * 4.0) * la; // a soft glow rides the front where the lines are being drawn
   // above the hairline the head dissolves into the haze, a little streaky, like hair, instead of ending in a bright dome
   float streak = 0.5 + 0.5 * sin(f * 2.7 + vO.x * 1.9);
