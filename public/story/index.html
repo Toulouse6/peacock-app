@@ -2140,13 +2140,21 @@ const Portrait = {
   level() { const c = this.confidence(); return STEPS.filter((t) => c >= t).length },
   unlocked() { const c = this.confidence(); return PEN.filter((n) => c >= KNOWN[n]) },
   headReady() { return [...this.bins.values()].some((b) => b.silSamples >= 4) },
-  forget(stop) { if (stop) this.noSave = true; this.bins.clear(); this.total = 0; this.lastLevel = 0; this.norm = null; this.lastK = 0; this.job = null; this.set = null; this.prev = null; this.drawn = false; this.dirty = false; this.ctx.clearRect(0, 0, this.el.width, this.el.height); this.erase() },
+  forget(stop) { if (stop) this.noSave = true; this.bins.clear(); this.smileAcc = null; this.total = 0; this.lastLevel = 0; this.norm = null; this.lastK = 0; this.job = null; this.set = null; this.prev = null; this.drawn = false; this.dirty = false; this.ctx.clearRect(0, 0, this.el.width, this.el.height); this.erase() },
   // the more of you it has seen, over every visit, the less it wobbles and the cleaner its lines
   polish() { return clamp(this.total / 3000, 0, 1) },
+  // how this visitor's face moves when they smile: the smiling mean minus the resting mean, on the same grid (null until both have been seen)
+  smileDelta() {
+    const sa = this.smileAcc, nb = this.bins.get('0,0')
+    if (!sa || sa.n < 8 || !nb) return null
+    const d = new Float32Array(478 * 3)
+    for (let i = 0; i < 478; i++) if (sa.set[i] && nb.set[i]) for (let a = 0; a < 3; a++) d[3 * i + a] = sa.mean[3 * i + a] - nb.mean[3 * i + a]
+    return d
+  },
 
   // ---- the memory ----
   snapshot() {
-    return { v: 2, savedAt: Date.now(), total: this.total, bins: [...this.bins.entries()].map(([key, b]) => ({ key, n: b.n, yaw: b.yaw, pitch: b.pitch, mean: b.mean, set: b.set, sil: b.sil, silN: b.silN, silSamples: b.silSamples, tex: b.tex || null, texN: b.texN || null })) }
+    return { v: 2, savedAt: Date.now(), total: this.total, bins: [...this.bins.entries()].map(([key, b]) => ({ key, n: b.n, yaw: b.yaw, pitch: b.pitch, mean: b.mean, set: b.set, sil: b.sil, silN: b.silN, silSamples: b.silSamples, tex: b.tex || null, texN: b.texN || null })), smile: this.smileAcc || null }
   },
   restore(m) {
     if (!m || m.v !== 2 || !Array.isArray(m.bins)) return false
@@ -2159,6 +2167,7 @@ const Portrait = {
     }
     if (!bins.size) return false
     this.bins = bins
+    this.smileAcc = m.smile && m.smile.mean && m.smile.mean.length === 478 * 3 && m.smile.set && m.smile.set.length === 478 ? { n: m.smile.n | 0, mean: new Float32Array(m.smile.mean), set: new Uint8Array(m.smile.set) } : null
     this.total = Math.max(0, m.total | 0)
     this.lastLevel = this.level()
     this.dirty = true
@@ -2216,7 +2225,10 @@ const Portrait = {
   learn(res, video, yaw, pitch, now, neutral) {
     const lm = res && res.faceLandmarks && res.faceLandmarks[0]
     if (this.loading || !this.parts || !lm || !lm[10] || now - this.lastLearn < 120) return
-    if (neutral === false) return // a blink, a smile, an open mouth is not what the face is like
+    const bsc = res.faceBlendshapes && res.faceBlendshapes[0] && res.faceBlendshapes[0].categories, bg = (k) => { const c = bsc && bsc.find((q) => q.categoryName === k); return c ? c.score : 0 }
+    // a clear, plain smile, face to the screen, is kept apart: it is how this visitor's own smile looks, and the portrait smiles with it
+    const isSmile = neutral === false && !!bsc && (bg('mouthSmileLeft') + bg('mouthSmileRight')) / 2 > 0.55 && bg('jawOpen') < 0.3 && (bg('eyeBlinkLeft') + bg('eyeBlinkRight')) / 2 < 0.4 && Math.abs(yaw) < 9 && Math.abs(pitch) < 9
+    if (neutral === false && !isSmile) return // a blink, an open mouth is not what the face is like
     const vw = (video && video.videoWidth) || 640
     const vh = (video && video.videoHeight) || 480
     const mir = (p) => [(1 - p.x) * vw, p.y * vh] // mirrored, like a mirror
@@ -2241,6 +2253,17 @@ const Portrait = {
     this.lastK = k
     this.lastLearn = now
     const cU = (u0 + u1) / 2, cV = (v0 + v1) / 2
+    if (isSmile) {
+      const sa = this.smileAcc || (this.smileAcc = { n: 0, mean: new Float32Array(478 * 3), set: new Uint8Array(478) }), sw = 1 / Math.min(sa.n + 1, 150)
+      for (const i of this.used) {
+        const p = lm[i]
+        if (!p) continue
+        const [U, V] = level(p), X = (U - cU) * k, Y = (V - cV) * k, Z = (p.z || 0) * vw * k
+        if (!sa.set[i]) { sa.mean[3 * i] = X; sa.mean[3 * i + 1] = Y; sa.mean[3 * i + 2] = Z; sa.set[i] = 1 } else { sa.mean[3 * i] += (X - sa.mean[3 * i]) * sw; sa.mean[3 * i + 1] += (Y - sa.mean[3 * i + 1]) * sw; sa.mean[3 * i + 2] += (Z - sa.mean[3 * i + 2]) * sw }
+      }
+      sa.n++; this.unsaved = true
+      return
+    }
     const key = Math.round(clamp(yaw, -24, 24) / 8) + ',' + (pitch < -4 ? -1 : pitch > 4 ? 1 : 0)
     let b = this.bins.get(key)
     if (!b) { const [yb, pb] = key.split(',').map(Number); b = { n: 0, yaw: yb * 8, pitch: pb * 6, mean: new Float32Array(478 * 3), set: new Uint8Array(478), sil: null, silN: null, silSamples: 0 }; this.bins.set(key, b) }
@@ -3505,7 +3528,7 @@ const Portrait = {
     if (this.unsaved && performance.now() - this.lastSave > TUNE.saveMs) this.save() // what it has learned is kept, every half minute and whenever you leave
     const on = !!(cfg && cfg.portrait && state.began && !state.away && state.cam === 'on' && this.ready())
     // the head is drawn as fine contour lines by the graphics card; the older brush portrait only steps in if the card cannot do it
-    if (Head.frame({ on, mean: () => this.view(0, 0), know: 1 - Math.exp(-this.total / 1800), tex: () => this.texFor(0, 0), dark: document.documentElement.dataset.theme === 'dark', flip: cfg && cfg.dir === 'rtl' ? -1 : 1, W: innerWidth, H: innerHeight, now: performance.now(), pose: this.pose, mouse: this.mouse, calm: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), alpha: 0.92 })) { this.el.style.opacity = '0'; return }
+    if (Head.frame({ on, mean: () => this.view(0, 0), know: 1 - Math.exp(-this.total / 1800), tex: () => this.texFor(0, 0), smile: () => this.smileDelta(), dark: document.documentElement.dataset.theme === 'dark', flip: cfg && cfg.dir === 'rtl' ? -1 : 1, W: innerWidth, H: innerHeight, now: performance.now(), pose: this.pose, mouse: this.mouse, calm: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), alpha: 0.92 })) { this.el.style.opacity = '0'; return }
     const p = this.preset
     // the face grows out of the background: unseen while it is made, then it comes up slowly out of a haze, a little smaller at first, and settles
     const now0 = performance.now()
@@ -3632,15 +3655,62 @@ const Head = (() => {
     for (let i = 0; i < out.length; i++) {
       const p = out[i], nw = Math.exp(-((p[0] / 2.9) ** 2 + ((p[1] + 0.2) / 4.6) ** 2))
       if (nw < 0.02) continue
-      p[2] = zc + (p[2] - zc) * (1 - 0.42 * nw)
-      p[0] *= 1 - 0.2 * nw
-      p[1] += (0.4 - p[1]) * 0.1 * nw // and a little shorter, drawn in toward the bridge
+      p[2] = zc + (p[2] - zc) * (1 - 0.46 * nw)
+      p[0] *= 1 - 0.25 * nw
+      p[1] += (0.4 - p[1]) * 0.13 * nw // and a little shorter, drawn in toward the bridge
+    }
+  }
+  // ---- a gentle touch-up of every portrait: a little more symmetry, a cleaner jaw and chin, calmer cheeks, slightly more balanced proportions ----
+  let MIRROR = null
+  const mirrorPairs = () => {
+    if (MIRROR) return MIRROR
+    MIRROR = new Int16Array(468).fill(-1)
+    for (let i = 0; i < 468; i++) {
+      const p = HEAD_CANON[i]; let bj = -1, bd = 1e9
+      for (let j = 0; j < 468; j++) { const q = HEAD_CANON[j], d = (p[0] + q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2; if (d < bd) { bd = d; bj = j } }
+      MIRROR[i] = bj
+    }
+    return MIRROR
+  }
+  const JAW = [323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93]
+  function beautify(out) {
+    const M = mirrorPairs(), N = 468
+    // symmetry: the face is centred on its own midline, and each point leans a third of the way toward where its twin on the other side would be
+    let mx = 0, mc = 0
+    for (const i of [10, 168, 6, 1, 2, 0, 13, 14, 17, 152]) { mx += out[i][0]; mc++ }
+    mx /= mc
+    const src = out.slice(0, N).map((p) => [p[0] - mx, p[1], p[2]])
+    for (let i = 0; i < N; i++) {
+      const j = M[i], t = src[j], a = j === i ? 0.5 : 0.3
+      out[i][0] = (1 - a) * src[i][0] + a * (-t[0]); out[i][1] = (1 - a) * src[i][1] + a * t[1]; out[i][2] = (1 - a) * src[i][2] + a * t[2]
+    }
+    // proportions: a tenth of the way toward the well-balanced average face
+    for (let i = 0; i < N; i++) for (let a = 0; a < 3; a++) out[i][a] += (HEAD_CANON[i][a] - out[i][a]) * 0.1
+    // cheeks: a little less puffy: they sit back a touch and come in a touch
+    const cheek = [205, 425, 50, 280, 187, 411]
+    for (let i = 0; i < N; i++) {
+      let w = 0
+      for (const c of cheek) { const q = out[c], d = ((out[i][0] - q[0]) ** 2 + (out[i][1] - q[1]) ** 2 + (out[i][2] - q[2]) ** 2) / 14; w = Math.max(w, Math.exp(-d)) }
+      if (w > 0.02) { out[i][2] -= 0.34 * w; out[i][0] *= 1 - 0.035 * w }
+    }
+    // jaw and chin: the contour is smoothed along its length (its character stays), and the lower face is a hair narrower
+    const orig = JAW.map((i) => out[i].slice()), sm = orig.map((p, k) => {
+      if (k === 0 || k === JAW.length - 1) return p.slice()
+      const a = orig[k - 1], b = orig[k + 1], chin = Math.abs(k - 9) <= 1 ? 0.3 : 0.5
+      return [0, 1, 2].map((q) => p[q] * (1 - chin) + (a[q] + b[q]) / 2 * chin)
+    })
+    const dj = JAW.map((i, k) => { const p = out[i], w = clamp((-p[1] - 3) / 5, 0, 1); return [(sm[k][0] - p[0]) - 0.035 * p[0] * w, sm[k][1] - p[1], sm[k][2] - p[2]] })
+    for (let i = 0; i < N; i++) {
+      if (out[i][1] > -2.5) continue
+      let ax = 0, ay = 0, az = 0, ws = 0
+      JAW.forEach((jn, k) => { const q = out[jn], d = ((out[i][0] - q[0]) ** 2 + (out[i][1] - q[1]) ** 2 + (out[i][2] - q[2]) ** 2) / 5, w = Math.exp(-d); ax += dj[k][0] * w; ay += dj[k][1] * w; az += dj[k][2] * w; ws += w })
+      if (ws > 0.05) { const f = Math.min(1, ws); out[i][0] += ax / ws * f; out[i][1] += ay / ws * f; out[i][2] += az / ws * f }
     }
   }
   function personalise(mean, know) {
     const out = HEAD_CANON.map((p) => p.slice())
     const base = { canon: out, aff: [s0, 0, -s0, s0 * yc0], wr: 1, has: false }
-    if (!mean) { softNose(out); return base }
+    if (!mean) { beautify(out); softNose(out); return base }
     const known = (i) => !!(mean[3 * i] || mean[3 * i + 1] || mean[3 * i + 2])
     for (const i of [4, 10, 152, 234, 454, 168]) if (!known(i)) { softNose(out); return base }
     const g = (i, a) => mean[3 * i + a]
@@ -3664,12 +3734,22 @@ const Head = (() => {
         out[i][a] = HEAD_CANON[i][a] + clamp((v - HEAD_CANON[i][a]) * w * (a === 2 ? 0.95 : 1), -cap[a], cap[a])
       }
     }
+    beautify(out)
     softNose(out)
     // canon units -> the memory's grid (where the learned picture of the face is kept)
     const aff = [fx / sx, fx * (cu[0] - cc[0] / sx), -1 / s, -(cu[1] - cc[1] / s)]
     const D = (P, a, b) => Math.hypot(P(a)[0] - P(b)[0], P(a)[1] - P(b)[1]), you = (i) => [U(i)[0] * sc3[0], U(i)[1] * sc3[1]], head = (i) => out[i]
     const meas = (P) => { const H = D(P, 10, 152); return [D(P, 234, 454) / H, D(P, 33, 263) / H, D(P, 129, 358) / H, D(P, 168, 2) / H, D(P, 61, 291) / H, D(P, 172, 397) / H, D(P, 2, 13) / H, D(P, 13, 152) / H] }
-    return { canon: out, aff, wr: 1 + (sx / s - 1) * w, has: true, fit: { you: meas(you), head: meas(head), w, cl } }
+    return { canon: out, aff, wr: 1 + (sx / s - 1) * w, has: true, map: { fx, sx, s }, fit: { you: meas(you), head: meas(head), w, cl } }
+  }
+  // how this visitor's smile moves their face, in the units of the drawn head, for a full smile (what the camera read as the smile at its clearest): corners out and up, cheeks up, the lips a little parted. A little gentler than life, and the same on both sides.
+  const SM_DEF = [0.34, 0.42, 0.26, 0.05, -0.12]
+  function smileParams(d, M) {
+    if (!d || !M) return SM_DEF
+    const dx = (i) => M.fx * d[3 * i] * M.sx * Math.sign(HEAD_CANON[i][0]), dy = (i) => -d[3 * i + 1] * M.s
+    const cx = (dx(61) + dx(291)) / 2, cy = (dy(61) + dy(291)) / 2, ck = (dy(205) + dy(425)) / 2, up = dy(0), lo = dy(17)
+    const v = [cx / 1.1 * 0.95, cy / 1.1 * 0.95, ck / 1.1 * 0.9, up / 1.1 * 0.9, lo / 1.1 * 0.9]
+    return [clamp(v[0], 0.1, 1.0), clamp(v[1], 0.12, 1.2), clamp(v[2], 0.0, 0.8), clamp(v[3], -0.1, 0.5), clamp(v[4], -0.8, 0.2)].map((x, i) => (Number.isFinite(x) ? x : SM_DEF[i]))
   }
   const smileUp = (canon, sm) => {
     const mouthW = (cx0) => canon.forEach((p) => { const d = Math.hypot(p[0] - cx0, (p[1] + 4.3) * 1.2, (p[2] - 4.3) * 0.8), w = Math.exp(-(d * d) / 12); if (w > 0.02) { p[1] += 0.08 * sm * w; p[0] += Math.sign(cx0) * 0.14 * sm * w } })
@@ -3717,7 +3797,7 @@ const Head = (() => {
   // ---- the graphics card ----
   const VS = `#version 300 es
 in vec3 aP; in vec3 aN; in float aAO;
-uniform mat3 uR; uniform vec4 uS; uniform vec2 uRes; uniform vec3 uA[12]; uniform vec4 uE; uniform vec4 uE2; uniform vec4 uE3;
+uniform mat3 uR; uniform vec4 uS; uniform vec2 uRes; uniform vec3 uA[12]; uniform vec4 uE; uniform vec4 uE2; uniform vec4 uE3; uniform vec4 uSA; uniform vec4 uSB;
 out vec3 vP; out vec3 vN; out float vAO; out vec3 vO;
 float gs(vec3 p, vec3 a, float s){ vec3 d = p - a; return exp(-dot(d, d) / (s * s)); }
 void main(){
@@ -3728,11 +3808,12 @@ void main(){
     P.z += 0.2 * up + 0.3 * lo;
   }
   float ml = gs(aP, uA[0], 3.6), mr = gs(aP, uA[1], 3.6), ck = gs(aP, uA[6], 4.2) + gs(aP, uA[7], 4.2);
-  P.y += uE.x * (0.05 * (ml + mr) + 0.03 * ck); // the lips only widen a little, they do not rise
-  P.x += uE.x * 0.2 * (ml * sign(uA[0].x) + mr * sign(uA[1].x));
-  P.z += uE.x * 0.06 * (ml + mr + ck);
-  P.y += uE.y * 0.5 * (gs(aP, uA[2], 2.4) + gs(aP, uA[3], 2.4));
-  P.y -= uE.z * (0.4 * gs(aP, uA[4], 1.9) + 0.28 * gs(aP, uA[5], 3.2));
+  // the smile is the visitor's own: how far their corners go out and up, how much the cheeks lift, how the lips part
+  P.y += uE.x * (uSA.y * (ml + mr) + uSA.z * ck + uSB.x * gs(aP, vec3(0.0, uA[4].y + 1.15, uA[4].z), 1.4) + uSB.y * gs(aP, uA[4], 1.6));
+  P.x += uE.x * uSA.x * (ml * sign(uA[0].x) + mr * sign(uA[1].x));
+  P.z += uE.x * 0.07 * (ml + mr + ck);
+  P.y += uE.y * 0.78 * (gs(aP, uA[2], 2.4) + gs(aP, uA[3], 2.4));
+  P.y -= uE.z * (0.95 * gs(aP, uA[4], 1.9) + 0.7 * gs(aP, uA[5], 3.2) + 0.12 * (ml + mr));
   P.x += uE.w * 0.14 * (gs(aP, uA[8], 1.2) * sign(uA[8].x) + gs(aP, uA[9], 1.2) * sign(uA[9].x));
   // the visitor's own: squinting lifts the cheeks and lowers the brows a little; a pucker draws the corners of the mouth in
   P.y += uE2.x * 0.26 * ck - uE2.x * 0.2 * (gs(aP, uA[2], 2.4) + gs(aP, uA[3], 2.4));
@@ -3773,15 +3854,24 @@ void main(){
   vec3 L1 = normalize(vec3(-0.2 * uFlip, 0.5, 0.8)), LR = normalize(vec3(0.95 * uFlip, 0.25, -0.25));
   float diff = max(0.0, dot(n, L1)), rim = pow(max(0.0, dot(n, LR)), 3.0), fres = pow(1.0 - n.z, 2.0);
   float fhD = uDk * sm(uA[2].y + 0.2, uA[2].y + 2.8, vO.y); // dark page: above the brows no learned shade or crease shadow, so no dark band crosses the forehead
-  float occ = 1.0 - 0.92 * mix(sm(0.02, 0.7, vAO), 0.0, fhD);
+  float nzw = exp(-(pow(vO.x / 3.6, 2.0) + pow((vO.y + 0.2) / 4.8, 2.0))); // around the nose, and over the cheeks, the shading is kept light: no distracting shadows that make one side look uneven
+  float chw = sm(1.5, 3.5, abs(vO.x)) * (1.0 - sm(-0.5, -3.5, vO.y)) * sm(-7.0, -3.5, vO.y);
+  float occ = 1.0 - (0.74 - 0.42 * nzw - 0.18 * chw) * mix(sm(0.02, 0.7, vAO), 0.0, fhD);
   float lb = clamp((uM.x * (0.45 + 0.55 * occ) + 0.85 * pow(diff, 0.95) * occ + 0.2 * fres + 0.5 * rim) * uM.y, 0.0, 1.0);
   // what the camera has learned of this face: where it is darker (brows, eyes, lips, shadow) and lighter than around it
   vec2 m = vec2(uTA.x * vO.x + uTA.y, uTA.z * vO.y + uTA.w);
   vec2 tc = (m - uTB.xy) / uTB.zw;
   vec2 tv = texture(uTex, tc).rg * 2.55; float r = tv.x;
+  { // the learned shade is mirrored and averaged, so both sides of the face are lit alike
+    vec2 mc = (vec2(uTA.x * -vO.x + uTA.y, uTA.z * vO.y + uTA.w) - uTB.xy) / uTB.zw;
+    vec2 tm = texture(uTex, mc).rg * 2.55; r = mix(r, tm.x, 0.65);
+  }
+  float yc0 = yw(vO.y), axm0 = abs(vO.x) * uXs.x;
+  float lipB = 1.0 - sm(0.62, 1.0, length(vec2(axm0 / 3.0, (yc0 + 5.0) / 1.85)));
   float inside = sm(0.0, 0.06, tc.x) * sm(0.0, 0.06, 1.0 - tc.x) * sm(0.0, 0.06, tc.y) * sm(0.0, 0.06, 1.0 - tc.y);
   float face = sm(-3.5, -0.5, vO.z) * inside * uTexAmt * (1.0 - fhD);
-  lb = clamp(lb * mix(1.0, clamp(pow(r, 1.25), 0.3, 1.35), face), 0.0, 1.0);
+  face *= (1.0 - 0.6 * nzw) * (1.0 - 0.9 * lipB); // (not over the lips, and lightly over the nose)
+  lb = clamp(lb * mix(1.0, clamp(pow(r, 1.1), 0.5, 1.25), face * 0.85), 0.0, 1.0);
   lb = mix(lb, 0.5, fhD * 0.92); // dark page: an even tone over the forehead, so the creases of the surface cannot cut a dark seam through it
   // brows and facial hair: where the face is clearly darker than your own skin, below the forehead and away from the eyes, a light shade
   // brows, moustache, beard and sideburns: only where such hair grows, with the lips, nostrils and the eyes left out, and only where the face is clearly darker than the visitor's own skin
@@ -3799,7 +3889,8 @@ void main(){
   float lipBody = 1.0 - sm(0.62, 1.0, length(vec2(vO.x * uXs.x / 3.0, (yc + 5.0) / 1.85))); // an oval, not a band: the ends round off
   float lipLine = exp(-pow((yc + 4.9 - 0.04 * axm * axm) / 0.22, 2.0)) * (1.0 - sm(2.0, 2.9, axm)); // the line where the lips meet curves gently
   float lipLow = exp(-pow((yc + 5.65) / 0.42, 2.0)) * (1.0 - sm(1.2, 2.3, axm));
-  lb = clamp(lb * (1.0 - 0.2 * lipBody) + 0.07 * lipLow, 0.0, 1.0);
+  lb = mix(lb, 0.6, 0.4 * lipBody); // lips: an even, smooth tone, with none of the dry patchiness
+  lb = clamp(lb * (1.0 - 0.27 * lipBody) + 0.12 * lipLow + 0.05 * lipBody * (1.0 - sm(0.0, 1.3, abs(yc + 4.1 + 0.0))), 0.0, 1.0); // a little deeper, and a soft light on the lower lip
   float f = (vP.z + uL.y * vP.y + 0.12 * vP.x * uFlip) / uL.x + uL.z;
   float fw = max(fwidth(f), 1e-4);
   float d = abs(fract(f) - 0.5);
@@ -3855,7 +3946,7 @@ void main(){
       const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p)
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p))
       S.gl = gl; S.canvas = c; S.fxc = f; S.fx = f.getContext('2d'); S.prog = p
-      for (const u of ['uA', 'uE', 'uE2', 'uE3', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uW', 'uDk', 'uTex', 'uTA', 'uTB', 'uTexAmt', 'uCv', 'uYu', 'uYc', 'uXs']) S.loc[u] = gl.getUniformLocation(p, u)
+      for (const u of ['uA', 'uE', 'uE2', 'uE3', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uW', 'uDk', 'uTex', 'uTA', 'uTB', 'uTexAmt', 'uCv', 'uYu', 'uYc', 'uXs', 'uSA', 'uSB']) S.loc[u] = gl.getUniformLocation(p, u)
       S.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, TEXD.w, TEXD.h, 0, gl.RG, gl.UNSIGNED_BYTE, new Uint8Array(TEXD.w * TEXD.h * 2).fill(100))
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
@@ -3897,7 +3988,7 @@ void main(){
   }
   function build(mean, know) {
     const pr = personalise(mean, know), canon = pr.canon; smileUp(canon, 1.0)
-    SK = pr.wr; S.aff = pr.aff; S.hasFace = pr.has; S.fit = pr.fit || null; S.know = know
+    SK = pr.wr; S.aff = pr.aff; S.map = pr.map || null; S.hasFace = pr.has; S.fit = pr.fit || null; S.know = know
     const geo = geometry(canon)
     const gl = S.gl
     const old = S.built && S.geo ? S.cmp || S.geo.V : null
@@ -4005,7 +4096,7 @@ void main(){
     const bz = Math.max(0, br) * (calm ? 0 : 1)
     X.tg[0] = live[0] * idle + (ue ? clamp(smooth(0.08, 0.6, ue.smile) * 1.1 - ue.frown * 1.7, -0.8, 1.2) : 0)
     X.tg[1] = live[1] * idle + (ue ? (ue.brow > 0 ? ue.brow : ue.brow * 0.5) : 0) + 0.05 * bz // brows go down only half as far
-    X.tg[2] = live[2] * idle + (ue ? clamp(ue.jaw * 1.4, 0, 1) : 0) + 0.12 * bz
+    X.tg[2] = live[2] * idle + (ue ? clamp(ue.jaw * 1.7, 0, 1.15) : 0) + 0.12 * bz
     X.tg[3] = calm ? 0 : 0.2 + 0.7 * bz + (ue ? clamp(ue.sneer * 1.4, 0, 0.8) : 0)
     X.tg[4] = ue ? clamp(ue.squint * 1.8, 0, 1) : 0
     X.tg[5] = ue ? clamp(ue.pucker * 1.6, 0, 1) : 0
@@ -4023,6 +4114,8 @@ void main(){
     for (let q = 0; q < 2; q++) { UX.bl[q] += (bt[q] - UX.bl[q]) * (1 - Math.exp(-dt * 30)); UX.ow = UX.ow || [0, 0]; UX.ow[q] += (ow[q] - UX.ow[q]) * (1 - Math.exp(-dt * 20)) }
     UX.wide += ((ue ? clamp(ue.wide * 1.6, 0, 1) : 0) - UX.wide) * (1 - Math.exp(-dt * 8))
     gl.uniform3fv(S.loc.uA, S.geo.anch); gl.uniform4f(S.loc.uE, X.v[0], X.v[1], X.v[2], X.v[3]); gl.uniform4f(S.loc.uE2, X.v[4], X.v[5], X.v[6], 0); gl.uniform4f(S.loc.uE3, X.v[7], 0, 0, 0)
+    if (now - (S.smPoll || 0) > 3000) { S.smPoll = now; S.smP = smileParams(typeof inp.smile === 'function' ? inp.smile() : null, S.map) }
+    gl.uniform4f(S.loc.uSA, S.smP ? S.smP[0] : SM_DEF[0], S.smP ? S.smP[1] : SM_DEF[1], S.smP ? S.smP[2] : SM_DEF[2], 0); gl.uniform4f(S.loc.uSB, S.smP ? S.smP[3] : SM_DEF[3], S.smP ? S.smP[4] : SM_DEF[4], 0, 0)
     gl.uniform4f(S.loc.uL, 4.2 / pl.sc, -0.5, k * (0.035 * t + 0.1 * br), 1)
     gl.uniform4f(S.loc.uM, 0.5, 0.95, 0.3, 0)
     S.grow = Math.min(1, (S.grow || 0) + dt / 6.5); gl.uniform1f(S.loc.uW, S.grow * S.grow * (3 - 2 * S.grow) * 2.0) // the face is drawn in over a few seconds
