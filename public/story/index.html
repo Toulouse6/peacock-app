@@ -288,7 +288,7 @@ const Engine = {
   load() {
     let saved = null
     try { saved = JSON.parse(localStorage.getItem(STORE)) } catch (e) { /* ignore */ }
-    const explicit = Object.assign({ language: null, theme: null, adapt: true, remember: false, portrait: true, room: true, lookaway: false }, (saved && saved.explicit) || {})
+    const explicit = Object.assign({ language: null, theme: null, adapt: true, remember: false, portrait: true, strong: false, room: true, lookaway: false }, (saved && saved.explicit) || {})
     return { v: 1, identity: null, explicit, inferred: this.detect(), history: explicit.remember && saved && saved.history ? saved.history : null }
   },
 
@@ -307,7 +307,7 @@ const Engine = {
     return {
       lang, dir: lang === 'he' ? 'rtl' : 'ltr', theme,
       palette: adapt ? i.timeOfDay : 'day',
-      adapt, visits: history ? history.visits : 1, portrait: e.portrait !== false, room: adapt && e.room !== false, lookaway: e.lookaway === true, memory: e.memory !== false && !memoryOff(),
+      adapt, visits: history ? history.visits : 1, portrait: e.portrait !== false, strong: e.strong === true, room: adapt && e.room !== false, lookaway: e.lookaway === true, memory: e.memory !== false && !memoryOff(),
     }
   },
 
@@ -388,7 +388,7 @@ const HE_UI = {
   'next': 'הבא', 'back': 'חזרה', 'start over': 'מההתחלה', 'the end': 'הסוף', 'help': 'עזרה', 'read it': 'הקראה', 'quiet': 'שקט', 'paused': 'מושהה',
   'dark mode': 'מצב כהה', 'light mode': 'מצב בהיר', 'hebrew': 'עברית', 'english': 'English', 'scene': 'סצנה',
   'Language': 'שפה', 'Theme': 'עיצוב', 'Auto': 'אוטומטי', 'Light': 'בהיר', 'Dark': 'כהה',
-  'Adapt to me': 'התאם אליי', 'Portrait': 'דיוקן', 'Remember my portrait on this device': 'זכור את הדיוקן שלי במכשיר הזה', 'portrait forgotten': 'הדיוקן נשכח', 'not remembering': 'לא זוכר', 'remembering': 'זוכר', 'Hide words when I look away': 'הסתר מילים כשאני מסתכל הצידה', 'look away on': 'הסתרה פעילה', 'look away off': 'הסתרה כבויה', 'HAIR': 'שיער', 'BROWS': 'גבות', 'EYES': 'עיניים', 'NOSE': 'אף', 'MOUTH': 'פה', 'CHIN': 'סנטר', 'Colors from my room': 'צבעים מהחדר', 'default colors': 'צבעים רגילים', 'room colors': 'צבעי החדר', 'portrait off': 'דיוקן כבוי', 'portrait on': 'דיוקן פעיל', 'Remember me on this device': 'זכור אותי במכשיר הזה', 'Clear my data': 'מחק את הנתונים שלי',
+  'Adapt to me': 'התאם אליי', 'Portrait': 'דיוקן', 'Stronger, more masculine features': 'תווי פנים חזקים וגבריים יותר', 'Remember my portrait on this device': 'זכור את הדיוקן שלי במכשיר הזה', 'portrait forgotten': 'הדיוקן נשכח', 'not remembering': 'לא זוכר', 'remembering': 'זוכר', 'Hide words when I look away': 'הסתר מילים כשאני מסתכל הצידה', 'look away on': 'הסתרה פעילה', 'look away off': 'הסתרה כבויה', 'HAIR': 'שיער', 'BROWS': 'גבות', 'EYES': 'עיניים', 'NOSE': 'אף', 'MOUTH': 'פה', 'CHIN': 'סנטר', 'Colors from my room': 'צבעים מהחדר', 'default colors': 'צבעים רגילים', 'room colors': 'צבעי החדר', 'portrait off': 'דיוקן כבוי', 'portrait on': 'דיוקן פעיל', 'Remember me on this device': 'זכור אותי במכשיר הזה', 'Clear my data': 'מחק את הנתונים שלי',
   'Nothing here leaves your device.': 'שום דבר מכאן לא יוצא מהמכשיר.',
   'Save': 'שמור', 'That one stays.': 'את זה לא מסירים.', 'A journey through the future of the web': 'מסע אל עתיד האינטרנט',
   'shorter': 'קצר יותר', 'more detail': 'יותר פרטים', 'normal': 'רגיל', 'bigger': 'גדול יותר', 'smaller': 'קטן יותר', 'calmer': 'רגוע יותר', 'livelier': 'יותר חיים',
@@ -1490,6 +1490,7 @@ function renderPanel() {
     '<div class="row"><span>' + tr('Theme') + '</span>' + seg('theme', [['light', tr('Light')], ['auto', tr('Auto')], ['dark', tr('Dark')]], e.theme || 'light') + '</div>' +
     '<div class="row"><span>' + tr('Adapt to me') + '</span>' + sw('swAdapt', e.adapt !== false) + '</div>' +
     '<div class="row"><span>' + tr('Portrait') + '</span>' + sw('swPortrait', e.portrait !== false) + '</div>' +
+    '<div class="row"><span>' + tr('Stronger, more masculine features') + '</span>' + sw('swStrong', e.strong === true) + '</div>' +
     '<div class="row"><span>' + tr('Remember my portrait on this device') + '</span>' + sw('swMemory', !!Engine.cfg.memory) + '</div>' +
     '<div class="row"><span>' + tr('Hide words when I look away') + '</span>' + sw('swLook', e.lookaway === true) + '</div>' +
     '<div class="row"><span>' + tr('Colors from my room') + '</span>' + sw('swRoom', e.room !== false) + '</div>' +
@@ -1509,6 +1510,7 @@ panelEl.addEventListener('click', (ev) => {
   else if (b.id === 'swMemory') setMemory(!Engine.cfg.memory)
   else if (b.id === 'swLook') Engine.update({ lookaway: Engine.profile.explicit.lookaway !== true })
   else if (b.id === 'swPortrait') Engine.update({ portrait: Engine.profile.explicit.portrait === false })
+  else if (b.id === 'swStrong') Engine.update({ strong: Engine.profile.explicit.strong !== true })
   else if (b.id === 'swRemember') Engine.setRemember(!Engine.profile.explicit.remember)
   else if (b.id === 'clearData') Engine.clear()
 })
@@ -3505,7 +3507,7 @@ const Portrait = {
     if (this.unsaved && performance.now() - this.lastSave > TUNE.saveMs) this.save() // what it has learned is kept, every half minute and whenever you leave
     const on = !!(cfg && cfg.portrait && state.began && !state.away && state.cam === 'on' && this.ready())
     // the head is drawn as fine contour lines by the graphics card; the older brush portrait only steps in if the card cannot do it
-    if (Head.frame({ on, mean: () => this.view(0, 0), know: 1 - Math.exp(-this.total / 1800), tex: () => this.texFor(0, 0), dark: document.documentElement.dataset.theme === 'dark', flip: cfg && cfg.dir === 'rtl' ? -1 : 1, W: innerWidth, H: innerHeight, now: performance.now(), pose: this.pose, mouse: this.mouse, calm: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), alpha: 0.92 })) { this.el.style.opacity = '0'; return }
+    if (Head.frame({ on, mean: () => this.view(0, 0), know: 1 - Math.exp(-this.total / 1800), tex: () => this.texFor(0, 0), strong: !!(cfg && cfg.strong), dark: document.documentElement.dataset.theme === 'dark', flip: cfg && cfg.dir === 'rtl' ? -1 : 1, W: innerWidth, H: innerHeight, now: performance.now(), pose: this.pose, mouse: this.mouse, calm: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), alpha: 0.92 })) { this.el.style.opacity = '0'; return }
     const p = this.preset
     // the face grows out of the background: unseen while it is made, then it comes up slowly out of a haze, a little smaller at first, and settles
     const now0 = performance.now()
@@ -3549,9 +3551,10 @@ const Head = (() => {
   const C = [0, 1.6, -4.2], RAD = [8.2, 10.6, 9.4]
   const dirOf = (th, ph) => [Math.cos(ph) * Math.sin(th), Math.sin(ph), Math.cos(ph) * Math.cos(th)]
   let SK = 1 // the head is as wide as the face the camera has seen
+  let STRONG = 0 // 1 when the visitor has asked for stronger, more masculine features: a squarer, heavier jaw, a brow ridge, thicker brows, firmer lips
   const skull = (d) => {
-    const yy = C[1] + d[1] * 8, taper = 1 - 0.2 * smooth(-1, -9, yy) // the head keeps its width down to the jaw
-    const P = 2.3 // a squarer head: the sides run straighter and the jaw is more angular than an egg's
+    const yy = C[1] + d[1] * 8, taper = 1 - (0.2 - 0.12 * STRONG) * smooth(-1, -9, yy) // the head keeps its width down to the jaw
+    const P = 2.3 - 0.5 * STRONG // a squarer head: the sides run straighter and the jaw is more angular than an egg's
     const q = (Math.abs(d[0] / (RAD[0] * SK * taper)) ** P + Math.abs(d[2] / (RAD[2] * (0.92 + 0.08 * taper))) ** P) ** (2 / P)
     const qh = Math.sqrt(q), vv = Math.abs(d[1] / RAD[1]), m = 2 + 0.8 * smooth(0, -0.45, d[1]) // below the middle the head's underside is flatter: the jaw carries on out to the side instead of curling back up
     return 1 / (qh ** m + vv ** m) ** (1 / m)
@@ -3685,12 +3688,21 @@ const Head = (() => {
     const orig = JAW.map((i) => out[i].slice())
     let sm = orig
     for (let pass = 0; pass < 3; pass++) { const src2 = sm; sm = src2.map((p, k) => { if (k === 0 || k === JAW.length - 1) return p.slice(); const a = src2[k - 1], b = src2[k + 1], chin = Math.abs(k - 9) <= 1 ? 0.25 : 0.5; return [0, 1, 2].map((q) => p[q] * (1 - chin) + (a[q] + b[q]) / 2 * chin) }) } // smoothed along its length, so it runs as one clean curve
-    const dj = JAW.map((i, k) => { const p = out[i], w = clamp((-p[1] - 3) / 5, 0, 1); return [(sm[k][0] - p[0]) - 0.03 * p[0] * w, sm[k][1] - p[1], sm[k][2] - p[2]] })
+    const dj = JAW.map((i, k) => { const p = out[i], w = clamp((-p[1] - 3) / 5, 0, 1); return [(sm[k][0] - p[0]) + (-0.03 + 0.075 * STRONG) * p[0] * w, sm[k][1] - p[1], sm[k][2] - p[2]] })
     for (let i = 0; i < N; i++) {
       if (out[i][1] > -2.5) continue
       let ax = 0, ay = 0, az = 0, ws = 0
       JAW.forEach((jn, k) => { const q = out[jn], d = ((out[i][0] - q[0]) ** 2 + (out[i][1] - q[1]) ** 2 + (out[i][2] - q[2]) ** 2) / 5, w = Math.exp(-d); ax += dj[k][0] * w; ay += dj[k][1] * w; az += dj[k][2] * w; ws += w })
       if (ws > 0.05) { const f = Math.min(1, ws); out[i][0] += ax / ws * f; out[i][1] += ay / ws * f; out[i][2] += az / ws * f }
+    }
+    if (STRONG > 0) { // a brow ridge, and a squarer, heavier chin
+      for (let i = 0; i < N; i++) {
+        let w = 0
+        for (const c of [105, 334, 52, 282, 107, 336]) { const q = out[c], d = ((out[i][0] - q[0]) ** 2 + (out[i][1] - q[1]) ** 2) / 4.5; w = Math.max(w, Math.exp(-d)) }
+        out[i][2] += 0.26 * STRONG * w * (out[i][2] > 0 ? 1 : 0)
+        const cy = out[152][1], dc = Math.exp(-((out[i][1] - cy - 1.2) ** 2) / 5)
+        out[i][0] *= 1 + 0.07 * STRONG * dc
+      }
     }
     // the space between the nose and the mouth is shortened a quarter: the lips (and, less, the chin) come up toward the nose
     { const yN = out[2][1], yU = out[0][1], yC = out[152][1], gap = yN - yU
@@ -3778,7 +3790,7 @@ const Head = (() => {
   // ---- the graphics card ----
   const VS = `#version 300 es
 in vec3 aP; in vec3 aN; in float aAO;
-uniform mat3 uR; uniform vec4 uS; uniform vec2 uRes; uniform vec3 uA[12]; uniform vec4 uE; uniform vec4 uE2; uniform vec4 uE3;
+uniform mat3 uR; uniform vec4 uS; uniform vec2 uRes; uniform vec3 uA[12]; uniform vec4 uE; uniform vec4 uE2; uniform vec4 uE3; uniform float uSt;
 out vec3 vP; out vec3 vN; out float vAO; out vec3 vO;
 float gs(vec3 p, vec3 a, float s){ vec3 d = p - a; return exp(-dot(d, d) / (s * s)); }
 void main(){
@@ -3786,7 +3798,7 @@ void main(){
   // expressions, very slight: a smile (corners and cheeks), raised brows, lips parting, nostrils breathing
   { // fuller, rounder lips: the upper and the lower lip each stand out a little as a soft oval
     float up = exp(-(pow(aP.x / 1.9, 2.0) + pow((aP.y + 4.2) / 0.78, 2.0))), lo = exp(-(pow(aP.x / 1.75, 2.0) + pow((aP.y + 5.55) / 0.9, 2.0)));
-    P.z += 0.28 * up + 0.4 * lo;
+    P.z += (0.28 - 0.1 * uSt) * up + (0.4 - 0.14 * uSt) * lo;
   }
   float ml = gs(aP, uA[0], 3.6), mr = gs(aP, uA[1], 3.6), ck = gs(aP, uA[6], 4.2) + gs(aP, uA[7], 4.2);
   P.y += uE.x * (0.05 * (ml + mr) + 0.03 * ck); // the lips only widen a little, they do not rise
@@ -3819,7 +3831,7 @@ void main(){
 precision highp float;
 in vec3 vP; in vec3 vN; in float vAO; in vec3 vO;
 uniform vec4 uL; uniform vec4 uM; uniform float uFlip; uniform float uW; uniform float uDk;
-uniform vec3 uA[12]; uniform sampler2D uTex; uniform vec4 uTA; uniform vec4 uTB; uniform float uTexAmt; uniform vec2 uCv; uniform float uYu[6]; uniform float uYc[6]; uniform vec3 uXs;
+uniform vec3 uA[12]; uniform sampler2D uTex; uniform vec4 uTA; uniform vec4 uTB; uniform float uTexAmt; uniform vec2 uCv; uniform float uYu[6]; uniform float uYc[6]; uniform vec3 uXs; uniform float uSt; uniform mat3 uR;
 out vec4 o;
 float sm(float a, float b, float x){ float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 float yw(float y){ // your face's heights (chin, lower lip, mouth, nose, eyes, brows) mapped onto the average face's, so every drawn feature sits where yours does
@@ -3867,7 +3879,8 @@ void main(){
   float tuft = 0.88 + 0.12 * sin(vO.x * 7.3 + sin(vO.y * 5.1) * 2.0) * sin(vO.y * 9.7 + vO.x * 1.7); // a little grain, so it reads as hair and not as a smudge
   float hair = 0.0; // the learned darkness is read as a soft average, not cell by cell, so no blocky edge shows
   { vec2 ts = 1.6 / vec2(textureSize(uTex, 0)); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) hair += texture(uTex, tc + vec2(float(i), float(j)) * ts).g * 2.55; hair /= 9.0; }
-  float hs = sm(1.0, 0.4, hair) * face * grows * tuft * (1.0 - clamp(gs(vO, uA[10], 2.0) + gs(vO, uA[11], 2.0), 0.0, 1.0));
+  float hs0 = sm(1.0, 0.4, hair) * face * grows * tuft * (1.0 - clamp(gs(vO, uA[10], 2.0) + gs(vO, uA[11], 2.0), 0.0, 1.0));
+  float hs = max(hs0, uSt * 0.32 * wBrow * (1.0 - fhD) * (1.0 - clamp(gs(vO, uA[10], 2.0) + gs(vO, uA[11], 2.0), 0.0, 1.0))); // stronger features: the brows are always a little thicker and darker
   // the lips: a slightly deeper tone over both lips, a clear line where they meet, and a soft light on the lower lip
   float lipBody = 1.0 - sm(0.62, 1.0, length(vec2(vO.x * uXs.x / 3.0, (yc + 5.0) / 1.85))); // an oval, not a band: the ends round off
   float lipLine = exp(-pow((yc + 4.9 - 0.04 * axm * axm) / 0.22, 2.0)) * (1.0 - sm(2.0, 2.9, axm)); // the line where the lips meet curves gently
@@ -3912,6 +3925,9 @@ void main(){
   float a = mix(mix(mix(sm(0.0, 0.3, n.z), sm(0.1, 0.78, n.z), uDk), mix(sm(0.04, 0.8, n.z), sm(0.03, 0.32, n.z), uDk), rimUp), sm(0.0, 0.4, n.z), rimLow) * (1.0 - top);
   a *= mix(1.0, sm(0.0, 0.3, n.z), uDk * sm(uA[2].y - 3.0, uA[2].y + 1.5, vO.y)); // dark: the forehead's far curve melts away instead of ending in a crest
   { float rj = sm(uA[4].y + 5.5, uA[4].y - 1.5, vO.y) * (1.0 - uDk); a = mix(a, a * pow(sm(0.0, 0.6, n.z), 0.9) * sm(0.0, 0.2, n.z), rj * 0.35); } // light: the whole jaw edge dissolves over a longer, softer ramp
+  // the far side of a turned head (cheek, ear, back of the head): the lines thin out and dissolve into the page along a wide, smooth gradient, so no hard edge of a head shape shows
+  float noseX = (uR * vec3(0.0, 0.0, 1.0)).x, far = clamp(-n.x * sign(noseX), 0.0, 1.0) * sm(0.03, 0.22, abs(noseX));
+  a *= 1.0 - far * (1.0 - sm(0.0, 0.9, n.z)) * 0.98;
   // under the jaw and the neck: the underside of the head quietly dissolves, so no grey shadow hangs below the chin
   float neck = max(0.9 * sm(-0.1, -0.55, n.y) * sm(uA[5].y + 0.9, uA[5].y - 1.6, vO.y), sm(uA[5].y - 1.6, uA[5].y - 5.6, vO.y)); // the chin itself stays; only what lies beneath it dissolves
   neck = max(neck, sm(-0.02, -0.28, n.y) * sm(uA[5].y + 2.2, uA[5].y + 0.2, vO.y) * sm(1.6, 3.4, abs(vO.x))); // and no shade hangs under the jaw to either side of the chin: that underside is not drawn
@@ -3920,7 +3936,7 @@ void main(){
     float chinZ = sm(uA[4].y + 0.5, uA[4].y - 1.5, vO.y) * (1.0 - sm(uA[5].y - 1.6, uA[5].y - 4.4, vO.y));
     float edgeL = exp(-pow((n.z - 0.12) / 0.085, 2.0)) * chinZ * (1.0 - 0.8 * smoothstep(0.0, 1.0, 0.0));
     col = mix(col, mix(vec3(0.6, 0.61, 0.66), vec3(0.3, 0.3, 0.33), uDk), 0.85 * edgeL);
-    a = max(a, 0.72 * edgeL);
+    a = max(a, 0.72 * edgeL * (1.0 - far));
   }
   col *= mix(1.0, 0.3 + 0.7 * sm(0.04, 0.9, n.z), uDk * (1.0 - rimUp)); // (not over the forehead, where it would make a dark band) // on a dark page the edges of the head sink into the black
   { vec2 sp = gl_FragCoord.xy / uCv; float side = uFlip > 0.0 ? 1.0 - sp.x : sp.x, tp = 1.0 - sp.y; // dark page: where the head is cut by the screen's edges it fades to black instead
@@ -3944,7 +3960,7 @@ void main(){
       const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p)
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p))
       S.gl = gl; S.canvas = c; S.fxc = f; S.fx = f.getContext('2d'); S.prog = p
-      for (const u of ['uA', 'uE', 'uE2', 'uE3', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uW', 'uDk', 'uTex', 'uTA', 'uTB', 'uTexAmt', 'uCv', 'uYu', 'uYc', 'uXs']) S.loc[u] = gl.getUniformLocation(p, u)
+      for (const u of ['uA', 'uE', 'uE2', 'uE3', 'uR', 'uS', 'uRes', 'uL', 'uM', 'uFlip', 'uW', 'uDk', 'uTex', 'uTA', 'uTB', 'uTexAmt', 'uCv', 'uYu', 'uYc', 'uXs', 'uSt', 'uR']) S.loc[u] = gl.getUniformLocation(p, u)
       S.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, TEXD.w, TEXD.h, 0, gl.RG, gl.UNSIGNED_BYTE, new Uint8Array(TEXD.w * TEXD.h * 2).fill(100))
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
@@ -4025,6 +4041,8 @@ void main(){
     if (!inp.on) { if (S.canvas) { S.canvas.style.opacity = '0'; S.fxc.style.opacity = '0'; S.haze.style.opacity = '0' } S.wake = 0; S.grow = 0; return false }
     if (!init()) return false
     const t0 = performance.now()
+    const strong = inp.strong ? 1 : 0
+    if (S.strongV !== strong) { S.strongV = strong; STRONG = strong; S.built = false } // the choice of stronger features rebuilds the head
     if (!S.built || (!S.hasFace && inp.know >= 0.012 && now - S.builtAt > 2500) || (inp.know - S.builtConf >= 0.025 && now - S.builtAt > 7000)) { build(typeof inp.mean === 'function' ? inp.mean() : inp.mean, inp.know); S.t0 = S.t0 || now }
     const gl = S.gl, W = inp.W, H = inp.H, dpr = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.25 : 1.5)
     const fd = Math.min(window.devicePixelRatio || 1, 2) // the eye outlines get a finer canvas than the face
@@ -4081,7 +4099,7 @@ void main(){
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.uniform1i(S.loc.uTex, 0)
     gl.uniform4f(S.loc.uTA, S.aff[0], S.aff[1], S.aff[2], S.aff[3]); gl.uniform4f(S.loc.uTB, TEXD.x0, TEXD.y0, TEXD.cell * TEXD.w, TEXD.cell * TEXD.h)
     gl.uniform1f(S.loc.uTexAmt, S.hasFace && S.texTarget ? S.texAmt : 0)
-    gl.uniform2f(S.loc.uCv, S.canvas.width, S.canvas.height); gl.uniform2f(S.loc.uRes, W, H); gl.uniform1f(S.loc.uFlip, inp.flip); gl.uniform1f(S.loc.uDk, inp.dark ? 1 : 0); gl.uniform1fv(S.loc.uYu, S.geo.yw.u); gl.uniform1fv(S.loc.uYc, S.geo.yw.c); gl.uniform3fv(S.loc.uXs, S.geo.yw.xs)
+    gl.uniform2f(S.loc.uCv, S.canvas.width, S.canvas.height); gl.uniform2f(S.loc.uRes, W, H); gl.uniform1f(S.loc.uFlip, inp.flip); gl.uniform1f(S.loc.uDk, inp.dark ? 1 : 0); gl.uniform1f(S.loc.uSt, STRONG); gl.uniform1fv(S.loc.uYu, S.geo.yw.u); gl.uniform1fv(S.loc.uYc, S.geo.yw.c); gl.uniform3fv(S.loc.uXs, S.geo.yw.xs)
     // a little life: a slow, random, slight expression now and then, and the visitor's own smile is answered
     const X = S.ex || (S.ex = { v: [0, 0, 0, 0, 0, 0, 0, 0], tg: [0, 0, 0, 0, 0, 0, 0, 0], next: now + 2500, end: 0 })
     if (now > X.next) {
