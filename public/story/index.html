@@ -3633,6 +3633,10 @@ const Head = (() => {
       const heavy = box(r, gw, gh, 12, 4)
       for (let k = 0; k < r.length; k++) { const ph = PH0 + Math.floor(k / gw) * GS, w = smooth(17, 42, ph); r[k] = r[k] * (1 - w) + heavy[k] * w }
     }
+    { // the temples and the sides: the face mesh ends there, so its edge is eased away over a wide band instead of leaving a ledge
+      const side = box(r, gw, gh, 9, 4)
+      for (let k = 0; k < r.length; k++) { const th = Math.abs(TH0 + (k % gw) * GS), w = 0.9 * smooth(50, 82, th); r[k] = r[k] * (1 - w) + side[k] * w }
+    }
     { // the jaw and the chin are rounded off: the face mesh is made of flat facets, and on the lower face they would show as a many-sided line
       const soft = box(r, gw, gh, 6, 3)
       for (let k = 0; k < r.length; k++) { const ph = PH0 + Math.floor(k / gw) * GS, w = 0.55 * smooth(-16, -32, ph); r[k] = r[k] * (1 - w) + soft[k] * w }
@@ -3685,13 +3689,13 @@ const Head = (() => {
       out[i][0] = (1 - a) * src[i][0] + a * (-t[0]); out[i][1] = (1 - a) * src[i][1] + a * t[1]; out[i][2] = (1 - a) * src[i][2] + a * t[2]
     }
     // proportions: a tenth of the way toward the well-balanced average face
-    for (let i = 0; i < N; i++) for (let a = 0; a < 3; a++) out[i][a] += (HEAD_CANON[i][a] - out[i][a]) * 0.1
+    for (let i = 0; i < N; i++) { const pw = 0.1 - 0.07 * clamp((-out[i][1] - 2) / 4, 0, 1); for (let a = 0; a < 3; a++) out[i][a] += (HEAD_CANON[i][a] - out[i][a]) * pw } // (the lower face, which is where a person's own width shows, is left almost as it is)
     // cheeks: a little less puffy: they sit back a touch and come in a touch
     const cheek = [205, 425, 50, 280, 187, 411]
     for (let i = 0; i < N; i++) {
       let w = 0
       for (const c of cheek) { const q = out[c], d = ((out[i][0] - q[0]) ** 2 + (out[i][1] - q[1]) ** 2 + (out[i][2] - q[2]) ** 2) / 14; w = Math.max(w, Math.exp(-d)) }
-      if (w > 0.02) { out[i][2] -= 0.34 * w; out[i][0] *= 1 - 0.035 * w }
+      if (w > 0.02) { out[i][2] -= 0.34 * w; out[i][0] *= 1 - 0.012 * w }
     }
     // jaw and chin: the contour is smoothed along its length (its character stays), and the lower face is a hair narrower
     const orig = JAW.map((i) => out[i].slice()), sm = orig.map((p, k) => {
@@ -3699,7 +3703,7 @@ const Head = (() => {
       const a = orig[k - 1], b = orig[k + 1], chin = Math.abs(k - 9) <= 1 ? 0.3 : 0.5
       return [0, 1, 2].map((q) => p[q] * (1 - chin) + (a[q] + b[q]) / 2 * chin)
     })
-    const dj = JAW.map((i, k) => { const p = out[i], w = clamp((-p[1] - 3) / 5, 0, 1); return [(sm[k][0] - p[0]) - 0.035 * p[0] * w, sm[k][1] - p[1], sm[k][2] - p[2]] })
+    const dj = JAW.map((i, k) => { const p = out[i], w = clamp((-p[1] - 3) / 5, 0, 1); return [(sm[k][0] - p[0]) + 0.02 * p[0] * w, sm[k][1] - p[1], sm[k][2] - p[2]] })
     for (let i = 0; i < N; i++) {
       if (out[i][1] > -2.5) continue
       let ax = 0, ay = 0, az = 0, ws = 0
@@ -3798,7 +3802,7 @@ const Head = (() => {
   const VS = `#version 300 es
 in vec3 aP; in vec3 aN; in float aAO;
 uniform mat3 uR; uniform vec4 uS; uniform vec2 uRes; uniform vec3 uA[12]; uniform vec4 uE; uniform vec4 uE2; uniform vec4 uE3; uniform vec4 uSA; uniform vec4 uSB;
-out vec3 vP; out vec3 vN; out float vAO; out vec3 vO;
+out vec3 vP; out vec3 vN; out float vAO; out vec3 vO; out vec2 vD;
 float gs(vec3 p, vec3 a, float s){ vec3 d = p - a; return exp(-dot(d, d) / (s * s)); }
 void main(){
   vec3 P = aP;
@@ -3831,13 +3835,13 @@ void main(){
     P.y -= an * 0.3 * (ml + mr);
     P.x -= an * 0.16 * (ml * sign(uA[0].x) + mr * sign(uA[1].x));
   }
-  vec3 q = uR * P; vP = q; vN = uR * aN; vAO = aAO; vO = aP;
+  vec3 q = uR * P; vP = q; vN = uR * aN; vAO = aAO; vO = aP; vD = P.xy - aP.xy;
   float X = uS.y + q.x * uS.x * uS.w, Y = uS.z - q.y * uS.x;
   gl_Position = vec4(X / uRes.x * 2.0 - 1.0, 1.0 - Y / uRes.y * 2.0, -q.z * 0.02, 1.0);
 }`
   const FS = `#version 300 es
 precision highp float;
-in vec3 vP; in vec3 vN; in float vAO; in vec3 vO;
+in vec3 vP; in vec3 vN; in float vAO; in vec3 vO; in vec2 vD;
 uniform vec4 uL; uniform vec4 uM; uniform float uFlip; uniform float uW; uniform float uDk;
 uniform vec3 uA[12]; uniform sampler2D uTex; uniform vec4 uTA; uniform vec4 uTB; uniform float uTexAmt; uniform vec2 uCv; uniform float uYu[6]; uniform float uYc[6]; uniform vec3 uXs;
 out vec4 o;
@@ -3851,22 +3855,24 @@ float gs(vec3 p, vec3 a, float s){ vec3 d = p - a; return exp(-dot(d, d) / (s * 
 void main(){
   vec3 n = normalize(vN);
   if (n.z < 0.02) discard;
+  vec3 vM = vec3(vO.xy - vD, vO.z); // where this spot was on the resting face: the lips, brows and shading travel with the surface when it moves
   vec3 L1 = normalize(vec3(-0.2 * uFlip, 0.5, 0.8)), LR = normalize(vec3(0.95 * uFlip, 0.25, -0.25));
   float diff = max(0.0, dot(n, L1)), rim = pow(max(0.0, dot(n, LR)), 3.0), fres = pow(1.0 - n.z, 2.0);
   float fhD = uDk * sm(uA[2].y + 0.2, uA[2].y + 2.8, vO.y); // dark page: above the brows no learned shade or crease shadow, so no dark band crosses the forehead
   float nzw = exp(-(pow(vO.x / 3.6, 2.0) + pow((vO.y + 0.2) / 4.8, 2.0))); // around the nose, and over the cheeks, the shading is kept light: no distracting shadows that make one side look uneven
   float chw = sm(1.5, 3.5, abs(vO.x)) * (1.0 - sm(-0.5, -3.5, vO.y)) * sm(-7.0, -3.5, vO.y);
-  float occ = 1.0 - (0.74 - 0.42 * nzw - 0.18 * chw) * mix(sm(0.02, 0.7, vAO), 0.0, fhD);
+  float tmw = sm(4.0, 7.0, abs(vO.x)) * sm(-1.0, 2.5, vO.y); // the temples: no shadow where the brow ends
+  float occ = 1.0 - (0.74 - 0.42 * nzw - 0.18 * chw - 0.4 * tmw) * mix(sm(0.02, 0.7, vAO), 0.0, fhD);
   float lb = clamp((uM.x * (0.45 + 0.55 * occ) + 0.85 * pow(diff, 0.95) * occ + 0.2 * fres + 0.5 * rim) * uM.y, 0.0, 1.0);
   // what the camera has learned of this face: where it is darker (brows, eyes, lips, shadow) and lighter than around it
-  vec2 m = vec2(uTA.x * vO.x + uTA.y, uTA.z * vO.y + uTA.w);
+  vec2 m = vec2(uTA.x * vM.x + uTA.y, uTA.z * vM.y + uTA.w);
   vec2 tc = (m - uTB.xy) / uTB.zw;
   vec2 tv = texture(uTex, tc).rg * 2.55; float r = tv.x;
   { // the learned shade is mirrored and averaged, so both sides of the face are lit alike
-    vec2 mc = (vec2(uTA.x * -vO.x + uTA.y, uTA.z * vO.y + uTA.w) - uTB.xy) / uTB.zw;
+    vec2 mc = (vec2(uTA.x * -vM.x + uTA.y, uTA.z * vM.y + uTA.w) - uTB.xy) / uTB.zw;
     vec2 tm = texture(uTex, mc).rg * 2.55; r = mix(r, tm.x, 0.65);
   }
-  float yc0 = yw(vO.y), axm0 = abs(vO.x) * uXs.x;
+  float yc0 = yw(vM.y), axm0 = abs(vM.x) * uXs.x;
   float lipB = 1.0 - sm(0.62, 1.0, length(vec2(axm0 / 3.0, (yc0 + 5.0) / 1.85)));
   float inside = sm(0.0, 0.06, tc.x) * sm(0.0, 0.06, 1.0 - tc.x) * sm(0.0, 0.06, tc.y) * sm(0.0, 0.06, 1.0 - tc.y);
   float face = sm(-3.5, -0.5, vO.z) * inside * uTexAmt * (1.0 - fhD);
@@ -3875,7 +3881,7 @@ void main(){
   lb = mix(lb, 0.5, fhD * 0.92); // dark page: an even tone over the forehead, so the creases of the surface cannot cut a dark seam through it
   // brows and facial hair: where the face is clearly darker than your own skin, below the forehead and away from the eyes, a light shade
   // brows, moustache, beard and sideburns: only where such hair grows, with the lips, nostrils and the eyes left out, and only where the face is clearly darker than the visitor's own skin
-  float yc = yw(vO.y), ax = abs(vO.x) * uXs.z, axm = abs(vO.x) * uXs.x, axb = abs(vO.x) * uXs.y, by = yc;
+  float yc = yw(vM.y), ax = abs(vM.x) * uXs.z, axm = abs(vM.x) * uXs.x, axb = abs(vM.x) * uXs.y, by = yc;
   float wBrow = 1.0 - sm(0.6, 1.2, length(vec2((axb - 4.2) / 2.8, (by - 5.0) / 0.95)));
   float wMous = sm(-4.9, -3.6, by) * (1.0 - sm(-3.0, -1.7, by)) * (1.0 - sm(1.8, 3.9, axm)); // wide soft edges: the moustache melts into the skin around it
   float wChin = sm(-6.0, -6.9, by) * (1.0 - sm(8.2, 9.2, ax));
@@ -3887,7 +3893,8 @@ void main(){
   float hs = sm(0.96, 0.46, tv.y) * face * grows * tuft * (1.0 - clamp(gs(vO, uA[10], 2.0) + gs(vO, uA[11], 2.0), 0.0, 1.0));
   // the lips: a slightly deeper tone over both lips, a clear line where they meet, and a soft light on the lower lip
   float lipBody = 1.0 - sm(0.62, 1.0, length(vec2(vO.x * uXs.x / 3.0, (yc + 5.0) / 1.85))); // an oval, not a band: the ends round off
-  float lipLine = exp(-pow((yc + 4.9 - 0.04 * axm * axm) / 0.22, 2.0)) * (1.0 - sm(2.0, 2.9, axm)); // the line where the lips meet curves gently
+  float mcx = abs(uA[1].x) * uXs.x; // where the corner of this mouth is, on the average face's scale
+  float lipLine = exp(-pow((yc + 4.9 - 0.012 * axm * axm) / (0.12 * (1.0 - 0.45 * sm(0.0, mcx, axm))), 2.0)) * (1.0 - sm(mcx - 1.5, mcx - 0.1, axm)); // the line where the lips meet runs out to the corners, and bends with them when the mouth smiles
   float lipLow = exp(-pow((yc + 5.65) / 0.42, 2.0)) * (1.0 - sm(1.2, 2.3, axm));
   lb = mix(lb, 0.6, 0.4 * lipBody); // lips: an even, smooth tone, with none of the dry patchiness
   lb = clamp(lb * (1.0 - 0.27 * lipBody) + 0.12 * lipLow + 0.05 * lipBody * (1.0 - sm(0.0, 1.3, abs(yc + 4.1 + 0.0))), 0.0, 1.0); // a little deeper, and a soft light on the lower lip
@@ -3904,12 +3911,12 @@ void main(){
   cov = cov * cov * (3.0 - 2.0 * cov);
   cov = mix(cov, clamp(half_ * 2.0, 0.0, 1.0), sm(0.7, 1.4, fw)); // lines too fine to see melt into an even tone
   float la = cov * (0.8 + 0.2 * lb) * (1.0 - 0.3 * hs) * sm(0.0, 0.3, rv), ba = (0.55 + 0.3 * lb) * sm(0.12, 1.0, q);
-  la *= 1.0 - 0.55 * lipLine; ba = min(1.0, ba + 0.12 * lipLine);
+  la *= 1.0 - 0.7 * lipLine; ba = min(1.0, ba + 0.22 * lipLine);
   vec3 lc = mix(vec3(0.97, 0.97, 0.96), vec3(0.025), uDk), // on a dark page the light lines turn black
       bc = vec3(0.64, 0.65, 0.69) * (0.5 + 0.5 * lb) * (1.0 - 0.45 * hs);
   float al = la + ba * (1.0 - la);
   vec3 col = lc * la + bc * ba * (1.0 - la);
-  col *= 1.0 - 0.14 * hs; // and a touch of shade over all of it
+  col *= (1.0 - 0.14 * hs) * (1.0 - 0.16 * lipLine); // and a touch of shade over all of it, and a quiet line where the lips meet
   col += vec3(0.16) * (q * (1.0 - q) * 4.0) * la; // a soft glow rides the front where the lines are being drawn
   // above the hairline the head dissolves into the haze, a little streaky, like hair, instead of ending in a bright dome
   float streak = 0.5 + 0.5 * sin(f * 2.7 + vO.x * 1.9);
