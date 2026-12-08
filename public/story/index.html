@@ -3628,6 +3628,12 @@ const Head = (() => {
       const hv = box(r, gw, gh, 6, 4)
       for (let k = 0; k < r.length; k++) { const th = Math.abs(TH0 + (k % gw) * GS), ph = PH0 + Math.floor(k / gw) * GS, w = 0.95 * smooth(34, 62, th) * smooth(-4, -16, ph); r[k] = r[k] * (1 - w) + hv[k] * w }
     }
+    { // the cheeks and the jaw line: contours there bend in sharp corners where the face mesh's facets meet, so the relief is eased over a wide area into smooth curves
+      const cs = box(r, gw, gh, 8, 5)
+      for (let k = 0; k < r.length; k++) { const th = Math.abs(TH0 + (k % gw) * GS), ph = PH0 + Math.floor(k / gw) * GS, w = 0.8 * smooth(14, 30, th) * smooth(8, -2, ph) * smooth(-34, -22, ph) * (1 - smooth(70, 90, th)); r[k] = r[k] * (1 - w) + cs[k] * w }
+      const all = box(r, gw, gh, 3, 2) // and everywhere, a little: less angular
+      for (let k = 0; k < r.length; k++) r[k] = r[k] * 0.72 + all[k] * 0.28
+    }
     const blur = box(r, gw, gh, 6, 2), fine = box(r, gw, gh, 2, 2)
     return { gw, gh, TH0, PH0, GS, r, ao: new Float32Array(r.map((v, k) => 0.6 * (blur[k] - v) + 1.4 * (fine[k] - v))) }
   }
@@ -3706,7 +3712,7 @@ const Head = (() => {
     }
     // the space between the nose and the mouth is shortened a quarter: the lips (and, less, the chin) come up toward the nose
     { const yN = out[2][1], yU = out[0][1], yC = out[152][1], gap = yN - yU
-      if (gap > 0.3) { const dl = 0.25 * gap; for (let i = 0; i < N; i++) { const y = out[i][1]; out[i][1] += dl * smooth(yN, yU, y) * (1 - 0.7 * smooth(yU, yC, y)) } } }
+      if (gap > 0.3) { const dl = 0.34 * gap; for (let i = 0; i < N; i++) { const y = out[i][1]; out[i][1] += dl * smooth(yN, yU, y) * (1 - 0.7 * smooth(yU, yC, y)) } } }
   }
   function personalise(mean, know) {
     const out = HEAD_CANON.map((p) => p.slice())
@@ -3906,13 +3912,16 @@ void main(){
   la *= 1.0 - 0.55 * lipLine; ba = min(1.0, ba + 0.12 * lipLine);
   vec3 lc = mix(vec3(0.97, 0.97, 0.96), vec3(0.025), uDk), // on a dark page the light lines turn black
       bc = vec3(0.64, 0.65, 0.69) * (0.5 + 0.5 * lb) * (1.0 - 0.45 * hs);
+  ba *= 1.0 - 0.4 * (1.0 - uDk); // on a light page the grey tone between the lines is more transparent
   float al = la + ba * (1.0 - la);
   vec3 col = lc * la + bc * ba * (1.0 - la);
   col *= (1.0 - 0.14 * hs) * (1.0 - 0.06 * upEdge - 0.05 * underLow); // and a touch of shade over all of it, and the soft edge of the lips
   { // a dark page: the light lines are black there, so shade has to be added as darkness (the lines alone read it the wrong way round): soft shadows round the eyes, nose, lips and jaw, and the brows
-    float sd = clamp((0.8 - lb) * 1.7, 0.0, 0.7) * (1.0 - fhD);
+    float eyeW = clamp(gs(vO, uA[10], 2.6) + gs(vO, uA[11], 2.6), 0.0, 1.0); // the eyes must stay readable: no added shadow over them
+    float sd = clamp((0.8 - lb) * 1.7, 0.0, 0.7) * (1.0 - fhD) * (1.0 - 0.9 * eyeW);
     float dkA = clamp(sd + 0.8 * hs + 0.5 * wBrow * (1.0 - fhD), 0.0, 0.88);
     col *= 1.0 - uDk * dkA;
+    col = mix(col, max(col, vec3(0.5, 0.5, 0.54) * (0.55 + 0.45 * lb)), uDk * 0.6 * eyeW * (1.0 - la * 0.4)); // a soft light in the eye sockets, so the eyes show against the dark lines
   }
   col += vec3(0.16) * (q * (1.0 - q) * 4.0) * la; // a soft glow rides the front where the lines are being drawn
   // above the hairline the head dissolves into the haze, a little streaky, like hair, instead of ending in a bright dome
