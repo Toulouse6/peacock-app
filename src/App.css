@@ -44,7 +44,10 @@
 }
 
 .phone[data-tab='wallet'] {
-  background-color: #0b1526;
+  /* The same colour as the other tabs under the gradient: the phone fades its
+     background-color between tabs, and a different one here showed as a blue
+     (or silver) wash on the headers while it ran. */
+  background-color: #2e2f30;
   background-image: linear-gradient(180deg, #2e2f30 0%, #0d1620 60px, #0b1526 200px, #0b1526 100%);
 }
 
@@ -5409,7 +5412,7 @@
 :root[data-theme='light'] .phone[data-tab='wallet'] {
   /* The header and its art stand on the same ground as in dark mode, down to
      the foot of the header (256px); the light ground takes over under it. */
-  background-color: #c8c8c8;
+  background-color: #2e2f30;
   background-image: linear-gradient(
     180deg,
     #2e2f30 0%,
