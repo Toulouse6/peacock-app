@@ -1605,9 +1605,10 @@ export function FeedScreen({ onPaid }) {
               post.kind !== 'rating' ? (
                 <p className={post.track ? 'feed-track' : undefined}>{cardTitle(post)}</p>
               ) : null}
-              {post.kind === 'rating' ? null : (
+              {post.kind === 'rating' || REQUEST_KINDS.includes(post.kind) ? null : (
                 /* On every card but a beatdown, whose options are its whole
-                   subject — #ask #beef #arisa only restated them. */
+                   subject, and a ride or ticket request, whose kicker already
+                   names the night — their hashtags only restated it. */
                 <p className="feed-tags">
                   {cardTags(post).map((item) => formatTag(item)).join(' ')}
                 </p>
