@@ -15,7 +15,7 @@ function GiftIcon({ id }) {
   if (GIFT_MASKS[id]) {
     return (
       <span
-        className={`gift-icon is-mask${id === 'afters' ? ' is-afters' : ''}`}
+        className={`gift-icon is-mask${id === 'afters' ? ' is-afters' : ''}${id === 'scooter' ? ' is-scooter' : ''}`}
         style={{ '--icon': `url("${assetUrl(GIFT_MASKS[id])}")` }}
         aria-hidden="true"
       />
