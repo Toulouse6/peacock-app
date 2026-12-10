@@ -1106,7 +1106,7 @@ export function FeedScreen({ onPaid }) {
     setTrack?.({
       url: topRemix.soundcloud,
       title: topRemix.caption,
-      dj: topRemix.user.name,
+      dj: topRemix.artist || topRemix.user.name,
     })
   }, [topRemix, setTrack])
 
@@ -1237,6 +1237,7 @@ export function FeedScreen({ onPaid }) {
           kind: 'remix',
           user: ME,
           soundcloud: scUrl.trim(),
+          artist: ME.name,
           caption: text,
           when: 'now',
           tags: ['remix'],
@@ -1432,13 +1433,12 @@ export function FeedScreen({ onPaid }) {
                   <img src={assetUrl(post.image)} alt="" />
                   {isLivePost(post) ? <i>Live</i> : null}
                 </div>
-              ) : !REQUEST_KINDS.includes(post.kind) && post.kind !== 'rating' ? (
+              ) : !REQUEST_KINDS.includes(post.kind) &&
+                post.kind !== 'rating' &&
+                post.kind !== 'remix' ? (
                 /* Ride posts carry their kicker at the foot instead, next to
                    the night, the way a rating does. */
-                <p className="rate-kicker">
-                  {kindLabel(post.kind)}
-                  {post.id === topRemix?.id ? ' · Top' : ''}
-                </p>
+                <p className="rate-kicker">{kindLabel(post.kind)}</p>
               ) : null}
               {/* A request leads with the ask, not with the asker. What it
                   wants and how long is left are the two things a reader
@@ -1470,7 +1470,7 @@ export function FeedScreen({ onPaid }) {
                     />
                   )}
                 </div>
-              ) : (
+              ) : post.kind === 'remix' ? null : (
                 <div className="feed-meta">
                   <FeedPeople post={post} />
                   {COUNTDOWN_KINDS.includes(post.kind) ? (
@@ -1499,7 +1499,12 @@ export function FeedScreen({ onPaid }) {
                   <li>
                     <img src={assetUrl('remix-cover.webp')} alt="" />
                     <div>
-                      <strong>{post.caption}</strong>
+                      <strong>
+                        {post.caption}
+                        {/* The artist rides next to the title; the poster's own
+                            profile is not on a remix at all. */}
+                        <b>{post.artist || post.user?.name}</b>
+                      </strong>
                       <span>
                         <a
                           className="feed-remix-link"
