@@ -4009,6 +4009,31 @@
   border-bottom: 1px solid rgb(255 255 255 / 8%);
 }
 
+/* The card clips, and the face and the PM button in a request's foot stand a
+   few pixels taller than the row. Between cards the padding above covers it;
+   the last card had none, so its avatar was cut at the bottom — worst under a
+   filter, where the last card is also the only one in view. */
+.feed-card:last-child {
+  padding-bottom: 14px;
+}
+
+.feed-remix-link {
+  justify-self: start;
+  font-family: var(--font-ui);
+  font-size: var(--t-sm, 13px);
+  letter-spacing: 0.04em;
+  color: var(--kicker);
+  text-decoration: none;
+}
+
+.feed-remix-link:hover {
+  text-decoration: underline;
+}
+
+.feed-composer-body .feed-sc-url {
+  width: 100%;
+}
+
 /* Not a control — the picture is the post. Only the names beside it open a
    profile, so there is nothing here to press. */
 .feed-photo {

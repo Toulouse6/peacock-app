@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -60,17 +61,57 @@ function tidyTitle(title, dj) {
   return text
 }
 
+/*
+ * The track on top of the feed is whichever remix post has the most likes, so
+ * it is no longer fixed to remix.json: that file is the opening track, and the
+ * feed hands the provider a new one whenever the lead changes.
+ */
+function seedTrack() {
+  return {
+    url: remix.url,
+    title: remix.title || '',
+    dj: remix.dj || '',
+    party: remix.party || '',
+    cover: remix.cover,
+    seed: true,
+  }
+}
+
 export function RemixProvider({ children }) {
   const iframeRef = useRef(null)
   const widgetRef = useRef(null)
   const mutedRef = useRef(true)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
+  const [track, setTrackState] = useState(seedTrack)
   const [meta, setMeta] = useState({
     title: remix.title || '',
     dj: remix.dj || '',
     party: remix.party || '',
   })
+
+  const setTrack = useCallback((next) => {
+    if (!next?.url) return
+    setTrackState((current) => {
+      if (current.url === next.url) return current
+      if (next.url === remix.url) return seedTrack()
+      return {
+        url: next.url,
+        title: next.title || '',
+        dj: next.dj || '',
+        party: '',
+        cover: '',
+        seed: false,
+      }
+    })
+  }, [])
+
+  // A new track starts from its own words; the widget may refine them once it
+  // has loaded, but never leaves the previous remix's title on the banner.
+  useEffect(() => {
+    setPlaying(false)
+    setMeta({ title: track.title, dj: track.dj, party: track.party })
+  }, [track])
 
   useEffect(() => {
     mutedRef.current = muted
@@ -78,7 +119,7 @@ export function RemixProvider({ children }) {
 
   useEffect(() => {
     const iframe = iframeRef.current
-    if (!iframe || !remix.url) return undefined
+    if (!iframe || !track.url) return undefined
     let gone = false
 
     loadApi()
@@ -99,15 +140,15 @@ export function RemixProvider({ children }) {
           widget.getCurrentSound((sound) => {
             if (gone || !sound) return
             const dj =
-              remix.dj || sound.user?.username || sound.user?.full_name || ''
+              track.dj || sound.user?.username || sound.user?.full_name || ''
             setMeta({
               title:
-                remix.title || tidyTitle(sound.title, dj) || sound.title || '',
+                track.title || tidyTitle(sound.title, dj) || sound.title || '',
               dj,
-              party: remix.party || '',
+              party: track.party || '',
             })
           })
-          widget.setVolume(0)
+          widget.setVolume(mutedRef.current ? 0 : LIVE_VOL)
           widget.play()
           window.setTimeout(syncPlayback, 400)
         })
@@ -131,11 +172,15 @@ export function RemixProvider({ children }) {
       gone = true
       widgetRef.current = null
     }
-  }, [])
+  }, [track])
 
   const api = useMemo(
     () => ({
       ...meta,
+      url: track.url,
+      cover: track.cover,
+      seed: track.seed,
+      setTrack,
       playing,
       muted,
       togglePlay() {
@@ -154,19 +199,20 @@ export function RemixProvider({ children }) {
         if (!next && !playing) widget?.play()
       },
     }),
-    [meta, muted, playing],
+    [meta, track, setTrack, muted, playing],
   )
 
   return (
     <RemixContext.Provider value={api}>
       {children}
-      {remix.url ? (
+      {track.url ? (
         <iframe
+          key={track.url}
           ref={iframeRef}
           className="remix-frame"
           title="Featured remix"
           allow="autoplay; encrypted-media"
-          src={widgetSrc(remix.url)}
+          src={widgetSrc(track.url)}
         />
       ) : null}
     </RemixContext.Provider>
@@ -406,12 +452,18 @@ function RemixAbout({ open, onClose, dj, party }) {
  * only ever holds one item — the track that's playing — so there are no dots.
  * Tapping the cover opens the set notes; play and mute are their own badges.
  */
+export function useRemixTrack() {
+  return useContext(RemixContext)?.setTrack
+}
+
 export function RemixBanner() {
   const now = useContext(RemixContext)
   const [about, setAbout] = useState(false)
-  if (!now || !remix.url) return null
+  if (!now || !now.url) return null
 
-  const line = [now.dj, now.party].filter(Boolean).join(' · ')
+  const line = [now.dj, now.party || (now.seed ? '' : 'Top remix')]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
     <>
@@ -421,12 +473,14 @@ export function RemixBanner() {
         <button
           type="button"
           className="feature-slide"
-          onClick={() => setAbout(true)}
+          onClick={() =>
+            now.seed
+              ? setAbout(true)
+              : window.open(now.url, '_blank', 'noopener,noreferrer')
+          }
           aria-label={`About ${line || now.title}`}
         >
-          {remix.cover ? (
-            <img src={assetUrl(remix.cover)} alt="" />
-          ) : null}
+          <img src={assetUrl(now.cover || remix.cover)} alt="" />
           <div className="feature-copy">
             <strong>{now.title}</strong>
             <em>{line}</em>
@@ -444,7 +498,7 @@ export function RemixBanner() {
       {/* Outside the banner: it has overflow:hidden and its own positioning
           context, which would clip the drawer to the 140px slide. */}
       <RemixAbout
-        open={about}
+        open={about && now.seed}
         onClose={() => setAbout(false)}
         dj={now.dj}
         party={now.party}
@@ -455,7 +509,7 @@ export function RemixBanner() {
 
 export function RemixNowPlaying() {
   const now = useContext(RemixContext)
-  if (!now || (!now.title && !remix.url)) return null
+  if (!now || (!now.title && !now.url)) return null
 
   const line = [now.title, now.dj].filter(Boolean).join(' · ')
 
