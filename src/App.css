@@ -5396,15 +5396,15 @@
 :root[data-theme='light'] .phone[data-tab='wallet'] {
   /* The header and its art stand on the same ground as in dark mode, down to
      the foot of the header (256px); the light ground takes over under it. */
-  background-color: #fffdfa;
+  background-color: #f9fafb;
   background-image: linear-gradient(
     180deg,
     #1f2c39 0%,
     #16222f 42px,
     #0b1526 180px,
     #0b1526 256px,
-    #fffdfa 340px,
-    #fffdfa 100%
+    #f9fafb 340px,
+    #f9fafb 100%
   );
 }
 
@@ -5419,9 +5419,9 @@
 :root[data-theme='light'] .wallet-sheet {
   background: linear-gradient(
     180deg,
-    rgb(255 253 250 / 34%) 0%,
-    rgb(255 253 250 / 46%) 42%,
-    rgb(255 253 250 / 62%) 100%
+    rgb(249 250 251 / 34%) 0%,
+    rgb(249 250 251 / 46%) 42%,
+    rgb(249 250 251 / 62%) 100%
   );
 }
 

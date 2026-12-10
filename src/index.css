@@ -105,17 +105,17 @@
   --text: #0b1a30;
   --ink: #0b1a30;
   --veil: 11 26 48;
-  --chrome: #fffdfa;
-  --sheet: #fffdfa;
+  --chrome: #f9fafb;
+  --sheet: #f9fafb;
   --sheet-raised: #f2f6fb;
-  --sheet-over: rgb(255 253 250 / 92%);
+  --sheet-over: rgb(249 250 251 / 92%);
   --muted: #5f6d84;
   --kicker: #0b1a30;
   --btn: #e8eef7;
   --btn-ink: #1b2a44;
   --wash: #eef2f8;
   --line: #dce3ee;
-  --nav: #fffdfa;
+  --nav: #f9fafb;
   --live-lift: #0b1a30;
 }
 
