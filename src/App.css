@@ -5388,19 +5388,11 @@
 
 /*
  * Light mode. The variables in index.css turn the sheets, the lines and the
- * type over; what is left is the phone's own ground, which is a gradient of
- * the dark blues and has to be written out again in the white ones, and the
- * wallet's header, which stands on art (the crystal and its card) and so
- * keeps the white type and veils it was drawn with in either mode.
+ * type over. The screen headers are left exactly as they are in dark mode,
+ * and so is the wallet's, which stands on art (the crystal and its card) and
+ * keeps the white type and veils it was drawn with in either mode. What is
+ * left is the wallet's own ground, written out again in the warm white.
  */
-:root[data-theme='light'] .phone[data-tab='events'],
-:root[data-theme='light'] .phone[data-tab='shop'],
-:root[data-theme='light'] .phone[data-tab='marketplace'],
-:root[data-theme='light'] .phone[data-tab='feed'] {
-  background-color: #f4f8fc;
-  background-image: linear-gradient(150deg, #e3ecf6 0%, #edf3f9 30%, #f7f9fe 62%, #fffdfa 85%);
-}
-
 :root[data-theme='light'] .phone[data-tab='wallet'] {
   background-color: #fffdfa;
   background-image: linear-gradient(180deg, #e3ecf6 0%, #eef3f9 42px, #fffdfa 180px, #fffdfa 100%);
@@ -5423,10 +5415,11 @@
   );
 }
 
-/* The PCK mark in the other screens' headers is drawn white; on the light
-   ground it goes dark. The wallet's own header is on art and keeps its. */
-:root[data-theme='light'] .screen:not(.wallet-screen) .header-lockup {
-  filter: brightness(0);
+/* The header is not part of the light theme: it keeps its dark teal ground
+   and its white type and mark, exactly as in dark mode. */
+.screen-header {
+  --text: #fff;
+  --veil: 255 255 255;
 }
 
 /* The featured banner and the clip badges sit on photographs: white type and
