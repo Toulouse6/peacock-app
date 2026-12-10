@@ -134,14 +134,17 @@ function UploadMark() {
   )
 }
 
-// The vote is a wing: a swept arm with its feather tips scalloped along the edge.
+// The vote is one feather of the crest that stands over every avatar — the
+// same thin stem and teardrop, leaning the way its right-hand feather leans.
 function VoteMark() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M2.2 14C4.6 8 11.5 3.6 21.8 3.4C22 7.6 20.8 10.8 18.9 12.9C17.4 12.2 16 12.3 15 12.9C15.6 15.6 14.6 18 12.6 19.7C11.4 18.9 10 18.8 8.8 19.4C8.8 21 7.8 22.2 6.2 22.6C5.6 20.8 4.4 19.9 2.8 19.6C2.3 17.8 2.1 15.9 2.2 14z"
-        fill="currentColor"
-      />
+      <g fill="currentColor" transform="rotate(24 12 12)">
+        <path d="M11.3 23c-.1-2.8-.1-5.4.1-8h1.2c.2 2.6.2 5.2.1 8z" />
+        <g transform="translate(12 8.8) scale(1.3)">
+          <path d="M0-6.2C1.7-4 3.4-2.4 3.4.3 3.4 3 1.9 4.8 0 4.8-1.9 4.8-3.4 3-3.4.3-3.4-2.4-1.7-4 0-6.2Z" />
+        </g>
+      </g>
     </svg>
   )
 }
