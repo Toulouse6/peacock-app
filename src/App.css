@@ -5490,3 +5490,15 @@
     transition: none;
   }
 }
+
+/*
+ * Ride, ticket and beatdown cards open on the person: the face, the name and
+ * what is left of the ask come first, and the title that says what it is
+ * about sits under them. The markup keeps the title first (the foot row is
+ * where the answer button lives), so the card's grid puts the person up top.
+ */
+.feed-card > .feed-actions.is-request {
+  order: -1;
+  margin-top: 0;
+  margin-bottom: 2px;
+}
