@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PayNotice } from './components/PayNotice.jsx'
+import { useUpvoteNotices } from './lib/upvotes.js'
 import { BottomNav } from './components/BottomNav.jsx'
 import { ItemThumb } from './components/ItemRow.jsx'
 import { RemixProvider } from './components/RemixPlayer.jsx'
@@ -88,6 +89,9 @@ export default function App() {
   const [sheetTop, setSheetTop] = useState(null)
   useWalletTilt(phone, booted)
   useDismissOnOutside(detail, Boolean(selected), closeDetail)
+
+  // Upvotes pay 1 PCK each and say so — see lib/upvotes.js.
+  useUpvoteNotices()
 
   useEffect(() => {
     setPmOpen(false)
