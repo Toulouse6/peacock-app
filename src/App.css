@@ -5037,8 +5037,10 @@
 }
 
 .item-row.is-pinned {
-  background: rgb(var(--veil) / 7%);
-  box-shadow: inset 0 0 0 1px rgb(var(--veil) / 10%);
+  /* A lighter wash than it was (7% / 10%), so the plate sits on the ground
+     rather than over it. */
+  background: rgb(var(--veil) / 3%);
+  box-shadow: inset 0 0 0 1px rgb(var(--veil) / 7%);
   border-radius: 12px;
   /* The wash is its own edge, so the list rule underneath would only double
      it — and the pair needs air between them to read as two plates. */
@@ -5065,7 +5067,7 @@
 }
 
 .item-row.is-pinned:hover {
-  background: rgb(var(--veil) / 11%);
+  background: rgb(var(--veil) / 6%);
 }
 
 
