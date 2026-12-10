@@ -105,17 +105,17 @@
   --text: #0b1a30;
   --ink: #0b1a30;
   --veil: 11 26 48;
-  --chrome: #f3f3f2;
-  --sheet: #f3f3f2;
-  --sheet-raised: #f2f6fb;
-  --sheet-over: rgb(243 243 242 / 92%);
-  --muted: #5f6d84;
+  --chrome: #e7e9ed;
+  --sheet: #e7e9ed;
+  --sheet-raised: #eff1f4;
+  --sheet-over: rgb(231 233 237 / 92%);
+  --muted: #566378;
   --kicker: #0b1a30;
-  --btn: #e8eef7;
+  --btn: #d8dce3;
   --btn-ink: #1b2a44;
-  --wash: #eef2f8;
-  --line: #dce3ee;
-  --nav: #f3f3f2;
+  --wash: #dde0e6;
+  --line: #cdd2da;
+  --nav: #e7e9ed;
   --live-lift: #0b1a30;
 }
 
