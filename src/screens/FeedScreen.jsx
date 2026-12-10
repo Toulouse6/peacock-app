@@ -134,19 +134,52 @@ function UploadMark() {
   )
 }
 
-// The vote is one feather of the crest that stands over every avatar — the
-// same thin stem and teardrop, leaning the way its right-hand feather leans.
-function VoteMark() {
+/*
+ * The peacock's tail, and nothing else of the bird. Shut, it is the one
+ * feather standing up; pecked, the rest swing out from the same foot into a
+ * fan — the middle feather stays put, the others follow outward in turn and
+ * overshoot a little before they settle. Every feather is a drop with its eye
+ * cut out, filled with currentColor, so the row's pewter and its white both
+ * reach it without a second drawing. The motion is all CSS, keyed off
+ * `.is-on` on the button the mark sits in.
+ */
+// Drawn outermost first, so the middle feather ends up on top of the rest.
+const TAIL_FEATHERS = [
+  { angle: -78, order: 3 },
+  { angle: 78, order: 3 },
+  { angle: -52, order: 2 },
+  { angle: 52, order: 2 },
+  { angle: -26, order: 1 },
+  { angle: 26, order: 1 },
+  { angle: 0, order: 0 },
+]
+
+const FEATHER =
+  'M0 0C-1.2-3-2.9-7-2.9-11-2.9-14.4-1.6-16.4 0-16.4S2.9-14.4 2.9-11C2.9-7 1.2-3 0 0ZM0-13.1a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 1 0 0-3.4Z'
+
+function TailMark() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <g fill="currentColor" transform="rotate(24 12 12)">
-        <path d="M11.3 23c-.1-2.8-.1-5.4.1-8h1.2c.2 2.6.2 5.2.1 8z" />
-        <g transform="translate(12 8.8) scale(1.3)">
-          <path d="M0-6.2C1.7-4 3.4-2.4 3.4.3 3.4 3 1.9 4.8 0 4.8-1.9 4.8-3.4 3-3.4.3-3.4-2.4-1.7-4 0-6.2Z" />
-        </g>
+    <svg className="tail-mark" viewBox="0 0 32 20" aria-hidden="true">
+      <g transform="translate(16 19.5)" fill="currentColor" fillRule="evenodd">
+        {TAIL_FEATHERS.map((feather) => (
+          <path
+            key={feather.angle}
+            d={FEATHER}
+            className="tail-feather"
+            style={{
+              '--a': `${feather.angle}deg`,
+              '--c': `${feather.angle * 0.38}deg`,
+              '--n': feather.order,
+            }}
+          />
+        ))}
       </g>
     </svg>
   )
+}
+
+function VoteMark() {
+  return <TailMark />
 }
 
 function ShareMark() {
@@ -197,25 +230,9 @@ function FeedClip({ src, className }) {
   )
 }
 
-/*
- * The peck. The drawn feather, used as a mask rather than as a picture: only
- * its alpha is read and the colour comes from the button, so the one file
- * serves both states — pewter at rest, white once pecked — and follows any
- * colour the row is ever given.
- *
- * The eye only — outline, ring and heart. The fan of barbs around it came off
- * with the artwork: at the size an action row gives this, a hundred hairlines
- * are a smudge with a shape in the middle of it, and the shape is the part
- * anyone reads.
- */
+// The peck is the same tail: one mark for every vote and like in the app.
 function Peck() {
-  return (
-    <span
-      className="peck-mark"
-      style={{ '--icon': `url("${assetUrl('brand/peck-feather.png')}")` }}
-      aria-hidden="true"
-    />
-  )
+  return <TailMark />
 }
 
 // The given name on its own. shortName gives "Tal A." — an initial is what
