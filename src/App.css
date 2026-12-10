@@ -4017,10 +4017,11 @@
   padding-bottom: 14px;
 }
 
-/* The remix chart: the app's secondary pewter, a record turning in place of the
+/* The remix chart: gold, a record turning in place of the
    beatdown's heart, and three rows' height with the rest a scroll away. */
 .feed-kicker.is-remix {
-  --kicker-ink: #a7aebb;
+  /* The wallet's gold, lifted a little for type on a near-black ground. */
+  --kicker-ink: #d9bb66;
 }
 
 .disc-mark {
