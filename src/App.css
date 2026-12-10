@@ -3803,7 +3803,7 @@
  * to be confused with.
  */
 .party-rate button:hover {
-  background: var(--wash);
+  background: transparent;
   color: var(--text);
   -webkit-text-fill-color: var(--text);
 }
@@ -5472,7 +5472,6 @@
 
 .feed-actions button { --gap: var(--wash); }
 .party-rate button { --gap: var(--sheet); }
-.party-rate button:hover { --gap: var(--wash); }
 
 .feed-actions button .tail-mark,
 .party-rate button .tail-mark {
