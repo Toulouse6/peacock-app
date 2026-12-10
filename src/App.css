@@ -5533,3 +5533,11 @@
 :root[data-theme='light'] .feed-kicker.is-battle {
   --kicker-ink: #8a2aa8;
 }
+
+/* The price and the PCK marks in a banner's caption stand on the photograph,
+   so they are white in either mode (they were taking the light theme's ink). */
+.feature-copy em .cost,
+.feature-copy em .token-mark {
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
