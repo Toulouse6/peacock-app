@@ -359,7 +359,7 @@ function RemixRank({ remixes, liked, onVote }) {
     <article className="feed-card is-remixes">
       <p className="rate-kicker is-live feed-kicker is-remix">
         <DiscMark />
-        Remix · {voted} voted
+        Jam Arena · {voted} voted
       </p>
       <ul className="party-rate remix-rank" ref={listRef}>
         {ranked.map((post) => (
