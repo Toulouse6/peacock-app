@@ -4017,16 +4017,54 @@
   padding-bottom: 14px;
 }
 
-.feed-remix-link {
-  justify-self: start;
-  font-family: var(--font-ui);
-  font-size: var(--t-sm, 13px);
-  letter-spacing: 0.04em;
-  color: var(--kicker);
+/* The remix chart: the app's secondary pewter, a record turning in place of the
+   beatdown's heart, and three rows' height with the rest a scroll away. */
+.feed-kicker.is-remix {
+  --kicker-ink: #a7aebb;
+}
+
+.disc-mark {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: block;
+  color: inherit;
+  animation: disc-spin 2.4s linear infinite;
+}
+
+@keyframes disc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc-mark {
+    animation: none;
+  }
+}
+
+.party-rate.remix-rank {
+  position: relative;
+  /* Three rows: 40px of cover and 8px above and below each. */
+  max-height: 168px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 18%) transparent;
+}
+
+.party-rate.remix-rank li {
+  will-change: transform;
+}
+
+.party-rate strong a {
+  color: inherit;
   text-decoration: none;
 }
 
-.feed-remix-link:hover {
+.party-rate strong a:hover,
+.party-rate strong a:focus-visible {
   text-decoration: underline;
 }
 
