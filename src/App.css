@@ -5058,9 +5058,6 @@
   margin-top: 10px;
 }
 
-.item-row.is-pinned:hover {
-  background: rgb(var(--veil) / 6%);
-}
 
 
 /* A three-feather peacock crest standing over every profile circle, drawn in
