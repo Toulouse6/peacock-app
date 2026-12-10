@@ -39,7 +39,7 @@ const MODES = [
   { id: 'live', label: 'Live' },
   { id: 'alternative', label: 'Alt' },
   { id: 'watchme', label: 'WM', title: 'Watch me' },
-  { id: 'ask', label: 'Beatdown' },
+  { id: 'ask', label: 'BD', title: 'Post a beatdown' },
   { id: 'ticket', label: 'Ticket' },
   { id: 'ride', label: 'Ride' },
   { id: 'remix', label: 'Jam', title: 'Post a SoundCloud jam' },
