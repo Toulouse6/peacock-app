@@ -4024,8 +4024,11 @@
 }
 
 .disc-mark {
-  width: 14px;
-  height: 14px;
+  width: 21px;
+  height: 21px;
+  /* Bigger than the other kickers' marks, and pulled back by the difference so
+     the line stays as tall as the rest. */
+  margin: -3px 0;
   flex-shrink: 0;
   display: block;
   color: inherit;
