@@ -25,9 +25,17 @@
 .phone[data-tab='shop'],
 .phone[data-tab='marketplace'],
 .phone[data-tab='feed'] {
-  /* The ground the headers stand on. */
-  background-color: #0e1617;
+  /* The ground the headers stand on: the light mode's body colour here, and
+     the dark mode's body colour in light mode (below). */
+  background-color: #c8c8c8;
   background-image: none;
+}
+
+:root[data-theme='light'] .phone[data-tab='events'],
+:root[data-theme='light'] .phone[data-tab='shop'],
+:root[data-theme='light'] .phone[data-tab='marketplace'],
+:root[data-theme='light'] .phone[data-tab='feed'] {
+  background-color: #0e1617;
 }
 
 /* The loading screen keeps its own ground: the icon's colour, read top to
@@ -2721,6 +2729,17 @@
   border-radius: 99px;
   background: #a7aebb;
   transition: width 0.28s ease, background 0.18s ease;
+}
+
+/* Light mode: the bar is the icons' own ink, and the grey it used to be is the
+   open / hovered state. */
+:root[data-theme='light'] .gift-charge i {
+  background: var(--text);
+}
+
+:root[data-theme='light'] .gift-room li.is-open .gift-charge i,
+:root[data-theme='light'] .gift-room li.is-lit .gift-charge i {
+  background: #a7aebb;
 }
 
 /* Spent: the ground alone. */
@@ -5427,11 +5446,17 @@
   );
 }
 
-/* The header is not part of the light theme: it keeps its dark teal ground
-   and its white type and mark, exactly as in dark mode. */
+/* The headers stand on the other mode's ground: dark teal with white type in
+   light mode, silver with dark type in dark mode. The wallet's stands on art
+   and keeps white either way. */
 .screen-header {
   --text: #fff;
   --veil: 255 255 255;
+}
+
+:root[data-theme='dark'] .screen:not(.wallet-screen) .screen-header {
+  --text: #0b1a30;
+  --veil: 11 26 48;
 }
 
 /* The featured banner and the clip badges sit on photographs: white type and
