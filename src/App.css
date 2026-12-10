@@ -24,16 +24,28 @@
 .phone[data-tab='events'],
 .phone[data-tab='shop'],
 .phone[data-tab='marketplace'],
-.phone[data-tab='feed'],
-.splash {
-  /* Charcoal: the ground the headers stand on and the loading screen. */
-  background-color: #3e3e3e;
+.phone[data-tab='feed'] {
+  /* The ground the headers stand on. */
+  background-color: #0e1617;
   background-image: none;
+}
+
+/* The loading screen keeps its own ground: the icon's colour, read top to
+   bottom — teal where the mark sits, cooling into the deep blue. */
+.splash {
+  background-color: #08101d;
+  background-image: linear-gradient(
+    150deg,
+    #1f2c39 0%,
+    #1a2735 24%,
+    #131d2b 52%,
+    #08101d 82%
+  );
 }
 
 .phone[data-tab='wallet'] {
   background-color: #0b1526;
-  background-image: linear-gradient(180deg, #3e3e3e 0%, #2d2f35 60px, #0b1526 200px, #0b1526 100%);
+  background-image: linear-gradient(180deg, #0e1617 0%, #0d1620 60px, #0b1526 200px, #0b1526 100%);
 }
 
 .screen {
@@ -5390,8 +5402,8 @@
   background-color: #c8c8c8;
   background-image: linear-gradient(
     180deg,
-    #3e3e3e 0%,
-    #2d2f35 60px,
+    #0e1617 0%,
+    #0d1620 60px,
     #0b1526 200px,
     #0b1526 256px,
     #c8c8c8 340px,
