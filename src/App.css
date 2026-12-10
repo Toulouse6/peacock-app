@@ -4162,7 +4162,7 @@
  * request. The mark inherits, so icon and words always agree.
  */
 .feed-kicker.is-ticket {
-  --kicker-ink: #74c7e0;
+  --kicker-ink: var(--text);
 }
 
 /* The mark's own green, not a green of its own. It was a mint mixed for this
@@ -4171,14 +4171,14 @@
    solid the plates take, because this is type on a near-black ground rather
    than a plate on one. */
 .feed-kicker.is-ride {
-  --kicker-ink: #4f9e8b;
+  --kicker-ink: var(--text);
 }
 
 /* The battle's purple, not gold. A vote between nights is the one kicker that
    isn't a favour being asked for, and the app's violet is what the wallet's
    own glow is lit with. */
 .feed-kicker.is-battle {
-  --kicker-ink: #a435c9;
+  --kicker-ink: var(--text);
 }
 
 /*
@@ -5565,15 +5565,15 @@
 /* The three request/battle titles are lifted for a near-black ground; on the
    ghost-white one they go a step deeper so they still read. */
 :root[data-theme='light'] .feed-kicker.is-ticket {
-  --kicker-ink: #2a88a6;
+  --kicker-ink: var(--text);
 }
 
 :root[data-theme='light'] .feed-kicker.is-ride {
-  --kicker-ink: #2e7a68;
+  --kicker-ink: var(--text);
 }
 
 :root[data-theme='light'] .feed-kicker.is-battle {
-  --kicker-ink: #8a2aa8;
+  --kicker-ink: var(--text);
 }
 
 /* The price and the PCK marks in a banner's caption stand on the photograph,
