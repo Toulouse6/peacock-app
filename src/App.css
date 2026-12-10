@@ -5502,3 +5502,17 @@
   margin-top: 0;
   margin-bottom: 2px;
 }
+
+/*
+ * The count stands on the foot of the tail: both ride the same baseline, and
+ * the plate is a few pixels taller so the open fan has room above it.
+ */
+.feed-actions button:has(.tail-mark) {
+  height: 26px;
+  align-items: last baseline;
+  padding-bottom: 5px;
+}
+
+.feed-actions button:has(.tail-mark) .tail-mark {
+  margin-bottom: 0;
+}
