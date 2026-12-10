@@ -25,9 +25,17 @@
 .phone[data-tab='shop'],
 .phone[data-tab='marketplace'],
 .phone[data-tab='feed'] {
-  /* The ground the headers stand on, the same charcoal in both modes. */
-  background-color: #2e2f30;
-  background-image: none;
+  /* The ground the headers stand on, in both modes: the icon's own colour,
+     read top to bottom — teal where the header sits, cooling into the deep
+     blue the lists sit on. The loading screen's ground. */
+  background-color: #08101d;
+  background-image: linear-gradient(
+    150deg,
+    #1f2c39 0%,
+    #1a2735 24%,
+    #131d2b 52%,
+    #08101d 82%
+  );
 }
 
 /* The loading screen keeps its own ground: the icon's colour, read top to
@@ -45,10 +53,10 @@
 
 .phone[data-tab='wallet'] {
   /* The same colour as the other tabs under the gradient: the phone fades its
-     background-color between tabs, and a different one here showed as a blue
-     (or silver) wash on the headers while it ran. */
-  background-color: #2e2f30;
-  background-image: linear-gradient(180deg, #2e2f30 0%, #0d1620 60px, #0b1526 200px, #0b1526 100%);
+     background-color between tabs, and a different one here showed as a wash
+     on the headers while it ran. */
+  background-color: #08101d;
+  background-image: linear-gradient(180deg, #1f2c39 0%, #16222f 42px, #0b1526 180px, #0b1526 100%);
 }
 
 .screen {
@@ -5412,12 +5420,12 @@
 :root[data-theme='light'] .phone[data-tab='wallet'] {
   /* The header and its art stand on the same ground as in dark mode, down to
      the foot of the header (256px); the light ground takes over under it. */
-  background-color: #2e2f30;
+  background-color: #08101d;
   background-image: linear-gradient(
     180deg,
-    #2e2f30 0%,
-    #0d1620 60px,
-    #0b1526 200px,
+    #1f2c39 0%,
+    #16222f 42px,
+    #0b1526 180px,
     #0b1526 256px,
     #c8c8c8 340px,
     #c8c8c8 100%
@@ -5441,7 +5449,7 @@
   );
 }
 
-/* The headers keep their charcoal ground and white type in either mode. */
+/* The headers keep their blue ground and white type in either mode. */
 .screen-header {
   --text: #fff;
   --veil: 255 255 255;
