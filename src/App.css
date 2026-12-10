@@ -26,22 +26,14 @@
 .phone[data-tab='marketplace'],
 .phone[data-tab='feed'],
 .splash {
-  background-color: #08101d;
-  /* The icon's own colour, read top to bottom: emerald teal where the header
-     sits, cooling through the palette's royal blue into the deep blue the
-     lists sit on. */
-  background-image: linear-gradient(
-    150deg,
-    #1f2c39 0%,
-    #1a2735 24%,
-    #131d2b 52%,
-    #08101d 82%
-  );
+  /* Charcoal: the ground the headers stand on and the loading screen. */
+  background-color: #3e3e3e;
+  background-image: none;
 }
 
 .phone[data-tab='wallet'] {
   background-color: #0b1526;
-  background-image: linear-gradient(180deg, #1f2c39 0%, #16222f 42px, #0b1526 180px, #0b1526 100%);
+  background-image: linear-gradient(180deg, #3e3e3e 0%, #2d2f35 60px, #0b1526 200px, #0b1526 100%);
 }
 
 .screen {
@@ -5401,9 +5393,9 @@
   background-color: #e7e9ed;
   background-image: linear-gradient(
     180deg,
-    #1f2c39 0%,
-    #16222f 42px,
-    #0b1526 180px,
+    #3e3e3e 0%,
+    #2d2f35 60px,
+    #0b1526 200px,
     #0b1526 256px,
     #e7e9ed 340px,
     #e7e9ed 100%
