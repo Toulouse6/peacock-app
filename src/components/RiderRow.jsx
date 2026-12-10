@@ -8,7 +8,7 @@ const GIFT_MASKS = {
   afters: 'icons/afters-bracelet.png',
   // "+1 on the list" is bringing someone along, which is what the featuring
   // heart on a co-post says too.
-  plusone: 'icons/feat-heart-3.png',
+  plusone: 'icons/feat-heart-3-mid.png',
 }
 
 function GiftIcon({ id }) {
