@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import catalog from '../data/feed.json'
 import events from '../data/events.json'
 import wallet from '../data/wallet.json'
@@ -288,6 +288,106 @@ function FeedPeople({ post }) {
         </strong>
       </button>
     </div>
+  )
+}
+
+/*
+ * A record, turning. Solid disc with the grooves and the centre hole punched
+ * through in the sheet's colour, and one broken ring so there is something to
+ * see turning — a plain disc spinning is just a circle.
+ */
+function DiscMark() {
+  return (
+    <svg className="disc-mark" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10.5" fill="currentColor" />
+      <g stroke="var(--sheet)" strokeWidth="1.1" fill="none" strokeLinecap="round">
+        <path d="M12 4.6a7.4 7.4 0 0 1 6.4 3.7" />
+        <path d="M12 19.4a7.4 7.4 0 0 1-6.4-3.7" />
+        <circle cx="12" cy="12" r="4.4" opacity="0.55" />
+      </g>
+      <circle cx="12" cy="12" r="1.7" fill="var(--sheet)" />
+    </svg>
+  )
+}
+
+/*
+ * The remix chart. Every remix posted on the app is one row here, ranked by
+ * votes; the top three are what show, and the rest are a scroll away. When a
+ * vote moves a remix past the one above it the two swap places, and the rows
+ * slide to where they now are (the old position is measured before paint and
+ * played back to the new one) instead of jumping. A remix's votes pay
+ * nothing — they only rank it, and the leader is the one the feed plays.
+ */
+function RemixRank({ remixes, liked, onVote }) {
+  const listRef = useRef(null)
+  const spots = useRef(new Map())
+
+  const ranked = useMemo(
+    () =>
+      remixes
+        .map((post, index) => ({ post, index }))
+        // Most votes first; a tie goes to the older post, which sits later in
+        // the (newest first) list, so a new upload has to beat the incumbent.
+        .sort((a, b) => (b.post.likes || 0) - (a.post.likes || 0) || b.index - a.index)
+        .map((item) => item.post),
+    [remixes],
+  )
+  const order = ranked.map((post) => post.id).join('|')
+  const voted = ranked.reduce((total, post) => total + (post.likes || 0), 0)
+
+  useLayoutEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    const next = new Map()
+    for (const row of list.children) {
+      const top = row.offsetTop
+      next.set(row.dataset.id, top)
+      const before = spots.current.get(row.dataset.id)
+      if (before === undefined || before === top) continue
+      row.style.transition = 'none'
+      row.style.transform = `translateY(${before - top}px)`
+      void row.offsetHeight
+      row.style.transition = 'transform 480ms cubic-bezier(0.2, 0.8, 0.2, 1)'
+      row.style.transform = ''
+    }
+    spots.current = next
+  }, [order])
+
+  if (!ranked.length) return null
+
+  return (
+    <article className="feed-card is-remixes">
+      <p className="rate-kicker is-live feed-kicker is-remix">
+        <DiscMark />
+        Remix · {voted} voted
+      </p>
+      <ul className="party-rate remix-rank" ref={listRef}>
+        {ranked.map((post) => (
+          <li key={post.id} data-id={post.id}>
+            <img src={assetUrl(post.cover || 'remix-cover.webp')} alt="" />
+            <div>
+              {/* The title is the way out: it opens the track on SoundCloud. */}
+              <strong>
+                <a href={post.soundcloud} target="_blank" rel="noopener noreferrer">
+                  {post.caption}
+                </a>
+                <b>{post.artist || post.user?.name}</b>
+              </strong>
+            </div>
+            <button
+              type="button"
+              className={liked.has(post.id) ? 'is-on' : ''}
+              aria-pressed={liked.has(post.id)}
+              aria-label={`Vote ${post.caption}`}
+              onClick={() => onVote(post.id)}
+            >
+              <VoteMark />
+              {post.likes || 0}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </article>
   )
 }
 
@@ -1083,7 +1183,9 @@ export function FeedScreen({ onPaid }) {
   }, [posts, viewer])
 
   const visible = useMemo(() => {
-    const filtered = posts.filter((post) => matchesFilter(post, tag))
+    const filtered = posts.filter(
+      (post) => post.kind !== 'remix' && matchesFilter(post, tag),
+    )
     if (sort !== 'top') return filtered
     return [...filtered].sort((left, right) => (right.likes || 0) - (left.likes || 0))
   }, [posts, tag, sort])
@@ -1416,6 +1518,15 @@ export function FeedScreen({ onPaid }) {
           onChange={setTag}
         />
         <div className="feed-list">
+          {/* Every remix on the app competes in this one block, on top of the
+              feed — they are not cards of their own. */}
+          {tag === 'all' || tag === 'remix' ? (
+            <RemixRank
+              remixes={posts.filter((post) => post.kind === 'remix')}
+              liked={liked}
+              onVote={like}
+            />
+          ) : null}
           {visible.map((post) => (
             <article key={post.id} className={`feed-card is-${cardTone(post)}`}>
               {post.video ? (
@@ -1437,9 +1548,7 @@ export function FeedScreen({ onPaid }) {
                   <img src={assetUrl(post.image)} alt="" />
                   {isLivePost(post) ? <i>Live</i> : null}
                 </div>
-              ) : !REQUEST_KINDS.includes(post.kind) &&
-                post.kind !== 'rating' &&
-                post.kind !== 'remix' ? (
+              ) : !REQUEST_KINDS.includes(post.kind) && post.kind !== 'rating' ? (
                 /* Ride posts carry their kicker at the foot instead, next to
                    the night, the way a rating does. */
                 <p className="rate-kicker">{kindLabel(post.kind)}</p>
@@ -1474,7 +1583,7 @@ export function FeedScreen({ onPaid }) {
                     />
                   )}
                 </div>
-              ) : post.kind === 'remix' ? null : (
+              ) : (
                 <div className="feed-meta">
                   <FeedPeople post={post} />
                   {COUNTDOWN_KINDS.includes(post.kind) ? (
@@ -1491,48 +1600,10 @@ export function FeedScreen({ onPaid }) {
                   A rating card is its options. */}
               {cardTitle(post) &&
               !REQUEST_KINDS.includes(post.kind) &&
-              post.kind !== 'remix' &&
               post.kind !== 'rating' ? (
                 <p className={post.track ? 'feed-track' : undefined}>{cardTitle(post)}</p>
               ) : null}
-              {/* A remix is rated the way a beatdown is: one row with the track
-                  and a vote toggle on it, and nothing under it — no tags, no
-                  peck, no share. The vote is what ranks it for the top. */}
-              {post.kind === 'remix' ? (
-                <ul className="party-rate">
-                  <li>
-                    <img src={assetUrl('remix-cover.webp')} alt="" />
-                    <div>
-                      <strong>
-                        {post.caption}
-                        {/* The artist rides next to the title; the poster's own
-                            profile is not on a remix at all. */}
-                        <b>{post.artist || post.user?.name}</b>
-                      </strong>
-                      <span>
-                        <a
-                          className="feed-remix-link"
-                          href={post.soundcloud}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Listen on SoundCloud
-                        </a>
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      className={liked.has(post.id) ? 'is-on' : ''}
-                      aria-pressed={liked.has(post.id)}
-                      aria-label={`Rate ${post.caption}`}
-                      onClick={() => like(post.id)}
-                    >
-                      <VoteMark />
-                      {post.likes || 0}
-                    </button>
-                  </li>
-                </ul>
-              ) : post.kind === 'rating' ? null : (
+              {post.kind === 'rating' ? null : (
                 /* On every card but a beatdown, whose options are its whole
                    subject — #ask #beef #arisa only restated them. */
                 <p className="feed-tags">
@@ -1559,7 +1630,7 @@ export function FeedScreen({ onPaid }) {
                       battle it is, and how long is left to settle it. */}
                   <Countdown post={post} />
                 </div>
-              ) : post.kind === 'remix' ? null : (
+              ) : (
               <div
                 className={`feed-actions${REQUEST_KINDS.includes(post.kind) ? ' is-request' : ''}`}
               >

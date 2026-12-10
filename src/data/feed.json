@@ -54,7 +54,46 @@
         "remix",
         "forever"
       ],
-      "likes": 24
+      "likes": 24,
+      "cover": "remix-cover-tonight.webp"
+    },
+    {
+      "id": "remix-sunrise",
+      "kind": "remix",
+      "user": {
+        "id": "forevertlv",
+        "name": "Forever Tel Aviv",
+        "photo": "photos/party-forever.jpg"
+      },
+      "soundcloud": "https://soundcloud.com/forevertlv",
+      "artist": "Forever Tel Aviv",
+      "caption": "Sunrise Edit",
+      "when": "2d",
+      "tags": [
+        "remix",
+        "forever"
+      ],
+      "likes": 17,
+      "cover": "photos/party-forever.jpg"
+    },
+    {
+      "id": "remix-late-pour",
+      "kind": "remix",
+      "user": {
+        "id": "mistermiss",
+        "name": "MisterMiss",
+        "photo": "photos/dj-mistermiss.jpg"
+      },
+      "soundcloud": "https://soundcloud.com/mstermiss",
+      "artist": "MisterMiss",
+      "caption": "Late Pour Edit",
+      "when": "3d",
+      "tags": [
+        "remix",
+        "forever"
+      ],
+      "likes": 9,
+      "cover": "photos/dj-mistermiss.jpg"
     },
     {
       "id": "jordan-music-1",
