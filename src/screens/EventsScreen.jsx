@@ -227,14 +227,21 @@ export function EventsScreen({ onSelect, country = DEFAULT_COUNTRY }) {
           label="Type"
           filters={catalog.types}
           active={type}
-          onChange={setType}
+          onChange={(next) => {
+            setType(next)
+            // A line only means something under Party; leaving it must not
+            // leave a hidden filter running.
+            if (next !== 'party') setLine('all')
+          }}
         />
-        <FilterTabs
-          label="Party line"
-          filters={catalog.lines}
-          active={line}
-          onChange={setLine}
-        />
+        {type === 'party' ? (
+          <FilterTabs
+            label="Party line"
+            filters={catalog.lines}
+            active={line}
+            onChange={setLine}
+          />
+        ) : null}
         <FilterTabs
           label="Shared ride"
           filters={[
