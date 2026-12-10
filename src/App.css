@@ -3990,8 +3990,8 @@
 /* The remix chart: gold, a record turning in place of the
    beatdown's heart, and three rows' height with the rest a scroll away. */
 .feed-kicker.is-remix {
-  /* The wallet's gold, lifted a little for type on a near-black ground. */
-  --kicker-ink: #d9bb66;
+  /* White type; the gold is the record's alone. */
+  --kicker-ink: var(--text);
 }
 
 /* Held a little clear of its list. */
@@ -4017,7 +4017,7 @@
   margin: -2px 0;
   flex-shrink: 0;
   display: block;
-  color: inherit;
+  color: #dcb759;
   animation: disc-spin 2.4s linear infinite;
 }
 
