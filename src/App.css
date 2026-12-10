@@ -3263,7 +3263,7 @@
 .splash-core {
   position: absolute;
   inset: 0;
-  background-color: #326e61;
+  background-color: #fff;
   /*
    * Breathing while the app opens. Only the green moves — the outline and
    * the wordmark hold still, so the mark stays a mark and the one part of it
