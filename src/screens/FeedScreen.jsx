@@ -11,6 +11,7 @@ import { useDismissOnOutside } from '../lib/dismiss.js'
 import { Spinner } from '../components/Spinner.jsx'
 import { TokenMark } from '../components/TokenMark.jsx'
 import { earn, earnOver, spend } from '../lib/balance.js'
+import { onUpvoted } from '../lib/upvotes.js'
 
 const ME = {
   id: 'tal',
@@ -238,7 +239,7 @@ function CollabName({ people }) {
         className="feed-feat"
         role="img"
         aria-label="feat."
-        style={{ '--mark': `url("${assetUrl('icons/peacock-amp.png')}")` }}
+        style={{ '--mark': `url("${assetUrl('icons/feat-heart-1.png')}")` }}
       />{' '}
       {rest}
     </>
@@ -1102,6 +1103,24 @@ export function FeedScreen({ onPaid }) {
       dj: topRemix.user.name,
     })
   }, [topRemix, setTrack])
+
+  // Upvotes from other people land on your newest post, so the count under
+  // the peck moves along with the PCK that was just paid for it.
+  useEffect(
+    () =>
+      onUpvoted((count) =>
+        setPosts((list) => {
+          const index = list.findIndex(
+            (post) => post.user?.id === ME.id && post.kind !== 'remix',
+          )
+          if (index < 0) return list
+          return list.map((post, at) =>
+            at === index ? { ...post, likes: (post.likes || 0) + count } : post,
+          )
+        }),
+      ),
+    [],
+  )
 
   const isRemix = mode === 'remix'
   const isAskFlow = mode === 'ask' || mode === 'ride' || mode === 'ticket'

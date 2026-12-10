@@ -4221,37 +4221,19 @@
   letter-spacing: 0;
 }
 
+/*
+ * The "featuring" mark between the names on a co-post: two peacocks making a
+ * heart, set on the text's own line at the text's own size. It is an inline
+ * box one em tall, dropped a little so the heart's visual middle sits on the
+ * middle of the lowercase letters rather than on the baseline.
+ */
 .feed-user strong .feed-feat {
-  /* Bowl height sits a little under the name letters. Stems paint outside
-     the line. The box is baseline-aligned, so shrinking the bowl would drop
-     its optical centre; the lift puts that centre back where it was. */
-  /* Sized to the names on either side: the glyph runs from the art box's top
-     down to its own baseline, 264 of the 326 grid, so a bowl of 0.518em puts
-     that a little over the cap height of the type it sits between — a light
-     serif needs the extra to carry the same weight. The lift goes to zero,
-     since the glyph has no descender to hang and should simply stand on the
-     text's baseline. */
-  --bowl: 0.64em;
-  --bowl-lift: 0;
-  font-size: 1em;
   display: inline-block;
   position: relative;
-  /* The ampersand is a narrow glyph where the pb mark was a wide one — the
-     art box keeps the same 326-tall grid so the vertical alignment is
-     untouched, only the width comes in to match. */
-  width: calc(var(--bowl) * 176 / 190);
-  height: var(--bowl);
-  margin-inline: 0.1415em;
-  vertical-align: var(--bowl-lift);
-}
-
-.feed-user strong .feed-feat::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: calc(var(--bowl) * -74 / 190);
-  width: 100%;
-  height: calc(var(--bowl) * 326 / 190);
+  width: 1em;
+  height: 1em;
+  margin-inline: 0.2em;
+  vertical-align: -0.16em;
   background: var(--live);
   -webkit-mask-image: var(--mark);
   mask-image: var(--mark);
@@ -4259,9 +4241,8 @@
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
   mask-position: center;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  pointer-events: none;
+  -webkit-mask-size: contain;
+  mask-size: contain;
 }
 
 .feed-meta span,

@@ -122,6 +122,20 @@ export function earnOver(amount, ms = 1500, label) {
   countTo(balance + gain, ms, () => announce('in', gain, label))
 }
 
+/*
+ * Money that just arrives — an upvote paying out, say. No walk and no wait:
+ * it is small and it is not the result of anything the person is looking at,
+ * so the digits move at once and the strip says what it was for.
+ */
+export function credit(amount, label) {
+  const gain = Math.max(0, Math.round(amount || 0))
+  if (!gain) return balance
+  balance += gain
+  for (const listener of listeners) listener(balance)
+  announce('in', gain, label)
+  return balance
+}
+
 export function useCounting() {
   const [value, setValue] = useState(counting)
   useEffect(() => {
