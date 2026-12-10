@@ -43,7 +43,7 @@ const MODES = [
   { id: 'ask', label: 'Beatdown' },
   { id: 'ticket', label: 'Ticket' },
   { id: 'ride', label: 'Ride' },
-  { id: 'remix', label: 'Remix', title: 'Post a SoundCloud remix' },
+  { id: 'remix', label: 'Jam', title: 'Post a SoundCloud jam' },
 ]
 
 const PLACEHOLDERS = {
@@ -54,7 +54,7 @@ const PLACEHOLDERS = {
   ticket: 'Which night, how many',
   ask: 'Which night should it be',
   alternative: 'Sports, gala, karaoke, theater',
-  remix: 'Remix title',
+  remix: 'Jam title',
 }
 
 // A pasted SoundCloud track link: soundcloud.com/<artist>/<track>.
@@ -311,14 +311,15 @@ function DiscMark() {
 }
 
 /*
- * The remix chart. Every remix posted on the app is one row here, ranked by
- * votes; the top three are what show, and the rest are a scroll away. When a
+ * The Jam Arena. Every remix posted on the app is one row here, ranked by
+ * votes. On the main feed the top three show and the rest are a scroll away;
+ * under the Jam filter the whole list is open. When a
  * vote moves a remix past the one above it the two swap places, and the rows
  * slide to where they now are (the old position is measured before paint and
  * played back to the new one) instead of jumping. A remix's votes pay
  * nothing — they only rank it, and the leader is the one the feed plays.
  */
-function RemixRank({ remixes, liked, onVote }) {
+function RemixRank({ remixes, liked, onVote, full }) {
   const listRef = useRef(null)
   const spots = useRef(new Map())
 
@@ -361,7 +362,7 @@ function RemixRank({ remixes, liked, onVote }) {
         <DiscMark />
         Jam Arena · {voted} voted
       </p>
-      <ul className="party-rate remix-rank" ref={listRef}>
+      <ul className={`party-rate remix-rank${full ? ' is-full' : ''}`} ref={listRef}>
         {ranked.map((post) => (
           <li key={post.id} data-id={post.id}>
             <img src={assetUrl(post.cover || 'remix-cover.webp')} alt="" />
@@ -510,7 +511,7 @@ function kindLabel(kind) {
   if (kind === 'watchme') return 'Watch me'
   if (kind === 'featured') return 'Featured'
   if (kind === 'alternative') return 'Alt'
-  if (kind === 'remix') return 'Remix'
+  if (kind === 'remix') return 'Jam'
   return 'Post'
 }
 
@@ -1525,6 +1526,7 @@ export function FeedScreen({ onPaid }) {
               remixes={posts.filter((post) => post.kind === 'remix')}
               liked={liked}
               onVote={like}
+              full={tag === 'remix'}
             />
           ) : null}
           {visible.map((post) => (

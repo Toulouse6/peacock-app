@@ -461,7 +461,7 @@ export function RemixBanner() {
   const [about, setAbout] = useState(false)
   if (!now || !now.url) return null
 
-  const line = [now.dj, now.party || (now.seed ? '' : 'Top remix')]
+  const line = [now.dj, now.party || (now.seed ? '' : 'Top jam')]
     .filter(Boolean)
     .join(' · ')
 
