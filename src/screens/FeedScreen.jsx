@@ -12,6 +12,7 @@ import { Spinner } from '../components/Spinner.jsx'
 import { TokenMark } from '../components/TokenMark.jsx'
 import { credit, earnOver, spend } from '../lib/balance.js'
 import { onUpvoted } from '../lib/upvotes.js'
+import { playCoin } from '../lib/sound.js'
 
 const ME = {
   id: 'tal',
@@ -1197,7 +1198,10 @@ export function FeedScreen({ onPaid }) {
     const post = posts.find((item) => item.id === id)
     if (post && post.kind !== 'remix' && post.user?.id === ME.id) {
       if (on) spend(PECK_REWARD)
-      else credit(PECK_REWARD, 'Upvote on your post')
+      else {
+        credit(PECK_REWARD, 'Upvote on your post')
+        playCoin()
+      }
     }
   }
 
