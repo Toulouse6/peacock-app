@@ -112,11 +112,6 @@ const FEED_FILTERS = catalog.tags.filter(
   (item) => !['music', 'party', 'bar', 'travel', 'sports'].includes(item.id),
 )
 
-const SORT_FILTERS = [
-  { id: 'new', label: 'New' },
-  { id: 'top', label: 'Top' },
-]
-
 function UploadMark() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -139,10 +134,14 @@ function UploadMark() {
   )
 }
 
+// The vote is a wing: a swept arm with its feather tips scalloped along the edge.
 function VoteMark() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 5l7 9H5l7-9z" fill="currentColor" />
+      <path
+        d="M2.2 14C4.6 8 11.5 3.6 21.8 3.4C22 7.6 20.8 10.8 18.9 12.9C17.4 12.2 16 12.3 15 12.9C15.6 15.6 14.6 18 12.6 19.7C11.4 18.9 10 18.8 8.8 19.4C8.8 21 7.8 22.2 6.2 22.6C5.6 20.8 4.4 19.9 2.8 19.6C2.3 17.8 2.1 15.9 2.2 14z"
+        fill="currentColor"
+      />
     </svg>
   )
 }
@@ -1158,13 +1157,40 @@ async function shareToInstagram(post) {
   window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer')
 }
 
+/*
+ * The first order of the feed: shuffled each time the app opens, so beatdowns,
+ * rides and ticket requests turn up between the photos and clips rather than
+ * in a block of their own. Two of those slim cards never sit side by side
+ * unless nothing else is left to put between them. Remixes are untouched —
+ * they have their own block, the Jam Arena, on top.
+ */
+const SLIM_KINDS = ['rating', 'ask', 'ride', 'ticket']
+
+function scatter(list) {
+  const pool = list.filter((post) => post.kind !== 'remix')
+  for (let i = pool.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  const out = []
+  while (pool.length) {
+    const last = out[out.length - 1]
+    let at = 0
+    if (last && SLIM_KINDS.includes(last.kind)) {
+      const other = pool.findIndex((post) => !SLIM_KINDS.includes(post.kind))
+      if (other > 0) at = other
+    }
+    out.push(...pool.splice(at, 1))
+  }
+  return [...list.filter((post) => post.kind === 'remix'), ...out]
+}
+
 export function FeedScreen({ onPaid }) {
-  const [posts, setPosts] = useState(catalog.posts)
+  const [posts, setPosts] = useState(() => scatter(catalog.posts))
   // Live is what the feed opens on: it's the first tab and the one that is
   // about tonight rather than about a look.
   const [mode, setMode] = useState('live')
   const [tag, setTag] = useState('all')
-  const [sort, setSort] = useState('new')
   const [caption, setCaption] = useState('')
   const [media, setMedia] = useState('')
   const [isVideo, setIsVideo] = useState(false)
@@ -1184,12 +1210,8 @@ export function FeedScreen({ onPaid }) {
   }, [posts, viewer])
 
   const visible = useMemo(() => {
-    const filtered = posts.filter(
-      (post) => post.kind !== 'remix' && matchesFilter(post, tag),
-    )
-    if (sort !== 'top') return filtered
-    return [...filtered].sort((left, right) => (right.likes || 0) - (left.likes || 0))
-  }, [posts, tag, sort])
+    return posts.filter((post) => post.kind !== 'remix' && matchesFilter(post, tag))
+  }, [posts, tag])
 
   // The remix with the most likes is the one featured on top of the feed. A tie
   // goes to the older post (the list runs newest first), so a new upload has
@@ -1497,22 +1519,6 @@ export function FeedScreen({ onPaid }) {
             </div>
           </div>
         </form>
-        <div className="feed-tools">
-          <div className="feed-sort" role="tablist" aria-label="Sort feed">
-            {SORT_FILTERS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={sort === item.id}
-                className={sort === item.id ? 'is-active' : ''}
-                onClick={() => setSort(item.id)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
         <FilterTabs
           filters={FEED_FILTERS}
           active={tag}

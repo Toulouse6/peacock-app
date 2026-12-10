@@ -2,7 +2,7 @@
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  background: #12141c;
+  background: var(--stage);
   padding: 16px;
 }
 
@@ -16,7 +16,7 @@
   display: flex;
   flex-direction: column;
   box-shadow:
-    0 0 0 10px #1a1d28,
+    0 0 0 10px var(--ring),
     0 28px 70px rgb(6 8 16 / 48%);
   transition: background-color 0.65s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -50,7 +50,7 @@
   display: flex;
   flex-direction: column;
   background: transparent;
-  color: #fff;
+  color: var(--text);
   position: relative;
 }
 
@@ -66,8 +66,8 @@
 .screen-market .screen-header p,
 .screen-feed .screen-header p,
 .wallet-screen .screen-header p {
-  color: rgb(255 255 255 / 82%);
-  -webkit-text-fill-color: rgb(255 255 255 / 82%);
+  color: rgb(var(--veil) / 82%);
+  -webkit-text-fill-color: rgb(var(--veil) / 82%);
 }
 
 .screen-header {
@@ -114,8 +114,8 @@
   width: auto;
   max-width: 100%;
   min-width: 0;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
   text-align: center;
   z-index: 4;
   justify-self: center;
@@ -133,8 +133,8 @@
   padding: 0;
   background: none;
   border: 0;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
   text-align: center;
   cursor: pointer;
 }
@@ -146,8 +146,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
 }
 
 .remix-copy strong {
@@ -188,8 +188,8 @@
   font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 16px;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
 }
 
 .remix-now-line button {
@@ -201,8 +201,8 @@
   padding: 0;
   background: none;
   border: 0;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
 }
 
 .remix-now-line svg {
@@ -263,8 +263,8 @@
   --ck-drop: 5.6px;
   --cap-gap: 0.116em;
   margin-top: calc(var(--ck-drop) - var(--cap-gap));
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
 }
 
 .screen-header p {
@@ -360,8 +360,8 @@
   font-size: var(--t-xs);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
 }
 
 .filter-note {
@@ -543,7 +543,7 @@
 
 .filter-tabs button.is-active {
   background: var(--btn);
-  color: #fff;
+  color: var(--text);
   box-shadow: none;
 }
 
@@ -659,8 +659,8 @@
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
   text-overflow: ellipsis;
 }
 
@@ -841,8 +841,8 @@
   margin: 0;
   padding: 0;
   background: none;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
   font-family: var(--font-ui);
   font-size: var(--t-xs);
   font-weight: 500;
@@ -1552,8 +1552,8 @@
 .remix-ig:visited:hover,
 .remix-ig:focus-visible,
 .remix-ig:active {
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
 }
 
 /* Sets sit a step below the handles — a faint rule separates them so the two
@@ -1561,7 +1561,7 @@
 .remix-sets {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid rgb(255 255 255 / 9%);
+  border-top: 1px solid rgb(var(--veil) / 9%);
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -1575,8 +1575,8 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 42%);
-  -webkit-text-fill-color: rgb(255 255 255 / 42%);
+  color: rgb(var(--veil) / 42%);
+  -webkit-text-fill-color: rgb(var(--veil) / 42%);
 }
 
 .remix-set {
@@ -1602,8 +1602,8 @@
 .remix-set:visited:hover,
 .remix-set:focus-visible,
 .remix-set:active {
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
 }
 
 .remix-set svg {
@@ -1658,8 +1658,8 @@
 
 .wallet-screen .screen-header h1,
 .wallet-screen .screen-header p {
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
   text-shadow: 0 1px 14px rgb(0 0 0 / 55%);
 }
 
@@ -2282,6 +2282,8 @@
 
 .wallet-profile {
   position: absolute;
+  /* Above the card, so a double tap on it reaches it (it toggles light mode). */
+  z-index: 4;
   right: 16px;
   bottom: 14px;
   width: 72px;
@@ -2300,8 +2302,8 @@
   object-fit: cover;
   display: block;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 88%);
-  outline: 1px solid rgb(255 255 255 / 72%);
+  box-shadow: 0 0 0 1px rgb(var(--veil) / 88%);
+  outline: 1px solid rgb(var(--veil) / 72%);
   outline-offset: 3px;
 }
 
@@ -2524,7 +2526,7 @@
 }
 
 .wallet-screen .item-row {
-  border-bottom-color: rgb(255 255 255 / 50%);
+  border-bottom-color: rgb(var(--veil) / 50%);
 }
 
 .wallet-screen .filter-tabs button,
@@ -2541,12 +2543,12 @@
 .wallet-screen .ride-mark,
 .wallet-screen .seller-face em,
 .wallet-screen .empty {
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
 }
 
 .spend-now .gift-kicker {
-  color: #fff;
+  color: var(--text);
 }
 
 .coin-caption {
@@ -2555,7 +2557,7 @@
   font-size: var(--t-md);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #fff;
+  color: var(--text);
 }
 
 .gift-room {
@@ -2590,7 +2592,7 @@
   gap: 10px;
   align-items: center;
   padding: 8px 0;
-  border-bottom: 1px solid rgb(255 255 255 / 50%);
+  border-bottom: 1px solid rgb(var(--veil) / 50%);
   font-size: var(--t-lg);
   cursor: pointer;
 }
@@ -2615,7 +2617,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #fff;
+  color: var(--text);
   cursor: pointer;
   transition: transform 140ms ease;
 }
@@ -2636,7 +2638,7 @@
   height: var(--i-lg);
   justify-self: center;
   display: block;
-  color: #fff;
+  color: var(--text);
 }
 
 /* The key runs on a diagonal, so it eats less of its box than the upright
@@ -2698,7 +2700,7 @@
   height: 1.25em;
   align-self: center;
   border-radius: 99px;
-  background: rgb(255 255 255 / 7%);
+  background: rgb(var(--veil) / 7%);
 }
 
 /* The charge. --charge is the count against the ten that fills the cell, so
@@ -2776,7 +2778,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #fff;
+  color: var(--text);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -2786,7 +2788,7 @@
    line, so it takes the line's weight rather than the text colour's full
    strength. */
 .gift-pass-or {
-  color: rgb(255 255 255 / 56%);
+  color: rgb(var(--veil) / 56%);
   font-size: var(--t-sm);
   line-height: 1;
 }
@@ -2862,14 +2864,14 @@
   border-radius: 8px;
   outline: none;
   appearance: none;
-  background: rgb(255 255 255 / 10%);
-  color: #fff;
+  background: rgb(var(--veil) / 10%);
+  color: var(--text);
   font: inherit;
   font-size: var(--t-lg);
 }
 
 .gift-pop-search::placeholder {
-  color: rgb(255 255 255 / 48%);
+  color: rgb(var(--veil) / 48%);
 }
 
 .gift-pop-list {
@@ -2889,9 +2891,9 @@
   width: 100%;
   padding: 8px 2px;
   border: 0;
-  border-bottom: 1px solid rgb(255 255 255 / 28%);
+  border-bottom: 1px solid rgb(var(--veil) / 28%);
   background: transparent;
-  color: #fff;
+  color: var(--text);
   font: inherit;
   font-size: var(--t-lg);
   text-align: left;
@@ -2915,7 +2917,7 @@
   gap: 12px;
   padding: 14px 4px 16px;
   text-align: center;
-  color: #fff;
+  color: var(--text);
 }
 
 .gift-pop-confirm img {
@@ -2942,9 +2944,9 @@
   border: 0;
   border-radius: 999px;
   padding: 8px 10px;
-  background: rgb(255 255 255 / 12%);
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  background: rgb(var(--veil) / 12%);
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
   font: inherit;
   font-size: var(--t-lg);
   cursor: pointer;
@@ -3022,7 +3024,7 @@
 .gift-pass-scan,
 .gift-pass-note {
   margin: 0;
-  color: rgb(255 255 255 / 78%);
+  color: rgb(var(--veil) / 78%);
   font-size: var(--t-sm);
 }
 
@@ -3038,7 +3040,7 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  -webkit-text-fill-color: rgb(255 255 255 / 78%);
+  -webkit-text-fill-color: rgb(var(--veil) / 78%);
   /* The line is written once and never re-wrapped. It sits under a code that
      is itself changing width as the deck thins, and a count going from 3 to 2
      is a narrower string — left to lay itself out again it clipped on the
@@ -3415,7 +3417,7 @@
 
 .feed-mode button.is-active {
   background: var(--btn);
-  color: #fff;
+  color: var(--text);
 }
 
 .rate-picks {
@@ -3439,7 +3441,7 @@
 .rate-picks button.is-on,
 .rate-picks span.is-on {
   background: var(--btn);
-  color: #fff;
+  color: var(--text);
 }
 
 .rate-picks span {
@@ -3546,7 +3548,7 @@
 .feed-card > p.feed-tags,
 .feed-auto-tags {
   margin: 0;
-  color: #fff;
+  color: var(--text);
   font-size: var(--t-md);
 }
 
@@ -3775,7 +3777,7 @@
    read as finished, so it goes to flat white rather than the pewter. */
 .feed-actions button.is-on,
 .party-rate button.is-on {
-  color: #fff;
+  color: var(--text);
 }
 
 /* The tab rows — post modes, sort, filters — are left alone. They carry an
@@ -3802,8 +3804,8 @@
  */
 .party-rate button:hover {
   background: var(--wash);
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
 }
 
 .feed-clip,
@@ -3948,41 +3950,9 @@
   justify-content: flex-end;
 }
 
-.feed-sort {
-  display: flex;
-  width: fit-content;
-  flex: 0 0 auto;
-  gap: 2px;
-  margin: 0;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--wash);
-}
 
-.feed-sort button {
-  height: 24px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--font-ui);
-  font-size: var(--t-xs);
-  font-weight: 600;
-  /* Tracking pulled in: the caps needed the air, the sentence case does not. */
-  letter-spacing: 0.02em;
-  text-transform: capitalize;
-  cursor: pointer;
-}
 
-.feed-sort button.is-active {
-  background: var(--btn);
-  color: #fff;
-}
 
-.feed-tools + .filter-row {
-  margin-top: 8px;
-}
 
 .feed-list {
   display: grid;
@@ -4006,7 +3976,7 @@
 
 .feed-card:not(:last-child) {
   padding-bottom: 18px;
-  border-bottom: 1px solid rgb(255 255 255 / 8%);
+  border-bottom: 1px solid rgb(var(--veil) / 8%);
 }
 
 /* The card clips, and the face and the PM button in a request's foot stand a
@@ -4024,12 +3994,18 @@
   --kicker-ink: #d9bb66;
 }
 
+/* A step smaller than the other kickers, and held a little clear of its list. */
+.feed-kicker.is-remix {
+  font-size: var(--t-sm);
+  margin-bottom: 4px;
+}
+
 .disc-mark {
-  width: 21px;
-  height: 21px;
+  width: 19px;
+  height: 19px;
   /* Bigger than the other kickers' marks, and pulled back by the difference so
      the line stays as tall as the rest. */
-  margin: -3px 0;
+  margin: -2px 0;
   flex-shrink: 0;
   display: block;
   color: inherit;
@@ -4050,12 +4026,13 @@
 
 .party-rate.remix-rank {
   position: relative;
+  margin-top: 6px;
   /* Three rows: 40px of cover and 8px above and below each. */
   max-height: 168px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 18%) transparent;
+  scrollbar-color: rgb(var(--veil) / 18%) transparent;
 }
 
 /* Under the Jam filter the list is the whole point of the screen: every
@@ -4390,7 +4367,7 @@
      drop under it, enough to lift the sheet off the screen without drawing
      a line around it. */
   box-shadow:
-    0 0 30px rgb(255 255 255 / 7%),
+    0 0 30px rgb(var(--veil) / 7%),
     0 14px 40px rgb(0 0 0 / 38%);
   display: grid;
   /* The two faces share one cell, so the sheet is as tall as the taller of
@@ -4584,7 +4561,7 @@
   font-size: var(--t-md);
   font-weight: 600;
   letter-spacing: 0.22em;
-  color: rgb(255 255 255 / 78%);
+  color: rgb(var(--veil) / 78%);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -4614,7 +4591,7 @@
   place-items: center;
   width: 64px;
   height: 64px;
-  color: #fff;
+  color: var(--text);
 }
 
 /*
@@ -4692,14 +4669,14 @@
   font-family: var(--font-ui);
   font-size: var(--t-lg);
   font-weight: 500;
-  color: rgb(255 255 255 / 86%);
+  color: rgb(var(--veil) / 86%);
 }
 
 .code-note {
   font-family: var(--font-ui);
   font-size: var(--t-md);
   font-style: normal;
-  color: rgb(255 255 255 / 60%);
+  color: rgb(var(--veil) / 60%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4749,8 +4726,8 @@
 /* The when-and-where line stays on one row; it reads as a single fact, and
    broken over two it looks like two. Ellipsis if a venue name runs long. */
 .detail-head span {
-  color: rgb(255 255 255 / 78%);
-  -webkit-text-fill-color: rgb(255 255 255 / 78%);
+  color: rgb(var(--veil) / 78%);
+  -webkit-text-fill-color: rgb(var(--veil) / 78%);
   font-size: var(--t-lg);
   white-space: nowrap;
   overflow: hidden;
@@ -4767,8 +4744,8 @@
 .detail-pay {
   display: block;
   margin-top: 2px;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
   white-space: normal;
   /* It inherits the one-row treatment from .detail-head span, which clips
      and ellipsises. This line is allowed to wrap, so it has to undo both —
@@ -4783,8 +4760,8 @@
    was nearly invisible against #222838. */
 .detail-sheet p {
   margin: 0;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
   font-size: var(--t-xl);
   /* Centred over the button it belongs to — it's the caption for the action,
      not body copy, so it shares the button's axis. */
@@ -4824,7 +4801,7 @@
 .ghost-btn {
   /* A touch above the sheet's own wash, so the secondary button is still
      visibly a button without needing an outline. */
-  background: rgb(255 255 255 / 10%);
+  background: rgb(var(--veil) / 10%);
   transition: background 0.18s ease, color 0.18s ease;
 }
 
@@ -4885,11 +4862,11 @@
   padding: 6px 11px;
   border: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 12%);
+  background: rgb(var(--veil) / 12%);
   font-family: var(--font-ui);
   font-size: var(--t-xl);
   font-weight: 600;
-  color: #fff;
+  color: var(--text);
   cursor: pointer;
 }
 
@@ -4898,7 +4875,7 @@
   margin-left: 4px;
   font-style: normal;
   font-weight: 500;
-  color: rgb(255 255 255 / 55%);
+  color: rgb(var(--veil) / 55%);
 }
 
 .pm-sheet .sell-field.is-bare {
@@ -5051,8 +5028,8 @@
 }
 
 .item-row.is-pinned {
-  background: rgb(255 255 255 / 7%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 10%);
+  background: rgb(var(--veil) / 7%);
+  box-shadow: inset 0 0 0 1px rgb(var(--veil) / 10%);
   border-radius: 12px;
   /* The wash is its own edge, so the list rule underneath would only double
      it — and the pair needs air between them to read as two plates. */
@@ -5079,7 +5056,7 @@
 }
 
 .item-row.is-pinned:hover {
-  background: rgb(255 255 255 / 11%);
+  background: rgb(var(--veil) / 11%);
 }
 
 
@@ -5269,13 +5246,13 @@
 }
 
 .drawer-body .filter-tabs button.is-active {
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
 }
 
 .drawer-body .filter-tabs button:hover {
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
 }
 
 /*
@@ -5397,4 +5374,55 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+
+/*
+ * Light mode. The variables in index.css turn the sheets, the lines and the
+ * type over; what is left is the phone's own ground, which is a gradient of
+ * the dark blues and has to be written out again in the white ones, and the
+ * wallet's header, which stands on art (the crystal and its card) and so
+ * keeps the white type and veils it was drawn with in either mode.
+ */
+:root[data-theme='light'] .phone[data-tab='events'],
+:root[data-theme='light'] .phone[data-tab='shop'],
+:root[data-theme='light'] .phone[data-tab='marketplace'],
+:root[data-theme='light'] .phone[data-tab='feed'] {
+  background-color: #f4f8fc;
+  background-image: linear-gradient(150deg, #e3ecf6 0%, #edf3f9 30%, #f7fafd 62%, #fff 85%);
+}
+
+:root[data-theme='light'] .phone[data-tab='wallet'] {
+  background-color: #fff;
+  background-image: linear-gradient(180deg, #e3ecf6 0%, #eef3f9 42px, #fff 180px, #fff 100%);
+}
+
+.wallet-top {
+  --text: #fff;
+  --veil: 255 255 255;
+}
+
+/* The wallet's lower sheet is a veil of the deep blue over the crystal; in
+   light mode it is a veil of white over it instead. */
+:root[data-theme='light'] .wallet-sheet {
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 78%) 0%,
+    rgb(255 255 255 / 88%) 42%,
+    rgb(255 255 255 / 95%) 100%
+  );
+}
+
+/* The PCK mark in the other screens' headers is drawn white; on the light
+   ground it goes dark. The wallet's own header is on art and keeps its. */
+:root[data-theme='light'] .screen:not(.wallet-screen) .header-lockup {
+  filter: brightness(0);
+}
+
+/* The featured banner and the clip badges sit on photographs: white type and
+   white veils there, whichever mode the app is in. */
+.feature-banner,
+.feed-photo {
+  --text: #fff;
+  --veil: 255 255 255;
 }

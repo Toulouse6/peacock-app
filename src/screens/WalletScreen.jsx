@@ -10,6 +10,7 @@ import { assetUrl } from '../lib/format.js'
 import { passCounts, watchPasses } from '../lib/passes.js'
 import { kindLabel, suggestionsForBalance } from '../lib/suggestions.js'
 import { useBalance } from '../lib/balance.js'
+import { toggleTheme, useDoubleTap } from '../lib/theme.js'
 
 const SUGGESTION_FILTERS = [
   { id: 'all', label: 'All' },
@@ -161,6 +162,7 @@ export function WalletScreen({ onSelect, openedPass = null }) {
 
   const [kind, setKind] = useState('all')
   const [price, setPrice] = useState('all')
+  const themeTap = useDoubleTap(toggleTheme)
   const [openGift, setOpenGift] = useState(openedPass)
   const [passTick, setPassTick] = useState(0)
   const [hoverGift, setHoverGift] = useState(null)
@@ -240,7 +242,8 @@ export function WalletScreen({ onSelect, openedPass = null }) {
         />
         <div className="wallet-hero">
           <WalletCard wallet={wallet} />
-          <div className="wallet-profile" aria-hidden="true">
+          {/* Two taps on your own portrait turn light mode on and off. */}
+          <div className="wallet-profile" aria-hidden="true" {...themeTap}>
             <img src={assetUrl(wallet.photo)} alt="" />
           </div>
         </div>
