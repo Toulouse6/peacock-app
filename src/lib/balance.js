@@ -136,6 +136,24 @@ export function credit(amount, label) {
   return balance
 }
 
+/*
+ * Put the balance at a figure without it being a payment: no strip, no
+ * receipt. The wallet's backdrop is chosen by the balance, so when someone
+ * steps to another backdrop by hand the figure is moved to match it. A move
+ * between neighbouring grounds rolls, a longer one lands at once — a roll
+ * across several would run the backdrop through every one in between.
+ */
+export function setBalance(to, ms = 0) {
+  const target = Math.max(0, Math.round(to))
+  if (target === balance) return
+  if (ms > 0) {
+    countTo(target, ms)
+    return
+  }
+  balance = target
+  for (const listener of listeners) listener(balance)
+}
+
 export function useCounting() {
   const [value, setValue] = useState(counting)
   useEffect(() => {

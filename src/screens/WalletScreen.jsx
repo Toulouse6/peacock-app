@@ -9,7 +9,7 @@ import { PRICE_RANGES, inPriceRange } from '../lib/filters.js'
 import { assetUrl } from '../lib/format.js'
 import { passCounts, watchPasses } from '../lib/passes.js'
 import { kindLabel, suggestionsForBalance } from '../lib/suggestions.js'
-import { useBalance } from '../lib/balance.js'
+import { setBalance, useBalance } from '../lib/balance.js'
 import { toggleTheme, useDoubleTap } from '../lib/theme.js'
 
 const SUGGESTION_FILTERS = [
@@ -96,6 +96,18 @@ const FEATHERS = [
   { x: 50, y: 34, r: 120, at: 1700, over: 1100 },
 ]
 
+/*
+ * The balances each ground covers, the other way round from SKIN_STEPS: the
+ * lowest and the highest figure that still shows it.
+ */
+const SKIN_RANGES = [
+  [0, 2000],
+  [2001, 5000],
+  [5001, 8000],
+  [8001, 10000],
+  [10001, Infinity],
+]
+
 function skinForBalance(balance) {
   const step = SKIN_STEPS.find((entry) => balance > entry.from)
   return step ? step.skin : 0
@@ -132,10 +144,18 @@ export function WalletScreen({ onSelect, openedPass = null }) {
   const skin = picked === null ? earned : picked
 
   function step(by) {
-    setPicked((skin + by + CRYSTALS.length) % CRYSTALS.length)
+    const next = (skin + by + CRYSTALS.length) % CRYSTALS.length
+    setPicked(next)
+    // The figure goes with the ground: if the balance is not one this ground
+    // is earned at, it moves to the nearest figure that is, so the card never
+    // shows a backdrop its own number could not have bought.
+    const [low, high] = SKIN_RANGES[next]
+    const target = Math.min(Math.max(balance, low), high)
+    setBalance(target, Math.abs(next - skin) === 1 ? 900 : 0)
   }
 
-  // A deal resets the screen to the ground it has actually earned.
+  // A deal resets the screen to the ground it has actually earned (and a hand
+  // step lands on a balance that earns the ground picked, so the two agree).
   useEffect(() => setPicked(null), [earned])
   /*
    * How a ground gives way to the next. The five are the same drawn plume in
