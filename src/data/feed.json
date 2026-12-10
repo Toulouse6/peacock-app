@@ -31,9 +31,30 @@
     {
       "id": "ride",
       "label": "Ride"
+    },
+    {
+      "id": "remix",
+      "label": "Remix"
     }
   ],
   "posts": [
+    {
+      "id": "remix-tonight",
+      "kind": "remix",
+      "user": {
+        "id": "mistermiss",
+        "name": "MisterMiss",
+        "photo": "photos/dj-mistermiss.jpg"
+      },
+      "soundcloud": "https://soundcloud.com/mstermiss/waitingfortonight",
+      "caption": "Waiting For Tonight",
+      "when": "1d",
+      "tags": [
+        "remix",
+        "forever"
+      ],
+      "likes": 24
+    },
     {
       "id": "jordan-music-1",
       "kind": "live",

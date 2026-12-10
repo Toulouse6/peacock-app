@@ -3,14 +3,14 @@ import catalog from '../data/feed.json'
 import events from '../data/events.json'
 import wallet from '../data/wallet.json'
 import { FilterTabs } from '../components/FilterTabs.jsx'
-import { RemixBanner } from '../components/RemixPlayer.jsx'
+import { RemixBanner, useRemixTrack } from '../components/RemixPlayer.jsx'
 import { ScreenHeader } from '../components/ScreenHeader.jsx'
 import { ALT_EVENT_TYPES } from '../lib/filters.js'
 import { assetUrl, shortName } from '../lib/format.js'
 import { useDismissOnOutside } from '../lib/dismiss.js'
 import { Spinner } from '../components/Spinner.jsx'
 import { TokenMark } from '../components/TokenMark.jsx'
-import { earnOver } from '../lib/balance.js'
+import { earn, earnOver, spend } from '../lib/balance.js'
 
 const ME = {
   id: 'tal',
@@ -41,6 +41,7 @@ const MODES = [
   { id: 'ask', label: 'Beatdown' },
   { id: 'ticket', label: 'Ticket' },
   { id: 'ride', label: 'Ride' },
+  { id: 'remix', label: 'Remix', title: 'Post a SoundCloud remix' },
 ]
 
 const PLACEHOLDERS = {
@@ -51,7 +52,17 @@ const PLACEHOLDERS = {
   ticket: 'Which night, how many',
   ask: 'Which night should it be',
   alternative: 'Sports, gala, karaoke, theater',
+  remix: 'Remix title',
 }
+
+// A pasted SoundCloud track link: soundcloud.com/<artist>/<track>.
+const SOUNDCLOUD_TRACK = /^https?:\/\/(www\.|m\.)?soundcloud\.com\/[^/\s?#]+\/[^/\s?#]+/i
+
+/*
+ * An upvote is worth one PCK to whoever posted it. Remixes are the exception:
+ * a like on a remix only ranks it for the top of the feed, it pays nothing.
+ */
+const PECK_REWARD = 1
 
 const LINE_TAGS = {
   forever: 'forever',
@@ -391,6 +402,7 @@ function kindLabel(kind) {
   if (kind === 'watchme') return 'Watch me'
   if (kind === 'featured') return 'Featured'
   if (kind === 'alternative') return 'Alt'
+  if (kind === 'remix') return 'Remix'
   return 'Post'
 }
 
@@ -1054,6 +1066,8 @@ export function FeedScreen({ onPaid }) {
   const [pm, setPm] = useState(null)
   const [mine, setMine] = useState({})
   const [liked, setLiked] = useState(() => new Set())
+  const [scUrl, setScUrl] = useState('')
+  const setTrack = useRemixTrack()
 
   const album = useMemo(() => {
     if (!viewer) return []
@@ -1066,8 +1080,34 @@ export function FeedScreen({ onPaid }) {
     return [...filtered].sort((left, right) => (right.likes || 0) - (left.likes || 0))
   }, [posts, tag, sort])
 
+  // The remix with the most likes is the one featured on top of the feed. A tie
+  // goes to the older post (the list runs newest first), so a new upload has
+  // to beat the incumbent rather than just match it.
+  const topRemix = useMemo(
+    () =>
+      posts
+        .filter((post) => post.kind === 'remix')
+        .reduce(
+          (best, post) => (!best || (post.likes || 0) >= (best.likes || 0) ? post : best),
+          null,
+        ),
+    [posts],
+  )
+
+  useEffect(() => {
+    if (!topRemix) return
+    setTrack?.({
+      url: topRemix.soundcloud,
+      title: topRemix.caption,
+      dj: topRemix.user.name,
+    })
+  }, [topRemix, setTrack])
+
+  const isRemix = mode === 'remix'
   const isAskFlow = mode === 'ask' || mode === 'ride' || mode === 'ticket'
-  const canPost = picks.length === 1 && (isAskFlow || Boolean(media))
+  const canPost = isRemix
+    ? Boolean(caption.trim()) && SOUNDCLOUD_TRACK.test(scUrl.trim())
+    : picks.length === 1 && (isAskFlow || Boolean(media))
   const eventPicks = mode === 'alternative' ? ALT_EVENTS : RATE_PARTIES
 
   function chooseMode(id) {
@@ -1130,6 +1170,14 @@ export function FeedScreen({ onPaid }) {
           : post,
       ),
     )
+    // The upvote lands in the poster's budget. Only the signed-in user's own
+    // balance exists here, so it moves when it is their post being pecked, and
+    // takes the PCK back if the peck is withdrawn.
+    const post = posts.find((item) => item.id === id)
+    if (post && post.kind !== 'remix' && post.user?.id === ME.id) {
+      if (on) spend(PECK_REWARD)
+      else earn(PECK_REWARD)
+    }
   }
 
   function onFile(event) {
@@ -1160,6 +1208,24 @@ export function FeedScreen({ onPaid }) {
       likes: 0,
       image: photo,
       video: clip,
+    }
+    if (isRemix) {
+      setPosts((current) => [
+        {
+          id: `mine-${Date.now()}`,
+          kind: 'remix',
+          user: ME,
+          soundcloud: scUrl.trim(),
+          caption: text,
+          when: 'now',
+          tags: ['remix'],
+          likes: 0,
+        },
+        ...current,
+      ])
+      setCaption('')
+      setScUrl('')
+      return
     }
     const next =
       mode === 'ask'
@@ -1228,18 +1294,29 @@ export function FeedScreen({ onPaid }) {
             <input
               value={caption}
               onChange={(event) => setCaption(event.target.value)}
-              onFocus={() => setTagOpen(true)}
+              onFocus={() => setTagOpen(!isRemix)}
               maxLength={30}
               placeholder={PLACEHOLDERS[mode]}
               aria-label="Caption"
             />
+            {isRemix ? (
+              <input
+                className="feed-sc-url"
+                type="url"
+                inputMode="url"
+                value={scUrl}
+                onChange={(event) => setScUrl(event.target.value)}
+                placeholder="SoundCloud link"
+                aria-label="SoundCloud link"
+              />
+            ) : null}
             {media && !isVideo ? (
               <img className="feed-preview" src={assetUrl(media)} alt="" />
             ) : null}
             {media && isVideo ? (
               <video className="feed-preview" src={assetUrl(media)} muted />
             ) : null}
-            {tagOpen || picks.length ? (
+            {!isRemix && (tagOpen || picks.length) ? (
               <>
                 <div className={`rate-picks${tagOpen ? '' : ' is-locked'}`}>
                   {(tagOpen
@@ -1271,6 +1348,7 @@ export function FeedScreen({ onPaid }) {
             ) : null}
             <div className="feed-composer-actions">
               <div className="feed-composer-tools">
+                {isRemix ? null : (
                 <label
                   className="feed-photo-btn"
                   aria-label={mode === 'live' ? 'Upload photo or video' : 'Upload photo'}
@@ -1282,6 +1360,7 @@ export function FeedScreen({ onPaid }) {
                     onChange={onFile}
                   />
                 </label>
+                )}
               </div>
               <button type="submit" disabled={!canPost}>
                 Post
@@ -1335,7 +1414,10 @@ export function FeedScreen({ onPaid }) {
               ) : !REQUEST_KINDS.includes(post.kind) && post.kind !== 'rating' ? (
                 /* Ride posts carry their kicker at the foot instead, next to
                    the night, the way a rating does. */
-                <p className="rate-kicker">{kindLabel(post.kind)}</p>
+                <p className="rate-kicker">
+                  {kindLabel(post.kind)}
+                  {post.id === topRemix?.id ? ' · Top' : ''}
+                </p>
               ) : null}
               {/* A request leads with the ask, not with the asker. What it
                   wants and how long is left are the two things a reader
@@ -1386,6 +1468,16 @@ export function FeedScreen({ onPaid }) {
               !REQUEST_KINDS.includes(post.kind) &&
               post.kind !== 'rating' ? (
                 <p className={post.track ? 'feed-track' : undefined}>{cardTitle(post)}</p>
+              ) : null}
+              {post.kind === 'remix' ? (
+                <a
+                  className="feed-remix-link"
+                  href={post.soundcloud}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Listen on SoundCloud
+                </a>
               ) : null}
               {/* On every card, whatever kind it is. */}
               <p className="feed-tags">
