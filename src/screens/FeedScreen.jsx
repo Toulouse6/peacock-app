@@ -34,10 +34,9 @@ const ALT_EVENTS = events.items.filter(
 
 const MODES = [
   // One order, shared with the filter row below the composer: what is
-  // happening now, then what is on, then the two kinds of look, then the
-  // things people ask each other for.
+  // happening now, then the two kinds of look, then the things people ask
+  // each other for.
   { id: 'live', label: 'Live' },
-  { id: 'featured', label: 'Featured' },
   { id: 'alternative', label: 'Alt' },
   { id: 'watchme', label: 'WM', title: 'Watch me' },
   { id: 'ask', label: 'Beatdown' },
@@ -49,7 +48,6 @@ const MODES = [
 const PLACEHOLDERS = {
   watchme: 'Watch me, the fit',
   live: 'From the floor, live',
-  featured: "What's featured",
   ride: 'Where, when, seats',
   ticket: 'Which night, how many',
   ask: 'Which night should it be',
@@ -108,8 +106,11 @@ function autoTags(mode, pickIds) {
   return tags
 }
 
+// No Featured tab or filter: featured posts are promotion, made by the app's
+// owner alone, so there is nothing for anyone else to post or to sort by. The
+// posts themselves still run in the feed.
 const FEED_FILTERS = catalog.tags.filter(
-  (item) => !['music', 'party', 'bar', 'travel', 'sports'].includes(item.id),
+  (item) => !['music', 'party', 'bar', 'travel', 'sports', 'featured'].includes(item.id),
 )
 
 function UploadMark() {
