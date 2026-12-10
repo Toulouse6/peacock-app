@@ -2464,14 +2464,13 @@
   overscroll-behavior-x: none;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  /* The same deep blue the splash settles into (#08101d), so the sheet reads
-     as the app's own ground over the plume rather than as a violet cast. The
-     alphas are unchanged — only the hue moves. */
+  /* The dark body colour (#0e1617), so the sheet reads as the app's own
+     ground over the plume. Still a veil: the alphas let the art through. */
   background: linear-gradient(
     180deg,
-    rgb(8 16 29 / 34%) 0%,
-    rgb(8 16 29 / 46%) 42%,
-    rgb(8 16 29 / 62%) 100%
+    rgb(14 22 23 / 34%) 0%,
+    rgb(14 22 23 / 46%) 42%,
+    rgb(14 22 23 / 62%) 100%
   );
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);

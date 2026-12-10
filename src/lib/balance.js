@@ -14,8 +14,34 @@ import wallet from '../data/wallet.json'
 // the pair stays consistent without a second source of truth.
 const RATE = wallet.fiat / wallet.balance
 
-let balance = wallet.balance
+/*
+ * The balance is kept between visits. The wallet's backdrop is chosen by the
+ * balance, so remembering the one remembers the other: reopen the app and the
+ * card is the ground and the figure it was left on. wallet.json is only where
+ * a first visit starts.
+ */
+const KEY = 'pck-balance'
+
+function remembered() {
+  try {
+    const raw = window.localStorage.getItem(KEY)
+    const saved = Number(raw)
+    return raw !== null && Number.isFinite(saved) && saved >= 0 ? Math.round(saved) : null
+  } catch {
+    return null
+  }
+}
+
+let balance = (typeof window !== 'undefined' ? remembered() : null) ?? wallet.balance
 const listeners = new Set()
+
+listeners.add((value) => {
+  try {
+    window.localStorage.setItem(KEY, String(value))
+  } catch {
+    /* private mode or full storage: the balance just won't be remembered */
+  }
+})
 
 export function getBalance() {
   return balance
