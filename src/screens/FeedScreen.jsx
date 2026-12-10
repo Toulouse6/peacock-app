@@ -253,18 +253,24 @@ function onPost(post, userId) {
   )
 }
 
-function FeedPeople({ post, onOpen }) {
+/*
+ * Who is on a post. Names and faces are labels, not links: they used to open
+ * that person's posts over the feed, which people tripped over while reading
+ * a card. The elements stay as they were so the card is laid out the same;
+ * they just take no taps.
+ */
+function FeedPeople({ post }) {
   const people = peopleOn(post)
   const collab = people.length > 1
 
   return (
-    <div className={`feed-user${collab ? ' is-collab' : ''}`}>
+    <div className={`feed-user is-static${collab ? ' is-collab' : ''}`}>
       <span className="feed-faces">
         {people.slice(0, 4).map((person) => (
           <button
             key={person.id}
             type="button"
-            onClick={() => onOpen(person.id, post.id)}
+            tabIndex={-1}
             aria-label={person.name}
           >
             <img src={assetUrl(person.photo)} alt="" />
@@ -274,7 +280,7 @@ function FeedPeople({ post, onOpen }) {
       <button
         type="button"
         className="feed-user-copy"
-        onClick={() => onOpen(post.user.id, post.id)}
+        tabIndex={-1}
       >
         <strong>
           <CollabName people={people} />
@@ -1140,10 +1146,6 @@ export function FeedScreen({ onPaid }) {
     }
   }
 
-  function openUser(userId, startId) {
-    setViewer({ userId, startId })
-  }
-
   function togglePick(id) {
     setPicks((current) => (current[0] === id ? [] : [id]))
   }
@@ -1470,7 +1472,7 @@ export function FeedScreen({ onPaid }) {
                 </div>
               ) : (
                 <div className="feed-meta">
-                  <FeedPeople post={post} onOpen={openUser} />
+                  <FeedPeople post={post} />
                   {COUNTDOWN_KINDS.includes(post.kind) ? (
                     <Countdown post={post} />
                   ) : (
@@ -1542,7 +1544,7 @@ export function FeedScreen({ onPaid }) {
                   sits under the ask. */}
               {post.kind === 'rating' ? (
                 <div className="feed-actions is-request is-battle">
-                  <FeedPeople post={post} onOpen={openUser} />
+                  <FeedPeople post={post} />
                   {/* The same foot row a request has, minus the button: whose
                       battle it is, and how long is left to settle it. */}
                   <Countdown post={post} />
@@ -1558,7 +1560,7 @@ export function FeedScreen({ onPaid }) {
                     way to answer them, which is the order the rest of the
                     feed reads in. */}
                 {REQUEST_KINDS.includes(post.kind) ? (
-                  <FeedPeople post={post} onOpen={openUser} />
+                  <FeedPeople post={post} />
                 ) : null}
                 {/* The clock reads with the name — how long this person has
                     left — and the button to answer them closes the row. */}

@@ -4172,6 +4172,13 @@
   text-align: left;
 }
 
+/* A name and a face on a post are labels: nothing opens from them. */
+.feed-user.is-static,
+.feed-user.is-static * {
+  pointer-events: none;
+  cursor: default;
+}
+
 .feed-faces {
   display: flex;
   align-items: center;
