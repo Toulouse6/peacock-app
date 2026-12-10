@@ -1205,6 +1205,40 @@
   box-shadow: -16px 0 40px rgb(31 28 26 / 18%);
 }
 
+:root[data-theme='light'] .drawer-panel {
+  /* The same silver as the light body, at the panel's own 85%. */
+  background: rgb(200 200 200 / 92%);
+  box-shadow: -16px 0 40px rgb(11 26 48 / 18%);
+  /* The pewter the panel's accents are drawn in is for a dark ground; on the
+     silver the rail, the handles and the links take the ink instead. */
+  --filter-accent: #1a2735;
+  --live: #3b4658;
+}
+
+:root[data-theme='light'] .drawer-panel .price-range input[type='range']:hover::-webkit-slider-thumb,
+:root[data-theme='light'] .drawer-panel .price-range input[type='range']:active::-webkit-slider-thumb,
+:root[data-theme='light'] .drawer-panel .price-range input[type='range']:focus-visible::-webkit-slider-thumb {
+  background: var(--text);
+}
+
+:root[data-theme='light'] .drawer-panel .price-range input[type='range']:hover::-moz-range-thumb,
+:root[data-theme='light'] .drawer-panel .price-range input[type='range']:active::-moz-range-thumb {
+  background: var(--text);
+}
+
+:root[data-theme='light'] .drawer-done {
+  background: #1a2735;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
+
+:root[data-theme='light'] .drawer-done:not(:disabled):hover,
+:root[data-theme='light'] .drawer-done:not(:disabled):active {
+  background: #fff;
+  color: #1a2735;
+  -webkit-text-fill-color: #1a2735;
+}
+
 .drawer-head {
   display: flex;
   justify-content: space-between;
