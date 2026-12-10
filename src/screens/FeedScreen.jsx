@@ -239,7 +239,7 @@ function CollabName({ people }) {
         className="feed-feat"
         role="img"
         aria-label="feat."
-        style={{ '--mark': `url("${assetUrl('icons/feat-heart-1.png')}")` }}
+        style={{ '--mark': `url("${assetUrl('icons/feat-heart-1-bold.png')}")` }}
       />{' '}
       {rest}
     </>
