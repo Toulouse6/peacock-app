@@ -109,9 +109,14 @@ function autoTags(mode, pickIds) {
 // No Featured tab or filter: featured posts are promotion, made by the app's
 // owner alone, so there is nothing for anyone else to post or to sort by. The
 // posts themselves still run in the feed.
-const FEED_FILTERS = catalog.tags.filter(
-  (item) => !['music', 'party', 'bar', 'travel', 'sports', 'featured'].includes(item.id),
-)
+// The filter row's own short names; the composer's tabs above it keep theirs.
+const FILTER_LABELS = { ask: 'BD', ride: 'Rides', remix: 'Arena' }
+
+const FEED_FILTERS = catalog.tags
+  .filter(
+    (item) => !['music', 'party', 'bar', 'travel', 'sports', 'featured'].includes(item.id),
+  )
+  .map((item) => ({ ...item, label: FILTER_LABELS[item.id] || item.label }))
 
 function UploadMark() {
   return (
