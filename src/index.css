@@ -2,8 +2,8 @@
 
 :root {
   font-family: Figtree, system-ui, sans-serif;
-  color: #fff;
-  background: #12141c;
+  color: var(--text);
+  background: var(--stage);
   color-scheme: dark only;
   supported-color-schemes: dark;
   font-synthesis: none;
@@ -63,6 +63,14 @@
      drop them to white anyway — here that drop is the point. */
   --live-lift: #fff;
   --ink: #fff;
+  /* Light mode swaps two families of shade and nothing else: the dark blues
+     the app is built on, and the white that is set on them. Everything that
+     was either goes through these, and `:root[data-theme='light']` below
+     turns them over. */
+  --text: #fff;
+  --veil: 255 255 255;
+  --stage: #12141c;
+  --ring: #1a1d28;
   --chrome: #101218;
   --sheet: #16181f;
   /* Popups and drawers take the colour the header sits on — the top stop of
@@ -90,6 +98,27 @@
   --line: #2a2e3a;
   --nav: #12141a;
   --header-grad: linear-gradient(135deg, #2db0e0 0%, #3b82f0 48%, #3d74dc 100%);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --text: #0b1a30;
+  --ink: #0b1a30;
+  --veil: 11 26 48;
+  --stage: #e9eef5;
+  --ring: #d5dce8;
+  --chrome: #fff;
+  --sheet: #fff;
+  --sheet-raised: #f2f6fb;
+  --sheet-over: rgb(255 255 255 / 92%);
+  --muted: #5f6d84;
+  --kicker: #0b1a30;
+  --btn: #e8eef7;
+  --btn-ink: #1b2a44;
+  --wash: #eef2f8;
+  --line: #dce3ee;
+  --nav: #fff;
+  --live-lift: #0b1a30;
 }
 
 *,
