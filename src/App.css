@@ -5398,12 +5398,12 @@
 :root[data-theme='light'] .phone[data-tab='marketplace'],
 :root[data-theme='light'] .phone[data-tab='feed'] {
   background-color: #f4f8fc;
-  background-image: linear-gradient(150deg, #e3ecf6 0%, #edf3f9 30%, #f7f9fe 62%, #f8f8ff 85%);
+  background-image: linear-gradient(150deg, #e3ecf6 0%, #edf3f9 30%, #f7f9fe 62%, #fffdfa 85%);
 }
 
 :root[data-theme='light'] .phone[data-tab='wallet'] {
-  background-color: #f8f8ff;
-  background-image: linear-gradient(180deg, #e3ecf6 0%, #eef3f9 42px, #f8f8ff 180px, #f8f8ff 100%);
+  background-color: #fffdfa;
+  background-image: linear-gradient(180deg, #e3ecf6 0%, #eef3f9 42px, #fffdfa 180px, #fffdfa 100%);
 }
 
 .wallet-top {
@@ -5416,9 +5416,9 @@
 :root[data-theme='light'] .wallet-sheet {
   background: linear-gradient(
     180deg,
-    rgb(248 248 255 / 78%) 0%,
-    rgb(248 248 255 / 88%) 42%,
-    rgb(248 248 255 / 95%) 100%
+    rgb(255 253 250 / 78%) 0%,
+    rgb(255 253 250 / 88%) 42%,
+    rgb(255 253 250 / 95%) 100%
   );
 }
 
