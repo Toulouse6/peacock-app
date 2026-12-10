@@ -3994,10 +3994,19 @@
   --kicker-ink: #d9bb66;
 }
 
-/* A step smaller than the other kickers, and held a little clear of its list. */
+/* Held a little clear of its list. */
 .feed-kicker.is-remix {
-  font-size: var(--t-sm);
   margin-bottom: 4px;
+}
+
+/* One size for the four titles that head a card — the Jam Arena's, which the
+   card's own paragraph rule sets, and the ticket, ride and beatdown lines,
+   which sit inside the meta row and used to come out a step smaller. */
+.feed-kicker.is-remix,
+.feed-kicker.is-ticket,
+.feed-kicker.is-ride,
+.feed-kicker.is-battle {
+  font-size: var(--t-xl);
 }
 
 .disc-mark {
@@ -5425,4 +5434,59 @@
 .feed-photo {
   --text: #fff;
   --veil: 255 255 255;
+}
+
+/*
+ * The tail. Wider than tall — a fan — so it is sized by its own 32:20 and
+ * lets the outer feathers overshoot the box while they swing. Shut, the
+ * side feathers sit folded behind the lead one and are not drawn; pecked,
+ * they open out from the same foot, the nearest first, each a touch late and
+ * a touch past where it ends up.
+ */
+.tail-mark {
+  width: 26px;
+  height: calc(26px * 20 / 32);
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.tail-feather {
+  /* A hairline in the colour of whatever the mark sits on, painted under the
+     feather's own fill: it carves a gap between neighbours so the fan reads as
+     separate feathers and not one blot. */
+  stroke: var(--gap, var(--sheet));
+  stroke-width: 1.5;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  transform-origin: 0 0;
+  /* Shut, they stand folded together, only the edges of the outer ones showing. */
+  transform: rotate(var(--c));
+  transition: transform 200ms ease-in calc(var(--n) * 18ms);
+}
+
+.is-on .tail-mark .tail-feather {
+  transform: rotate(var(--a));
+  transition: transform 640ms cubic-bezier(0.34, 1.6, 0.5, 1) calc(var(--n) * 55ms);
+}
+
+.feed-actions button { --gap: var(--wash); }
+.party-rate button { --gap: var(--sheet); }
+.party-rate button:hover { --gap: var(--wash); }
+
+.feed-actions button .tail-mark,
+.party-rate button .tail-mark {
+  width: 26px;
+  height: calc(26px * 20 / 32);
+}
+
+.feed-actions button .tail-mark {
+  margin-right: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tail-feather,
+  .is-on .tail-mark .tail-feather {
+    transition: none;
+  }
 }
