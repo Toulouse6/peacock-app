@@ -1485,23 +1485,48 @@ export function FeedScreen({ onPaid }) {
                   A rating card is its options. */}
               {cardTitle(post) &&
               !REQUEST_KINDS.includes(post.kind) &&
+              post.kind !== 'remix' &&
               post.kind !== 'rating' ? (
                 <p className={post.track ? 'feed-track' : undefined}>{cardTitle(post)}</p>
               ) : null}
+              {/* A remix is rated the way a beatdown is: one row with the track
+                  and a vote toggle on it, and nothing under it — no tags, no
+                  peck, no share. The vote is what ranks it for the top. */}
               {post.kind === 'remix' ? (
-                <a
-                  className="feed-remix-link"
-                  href={post.soundcloud}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Listen on SoundCloud
-                </a>
-              ) : null}
-              {/* On every card, whatever kind it is. */}
-              <p className="feed-tags">
-                {cardTags(post).map((item) => formatTag(item)).join(' ')}
-              </p>
+                <ul className="party-rate">
+                  <li>
+                    <img src={assetUrl('remix-cover.webp')} alt="" />
+                    <div>
+                      <strong>{post.caption}</strong>
+                      <span>
+                        <a
+                          className="feed-remix-link"
+                          href={post.soundcloud}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Listen on SoundCloud
+                        </a>
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className={liked.has(post.id) ? 'is-on' : ''}
+                      aria-pressed={liked.has(post.id)}
+                      aria-label={`Rate ${post.caption}`}
+                      onClick={() => like(post.id)}
+                    >
+                      <VoteMark />
+                      {post.likes || 0}
+                    </button>
+                  </li>
+                </ul>
+              ) : (
+                /* On every card, whatever kind it is. */
+                <p className="feed-tags">
+                  {cardTags(post).map((item) => formatTag(item)).join(' ')}
+                </p>
+              )}
               {post.kind === 'rating' ? (
                 <RatingOptions
                   options={post.options}
@@ -1522,7 +1547,7 @@ export function FeedScreen({ onPaid }) {
                       battle it is, and how long is left to settle it. */}
                   <Countdown post={post} />
                 </div>
-              ) : (
+              ) : post.kind === 'remix' ? null : (
               <div
                 className={`feed-actions${REQUEST_KINDS.includes(post.kind) ? ' is-request' : ''}`}
               >
