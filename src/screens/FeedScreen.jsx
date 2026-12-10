@@ -10,7 +10,7 @@ import { assetUrl, shortName } from '../lib/format.js'
 import { useDismissOnOutside } from '../lib/dismiss.js'
 import { Spinner } from '../components/Spinner.jsx'
 import { TokenMark } from '../components/TokenMark.jsx'
-import { earn, earnOver, spend } from '../lib/balance.js'
+import { credit, earnOver, spend } from '../lib/balance.js'
 import { onUpvoted } from '../lib/upvotes.js'
 
 const ME = {
@@ -239,7 +239,7 @@ function CollabName({ people }) {
         className="feed-feat"
         role="img"
         aria-label="feat."
-        style={{ '--mark': `url("${assetUrl('icons/feat-heart-1-bold.png')}")` }}
+        style={{ '--mark': `url("${assetUrl('icons/feat-heart-3-bold.png')}")` }}
       />{' '}
       {rest}
     </>
@@ -1197,7 +1197,7 @@ export function FeedScreen({ onPaid }) {
     const post = posts.find((item) => item.id === id)
     if (post && post.kind !== 'remix' && post.user?.id === ME.id) {
       if (on) spend(PECK_REWARD)
-      else earn(PECK_REWARD)
+      else credit(PECK_REWARD, 'Upvote on your post')
     }
   }
 
@@ -1528,8 +1528,9 @@ export function FeedScreen({ onPaid }) {
                     </button>
                   </li>
                 </ul>
-              ) : (
-                /* On every card, whatever kind it is. */
+              ) : post.kind === 'rating' ? null : (
+                /* On every card but a beatdown, whose options are its whole
+                   subject — #ask #beef #arisa only restated them. */
                 <p className="feed-tags">
                   {cardTags(post).map((item) => formatTag(item)).join(' ')}
                 </p>
