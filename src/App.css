@@ -2802,15 +2802,15 @@
   transition: width 0.28s ease, background 0.18s ease;
 }
 
-/* Light mode: the bar is the headers' blue, and white when the row is open or
-   hovered. */
+/* Light mode: the bar is the headers' blue, and a light grey (#b9bbbf) when the
+   row is open or hovered. */
 :root[data-theme='light'] .gift-charge i {
   background: #1a2735;
 }
 
 :root[data-theme='light'] .gift-room li.is-open .gift-charge i,
 :root[data-theme='light'] .gift-room li.is-lit .gift-charge i {
-  background: #fff;
+  background: #b9bbbf;
 }
 
 /* Spent: the ground alone. */
