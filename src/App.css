@@ -4901,7 +4901,7 @@
 }
 
 /* Light mode: the filled button rests as white type on the headers' blue and
-   goes to the pewter it used to rest in under the pointer, still white type. */
+   goes to the pewter it used to rest in under the pointer, with the blue as its type. */
 :root[data-theme='light'] .pay-btn {
   background: #1a2735;
   color: #fff;
@@ -4911,8 +4911,8 @@
 :root[data-theme='light'] .pay-btn:not(:disabled):hover,
 :root[data-theme='light'] .pay-btn:not(:disabled):active {
   background: #a7aebb;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
+  color: #1a2735;
+  -webkit-text-fill-color: #1a2735;
 }
 
 .ghost-btn {
