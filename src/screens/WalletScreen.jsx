@@ -26,11 +26,12 @@ const SUGGESTION_FILTERS = [
  * what you are worth.
  */
 const CRYSTALS = [
-  // The same drawn plume in four grounds: the app's blues outlined in ink and
-  // in silver, then black and bone. The three that carried the gold line are
-  // gone.
+  // The same drawn plume in six grounds, in the order a balance earns them:
+  // midnight blue-black, silver, aubergine black, graphite black, bone and
+  // gold.
   'photos/wallet-plume-ink.jpg',
   'photos/wallet-plume-silver.jpg',
+  'photos/wallet-plume-aubergine.jpg',
   'photos/wallet-plume-jet.jpg',
   'photos/wallet-plume-chalk.jpg',
   // The top of the ladder: the plume in gold, which nothing but a five-figure
@@ -39,34 +40,35 @@ const CRYSTALS = [
 ]
 
 /*
- * Which of the four is up, as a word the stylesheet can read. Two of them —
+ * Which of the six is up, as a word the stylesheet can read. Two of them —
  * the silver-outlined blue and the bone — are pale where the furniture sits,
  * so the header goes ink on those; see `.wallet-screen[data-skin]` in App.css.
  */
-const SKIN_NAMES = ['ink', 'silver', 'jet', 'chalk', 'gold']
+const SKIN_NAMES = ['ink', 'silver', 'aubergine', 'jet', 'chalk', 'gold']
 
 /*
  * Where each ground starts, read from the top down so the richest threshold a
  * balance clears is the one that takes it.
  */
 const SKIN_STEPS = [
-  { from: 10000, skin: 4 },
-  { from: 8000, skin: 3 },
+  { from: 10000, skin: 5 },
+  { from: 8000, skin: 4 },
+  { from: 6500, skin: 3 },
   { from: 5000, skin: 2 },
   { from: 2000, skin: 1 },
 ]
 
 /*
- * All five are on the ladder now: the silver-outlined blue was the one left
+ * All six are on the ladder now: the silver-outlined blue was the one left
  * over, and it is the first thing a balance earns — close enough to the ink
  * it starts on that the change reads as the same card getting richer rather
  * than a different card. Tapping the name or the mark still steps through all
- * five by hand, and the balance takes the screen back the moment the figure
+ * six by hand, and the balance takes the screen back the moment the figure
  * moves.
  */
 
 /*
- * Where the feathers are. The five grounds are the same drawn plume in
+ * Where the feathers are. The six grounds are the same drawn plume in
  * different metals — the same fan, the same eyes, feather for feather — so a
  * single set of positions read off the picture serves all of them. Each entry
  * is the centre of one feather's eye in percentages of the backdrop, the
@@ -103,7 +105,8 @@ const FEATHERS = [
 const SKIN_RANGES = [
   [0, 2000],
   [2001, 5000],
-  [5001, 8000],
+  [5001, 6500],
+  [6501, 8000],
   [8001, 10000],
   [10001, Infinity],
 ]
@@ -118,7 +121,7 @@ function skinForBalance(balance) {
  * convincing if the next rung is already there when the balance reaches it —
  * and the feather turn mounts sixteen copies of the arriving ground at once,
  * which is sixteen blank discs if the browser is still downloading it. One
- * pass at mount puts all five in cache and the change costs nothing after.
+ * pass at mount puts all six in cache and the change costs nothing after.
  */
 let fetched = false
 
@@ -158,7 +161,7 @@ export function WalletScreen({ onSelect, openedPass = null }) {
   // step lands on a balance that earns the ground picked, so the two agree).
   useEffect(() => setPicked(null), [earned])
   /*
-   * How a ground gives way to the next. The five are the same drawn plume in
+   * How a ground gives way to the next. The six are the same drawn plume in
    * different metals, feather for feather, so the honest way to change one
    * into another is not to dissolve the whole picture but to let the new
    * metal run round the fan — the outgoing ground stays underneath and the
@@ -208,7 +211,7 @@ export function WalletScreen({ onSelect, openedPass = null }) {
   /*
    * Everything over the plume stays white, whatever the plume. The pale
    * grounds used to flip the header, the balance and the crest to ink; one
-   * set of furniture across all five backdrops reads as the app rather than
+   * set of furniture across all six backdrops reads as the app rather than
    * as two themes.
    */
   return (
@@ -252,7 +255,7 @@ export function WalletScreen({ onSelect, openedPass = null }) {
       )}
       <div className="wallet-top">
         {/* The balance picks the ground; the name and the mark still step
-            through all five by hand, the spare one included, so any of them
+            through all six by hand, the spare one included, so any of them
             can be put up for a look. */}
         <ScreenHeader
           title={wallet.name}
