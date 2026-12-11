@@ -2030,6 +2030,33 @@
   opacity: 1;
 }
 
+/*
+ * The gold ground, held to one colour while the phone tilts. The tilt turns
+ * the hue by up to ten degrees and lifts the saturation on movement, which on
+ * the pale and the grey grounds is only a shimmer — but gold is the one ground
+ * that is all colour, and ten degrees either way of it is yellow-green on one
+ * side and orange on the other. So here the hue stays put, the saturation
+ * barely rises, and the raking band is a neutral warm white rather than a
+ * blue one (blue over gold screens to green). The brightness, the sliding crop
+ * and the band's travel are exactly the other grounds'.
+ */
+.wallet-screen[data-skin='gold'] .wallet-crystal {
+  filter:
+    brightness(calc(1.06 + var(--tilt-rush, 0) * 0.5))
+    saturate(calc(1.04 + var(--tilt-rush, 0) * 0.08));
+}
+
+.wallet-screen[data-skin='gold'] .wallet-crystal::after,
+.wallet-screen[data-skin='gold'] .wallet-turn::after {
+  background: linear-gradient(
+    90deg,
+    transparent 36%,
+    rgb(255 244 222 / 22%) 48%,
+    rgb(255 240 212 / 28%) 52%,
+    transparent 64%
+  );
+}
+
 /* Except the arriving feathers, which start from nothing however they are
    composited — the fade in is the whole point of them. */
 .wallet-turn .wallet-crystal.is-feather {
