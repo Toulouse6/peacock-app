@@ -5176,6 +5176,25 @@
   pointer-events: none;
 }
 
+/* Light mode: the pewter is for a dark ground; on the silver the crest over a
+   profile circle takes the icons' ink. The wallet's own portrait keeps its
+   white (and its ink on the bone ground). */
+:root[data-theme='light'] .seller-face::after,
+:root[data-theme='light'] .avatar-crest::after,
+:root[data-theme='light'] .feed-faces button::after {
+  background-image: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 36 26%22><g fill=%22%230b1a30%22><path d=%22M18 26c-.5-4.2-.6-8.2-.2-12.1h1.2c.4 3.9.3 7.9-.2 12.1z%22/><g transform=%22translate(18 8.6)%22><path d=%22M0-6.2C1.7-4 3.4-2.4 3.4.3 3.4 3 1.9 4.8 0 4.8-1.9 4.8-3.4 3-3.4.3-3.4-2.4-1.7-4 0-6.2Z%22/></g><path d=%22M14.4 26c-1.9-3.8-3.3-7.4-4.2-11l1.1-.4c1.5 3.6 2.6 7.3 3.4 11.4z%22/><g transform=%22translate(8.6 10.3) rotate(-24)%22><path d=%22M0-6.2C1.7-4 3.4-2.4 3.4.3 3.4 3 1.9 4.8 0 4.8-1.9 4.8-3.4 3-3.4.3-3.4-2.4-1.7-4 0-6.2Z%22/></g><path d=%22M21.6 26c1.9-3.8 3.3-7.4 4.2-11l-1.1-.4c-1.5 3.6-2.6 7.3-3.4 11.4z%22/><g transform=%22translate(27.4 10.3) rotate(24)%22><path d=%22M0-6.2C1.7-4 3.4-2.4 3.4.3 3.4 3 1.9 4.8 0 4.8-1.9 4.8-3.4 3-3.4.3-3.4-2.4-1.7-4 0-6.2Z%22/></g></g></svg>");
+}
+
+/* The same for the ticket and bracelet marks on a listing, and the heart
+   between two names on a co-post. */
+:root[data-theme='light'] .ticket-mark {
+  color: #0b1a30;
+}
+
+:root[data-theme='light'] .feed-user strong .feed-feat {
+  background: #0b1a30;
+}
+
 .wallet-profile {
   --crest-w: 34px;
 }
