@@ -94,6 +94,22 @@
   z-index: 3;
 }
 
+/* The header's ground: the midnight plume, laid behind the header's own box
+   so nothing about its size or spacing moves. It thins out at the foot so the
+   list below does not meet a hard edge. */
+.screen-header.has-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgb(8 16 29 / 18%), rgb(8 16 29 / 30%)),
+    var(--header-art) center top / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  pointer-events: none;
+}
+
 .screen-header.has-remix {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

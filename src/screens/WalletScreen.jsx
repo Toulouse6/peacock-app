@@ -275,6 +275,7 @@ export function WalletScreen({ onSelect, openedPass = null }) {
         <ScreenHeader
           title={wallet.name}
           bareMark
+          art={false}
           onTitle={() => step(1)}
           onLogo={() => step(-1)}
         />
