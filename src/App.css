@@ -38,17 +38,18 @@
   );
 }
 
-/* The loading screen keeps its own ground: the icon's colour, read top to
-   bottom — teal where the mark sits, cooling into the deep blue. */
+/* The loading screen stands on the same ground as the headers. */
 .splash {
   background-color: #08101d;
-  background-image: linear-gradient(
-    150deg,
-    #1f2c39 0%,
-    #1a2735 24%,
-    #131d2b 52%,
-    #08101d 82%
-  );
+  /* The same ground the headers stand on — the wallet's first plume, under
+     the same light veil, laid the same way (covering, from the top). The
+     picture is the phone's own shape, so here it simply fills it. */
+  background-image:
+    linear-gradient(180deg, rgb(8 16 29 / 18%), rgb(8 16 29 / 30%)),
+    var(--splash-art);
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
 }
 
 .phone[data-tab='wallet'] {
