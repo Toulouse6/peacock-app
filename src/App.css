@@ -2720,13 +2720,6 @@
   color: var(--text);
 }
 
-/* The key runs on a diagonal, so it eats less of its box than the upright
-   marks do. A little extra evens it out optically. */
-.gift-icon.is-key {
-  width: calc(var(--i-lg) + 2px);
-  height: calc(var(--i-lg) + 2px);
-}
-
 /* Tilt the bracelet onto roughly the same diagonal as the key. */
 .gift-icon.is-afters {
   transform: rotate(-14deg);
