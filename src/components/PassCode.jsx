@@ -17,11 +17,20 @@ import {
  */
 const STACK_MAX = 5
 
+/*
+ * A pass is handed to a person, so the list is private accounts only. The
+ * feed also carries party lines and DJs (a remix post is posted by one), and
+ * those are never somewhere a pass can go. Private accounts are the ones
+ * whose face lives with the sellers' photos.
+ */
+const isPrivate = (person) => person.photo?.startsWith('photos/sellers/')
+
 function following() {
   const people = new Map()
   for (const post of catalog.posts) {
     for (const person of [post.user, ...(post.with || [])]) {
       if (!person || person.id === 'tal' || people.has(person.id)) continue
+      if (!isPrivate(person)) continue
       people.set(person.id, person)
     }
   }
