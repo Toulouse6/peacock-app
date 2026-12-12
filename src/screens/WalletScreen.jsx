@@ -27,17 +27,17 @@ const SUGGESTION_FILTERS = [
  */
 const CRYSTALS = [
   // The same drawn plume in six grounds, in the order a balance earns them:
-  // midnight blue-black, emerald black, aubergine black, graphite black, bone
+  // midnight blue-black, emerald black, aubergine black, carbon black, bone
   // and gold. Each has a file of its own so a changed ground is never served
   // from a cached copy of the one it replaced.
   'photos/wallet-plume-midnight-v3.jpg',
   'photos/wallet-plume-emerald-v3.jpg',
   'photos/wallet-plume-aubergine-v3.jpg',
-  'photos/wallet-plume-graphite.jpg',
+  'photos/wallet-plume-carbon.jpg',
   'photos/wallet-plume-chalk.jpg',
   // The top of the ladder: the plume in gold, which nothing but a five-figure
   // balance reaches.
-  'photos/wallet-plume-gold.jpg',
+  'photos/wallet-plume-gold-v2.jpg',
 ]
 
 /*
