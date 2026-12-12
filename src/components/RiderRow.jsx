@@ -6,9 +6,6 @@ const GIFT_MASKS = {
   pour: 'icons/first-pour.png',
   scooter: 'icons/scooter.png',
   afters: 'icons/afters-bracelet.png',
-  // "Plus one" is bringing someone along, which is what the featuring
-  // heart on a co-post says too.
-  plusone: 'icons/feat-heart-3-mid.png',
 }
 
 function GiftIcon({ id }) {
@@ -58,11 +55,14 @@ function GiftIcon({ id }) {
         VIP
       </text>
     ),
+    // Plus one: a ticket with a plus on it — one more way in.
     plusone: (
       <>
-        <circle {...pen} cx="6" cy="5.3" r="1.45" />
-        <path {...pen} d="M3.2 12.3c.35-1.9 1.45-2.9 2.8-2.9s2.45 1 2.8 2.9" />
-        <path {...pen} d="M11.3 6v3.1M9.75 7.55h3.1" />
+        <path
+          {...pen}
+          d="M1.8 4.4h12.4v2.5a1.4 1.4 0 0 0 0 2.6v2.5H1.8V9.5a1.4 1.4 0 0 0 0-2.6z"
+        />
+        <path {...pen} d="M8 6.4v3.8M6.1 8.3h3.8" />
       </>
     ),
     cab: (
