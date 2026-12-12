@@ -22,7 +22,7 @@
     },
     {
       "id": "plusone",
-      "label": "+1 on the list",
+      "label": "Plus one",
       "hint": "Bring someone in on your name. They pay nothing at the door.",
       "color": "#34cc62",
       "count": 1,
