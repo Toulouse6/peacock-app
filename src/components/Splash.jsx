@@ -24,6 +24,7 @@ export function Splash({ onDone }) {
     <button
       type="button"
       className="splash"
+      style={{ '--splash-art': `url("${assetUrl('photos/wallet-plume-midnight-v5.jpg')}")` }}
       aria-label="Open Peacock"
       onClick={() => {
         unlockMotion()
