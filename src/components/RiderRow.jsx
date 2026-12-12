@@ -31,38 +31,32 @@ function GiftIcon({ id }) {
   }
 
   const mark = {
-    // Skip the door: an old lever key with a trefoil bow. Drawn upright on
-    // the 16px grid, then rotated so it sits on the same diagonal as the
-    // other marks instead of standing straight up.
+    // Skip the door: the velvet rope between two stanchions, which is what
+    // the door staff unhook for you.
     door: (
-      <g transform="rotate(-38 8 8)">
-        <circle {...pen} strokeWidth="1.15" cx="8" cy="2.95" r="1.42" />
-        <circle {...pen} strokeWidth="1.15" cx="5.9" cy="4.55" r="1.42" />
-        <circle {...pen} strokeWidth="1.15" cx="10.1" cy="4.55" r="1.42" />
-        <path
-          {...pen}
-          strokeWidth="1.25"
-          d="M8 6.05v7.15"
-        />
-        <path
-          {...pen}
-          strokeWidth="1.15"
-          d="M6.95 9.15h2.1"
-        />
-        <path
-          {...pen}
-          strokeWidth="1.15"
-          strokeLinecap="square"
-          d="M8.25 11.1h1.75M8.25 12.75h1.45"
-        />
-      </g>
+      <>
+        <circle {...pen} cx="3.5" cy="3.6" r="1.05" />
+        <path {...pen} d="M3.5 4.7V13M2 13h3" />
+        <circle {...pen} cx="12.5" cy="3.6" r="1.05" />
+        <path {...pen} d="M12.5 4.7V13M11 13h3" />
+        <path {...pen} d="M3.8 6.2Q8 12 12.2 6.2" />
+      </>
     ),
+    // VIP pass: the word itself, set the way the cab's is.
     greenroom: (
-      <path
+      <text
+        x="8"
+        y="11.2"
+        textAnchor="middle"
         fill="currentColor"
-        fillRule="evenodd"
-        d="M6.4 4.15C4.5 2.35 1.2 2.7.7 5.15 1.25 7.5 4.4 8.5 6.4 7.35zM9.6 4.15C11.5 2.35 14.8 2.7 15.3 5.15 14.75 7.5 11.6 8.5 9.6 7.35zM6.35 3.95h3.3v3.6h-3.3zM7.05 4.7h1.9v2.1h-1.9zM6.35 7.25 5.05 14.55 7.15 13.25 7.7 7.45zM9.65 7.25 10.95 14.55 8.85 13.25 8.3 7.45z"
-      />
+        stroke="none"
+        fontFamily="var(--font-ui), sans-serif"
+        fontSize="8"
+        fontWeight="700"
+        letterSpacing="0.3"
+      >
+        VIP
+      </text>
     ),
     plusone: (
       <>
@@ -92,7 +86,7 @@ function GiftIcon({ id }) {
 
   return (
     <svg
-      className={`gift-icon${word ? ' is-word' : ''}${id === 'door' ? ' is-key' : ''}`}
+      className={`gift-icon${word ? ' is-word' : ''}`}
       viewBox={word ? '0 0 34 16' : '0 0 16 16'}
       aria-hidden="true"
     >
