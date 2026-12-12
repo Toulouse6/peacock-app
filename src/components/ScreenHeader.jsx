@@ -8,7 +8,7 @@ import { assetUrl } from '../lib/format.js'
  * backdrop. The picture is asked for as soon as the app loads, so a header
  * never shows up first and gets its ground a moment later.
  */
-const HEADER_ART = assetUrl('photos/wallet-plume-midnight-v4.jpg')
+const HEADER_ART = assetUrl('photos/wallet-plume-midnight-v5.jpg')
 if (typeof Image !== 'undefined') new Image().src = HEADER_ART
 
 export function ScreenHeader({

@@ -30,7 +30,7 @@ const CRYSTALS = [
   // midnight blue-black, emerald black, aubergine black, soft black, bone
   // and gold. Each has a file of its own so a changed ground is never served
   // from a cached copy of the one it replaced.
-  'photos/wallet-plume-midnight-v4.jpg',
+  'photos/wallet-plume-midnight-v5.jpg',
   'photos/wallet-plume-emerald-v4.jpg',
   'photos/wallet-plume-aubergine-v4.jpg',
   'photos/wallet-plume-softblack.jpg',
