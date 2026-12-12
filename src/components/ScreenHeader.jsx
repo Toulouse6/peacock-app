@@ -1,4 +1,15 @@
 import { CrestLockup } from './Logo.jsx'
+import { assetUrl } from '../lib/format.js'
+
+/*
+ * Every header stands on the wallet's first ground, the midnight plume. The
+ * wallet's own header is the exception — it stands on whichever ground the
+ * balance has earned, so it is handed art={false} and leaves it to the
+ * backdrop. The picture is asked for as soon as the app loads, so a header
+ * never shows up first and gets its ground a moment later.
+ */
+const HEADER_ART = assetUrl('photos/wallet-plume-midnight-v4.jpg')
+if (typeof Image !== 'undefined') new Image().src = HEADER_ART
 
 export function ScreenHeader({
   title,
@@ -10,9 +21,13 @@ export function ScreenHeader({
   bareMark = false,
   onLogo = null,
   onTitle = null,
+  art = true,
 }) {
   return (
-    <header className="screen-header">
+    <header
+      className={art ? 'screen-header has-art' : 'screen-header'}
+      style={art ? { '--header-art': `url("${HEADER_ART}")` } : undefined}
+    >
       <div className="screen-header-copy">
         {/* The two ends of the header are the two directions through the
             backdrops — the name steps back, the mark steps on. Wrapped in a
