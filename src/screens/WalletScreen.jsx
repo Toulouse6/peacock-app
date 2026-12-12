@@ -195,6 +195,20 @@ export function WalletScreen({ onSelect, openedPass = null }) {
   const counts = useMemo(() => passCounts(wallet.gifts), [passTick])
 
   useEffect(() => watchPasses(() => setPassTick((tick) => tick + 1)), [])
+
+  // A tap anywhere outside the list folds the open perk back up. Taps on the
+  // rows themselves are left to the rows (another row swaps, the open one
+  // folds on its own).
+  useEffect(() => {
+    if (!openGift) return undefined
+    function fold(event) {
+      if (event.target.closest?.('.gift-room li')) return
+      setOpenGift(null)
+      setSelectedGift(null)
+    }
+    document.addEventListener('click', fold)
+    return () => document.removeEventListener('click', fold)
+  }, [openGift])
   const curated = useMemo(
     () => suggestionsForBalance(wallet.balance),
     [],
