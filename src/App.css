@@ -2743,13 +2743,6 @@
   width: calc(var(--i-lg) * 34 / 16);
 }
 
-/* The scooter mark, a couple of pixels under the others: its drawing fills
-   its box edge to edge, so at the full step it read a touch large. */
-.gift-icon.is-scooter {
-  width: calc(var(--i-lg) - 2px);
-  height: calc(var(--i-lg) - 2px);
-}
-
 /* The scooter is a long, low drawing — set to the step's height it spans half
    again as wide as the upright marks and reads bigger than all of them. Two
    pixels off the height, its ratio kept. */
