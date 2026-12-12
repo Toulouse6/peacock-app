@@ -342,6 +342,20 @@
   overscroll-behavior-x: none;
 }
 
+/* Where the body meets the header it should melt in, not cut across. The
+   sheet's own colour is let out a little above its top edge, so the header's
+   picture runs down into it. The wallet's sheet is a veil over its art and
+   keeps its edge. */
+.sheet:not(.wallet-sheet) {
+  box-shadow: 0 -10px 24px -6px var(--sheet);
+}
+
+/* Pale, the same spill would read as a glare on the dark header, so it is let
+   out at half strength. */
+:root[data-theme='light'] .sheet:not(.wallet-sheet) {
+  box-shadow: 0 -8px 20px -6px rgb(200 200 200 / 48%);
+}
+
 .count-line {
   margin: 0 0 12px;
   font-family: var(--font-ui);
