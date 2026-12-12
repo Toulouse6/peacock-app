@@ -27,12 +27,12 @@ const SUGGESTION_FILTERS = [
  */
 const CRYSTALS = [
   // The same drawn plume in six grounds, in the order a balance earns them:
-  // midnight blue-black, emerald black, aubergine black, carbon black, bone
+  // midnight blue-black, emerald black, indigo black, carbon black, bone
   // and gold. Each has a file of its own so a changed ground is never served
   // from a cached copy of the one it replaced.
   'photos/wallet-plume-midnight-v3.jpg',
   'photos/wallet-plume-emerald-v3.jpg',
-  'photos/wallet-plume-aubergine-v3.jpg',
+  'photos/wallet-plume-indigo.jpg',
   'photos/wallet-plume-carbon.jpg',
   'photos/wallet-plume-chalk.jpg',
   // The top of the ladder: the plume in gold, which nothing but a five-figure
@@ -45,7 +45,7 @@ const CRYSTALS = [
  * where the furniture sits, so its header goes ink; see
  * `.wallet-screen[data-skin]` in App.css.
  */
-const SKIN_NAMES = ['midnight', 'emerald', 'aubergine', 'graphite', 'chalk', 'gold']
+const SKIN_NAMES = ['midnight', 'emerald', 'indigo', 'graphite', 'chalk', 'gold']
 
 /*
  * Where each ground starts, read from the top down so the richest threshold a
