@@ -4,7 +4,6 @@ import { PassCode } from './PassCode.jsx'
 
 const GIFT_MASKS = {
   pour: 'icons/first-pour.png',
-  scooter: 'icons/scooter.png',
   afters: 'icons/afters-bracelet.png',
 }
 
@@ -12,7 +11,7 @@ function GiftIcon({ id }) {
   if (GIFT_MASKS[id]) {
     return (
       <span
-        className={`gift-icon is-mask${id === 'afters' ? ' is-afters' : ''}${id === 'scooter' ? ' is-scooter' : ''}`}
+        className={`gift-icon is-mask${id === 'afters' ? ' is-afters' : ''}`}
         style={{ '--icon': `url("${assetUrl(GIFT_MASKS[id])}")` }}
         aria-hidden="true"
       />
@@ -65,6 +64,41 @@ function GiftIcon({ id }) {
         <path {...pen} d="M8 6.4v3.8M6.1 8.3h3.8" />
       </>
     ),
+    // Scooter / bike credits: the road helmet you are lent with the ride.
+    // Drawn on a 24 grid — the shell is solid with the vents cut through it.
+    scooter: (
+      <>
+        <mask
+          id="helmet-vents"
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width="24"
+          height="24"
+        >
+          <rect width="24" height="24" fill="#fff" />
+          <path
+            d="M9.6 12.4 12 7M13.4 12.4 15 8"
+            fill="none"
+            stroke="#000"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+          />
+        </mask>
+        <path
+          fill="currentColor"
+          mask="url(#helmet-vents)"
+          d="M1.6 15.4C2.4 10 6.2 6 11 4.6c3.6-1 7.2 0 9.4 3.2 1.2 1.7 1.8 3.6 1.9 5.6l.1 1.9c0 .5-.4.8-.9.8h-6.3c-.9 0-1.5-.6-2.2-1.2-1-.8-2-1.1-3.1-1.1-1.5 0-2.6.9-3.4 1.9z"
+        />
+        <path
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          d="M13.2 17.4c.4 1.8 1.6 2.8 3.6 2.8"
+        />
+      </>
+    ),
     cab: (
       <text
         x="17"
@@ -87,7 +121,7 @@ function GiftIcon({ id }) {
   return (
     <svg
       className={`gift-icon${word ? ' is-word' : ''}`}
-      viewBox={word ? '0 0 34 16' : '0 0 16 16'}
+      viewBox={word ? '0 0 34 16' : id === 'scooter' ? '0 0 24 24' : '0 0 16 16'}
       aria-hidden="true"
     >
       {mark}
