@@ -50,6 +50,27 @@
   );
 }
 
+/* On the bone the loading screen is the same silver as the wallet's, and the
+   mark goes ink — the white drawing taken to black, the green heart with it. */
+.splash.is-pale {
+  background-color: #c9ccd2;
+  background-image: none;
+}
+
+.splash.is-pale::before {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 0%)),
+    var(--splash-art) center top / cover no-repeat;
+}
+
+.splash.is-pale .splash-mark img {
+  filter: brightness(0);
+}
+
+.splash.is-pale .splash-core {
+  background-color: #0b0d11;
+}
+
 /* The same ground the headers stand on — the wallet's first plume, under the
    same light veil, laid the same way (covering, from the top) and let through
    at the same strength. The wallet is the show, so out here the picture sits
@@ -107,6 +128,35 @@
   padding: calc(26px + env(safe-area-inset-top, 0px)) 22px 14px;
   position: relative;
   z-index: 3;
+}
+
+/* The bone ground. The headers stand on the same silver the wallet's bone
+   plume is — a solid ground of it, with the picture let through at the usual
+   strength over it, running down into the body's own colour at the foot (the
+   phone behind it is deep blue, and a fade to nothing would show it) — and everything
+   lettered over it goes ink, as it does on the wallet. */
+.screen-header.has-art.is-pale {
+  background: linear-gradient(180deg, #c9ccd2 0%, #c9ccd2 62%, var(--sheet) 100%);
+}
+
+.screen-header.has-art.is-pale::before {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 0%)),
+    var(--header-art) center top / cover no-repeat;
+}
+
+.screen-header.is-pale h1,
+.screen-header.is-pale p {
+  color: #0b0d11;
+  -webkit-text-fill-color: #0b0d11;
+  text-shadow: 0 1px 2px rgb(255 255 255 / 55%), 0 1px 10px rgb(255 255 255 / 45%);
+}
+
+.screen-header.is-pale .header-lockup {
+  filter:
+    brightness(0)
+    drop-shadow(0 1px 2px rgb(255 255 255 / 55%))
+    drop-shadow(0 1px 10px rgb(255 255 255 / 45%));
 }
 
 /* The header's ground: the midnight plume, laid behind the header's own box

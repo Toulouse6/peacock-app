@@ -1,0 +1,64 @@
+import { getBalance, useBalance } from './balance.js'
+import { assetUrl } from './format.js'
+
+/*
+ * The wallet's six grounds, in the order a balance earns them: midnight
+ * blue-black, emerald black, aubergine black, soft black, bone and gold. Each
+ * has a file of its own so a changed ground is never served from a cached
+ * copy of the one it replaced.
+ */
+export const CRYSTALS = [
+  'photos/wallet-plume-midnight-v5.jpg',
+  'photos/wallet-plume-emerald-v4.jpg',
+  'photos/wallet-plume-aubergine-v4.jpg',
+  'photos/wallet-plume-softblack.jpg',
+  'photos/wallet-plume-chalk.jpg',
+  // The top of the ladder: the plume in gold, which nothing but a five-figure
+  // balance reaches.
+  'photos/wallet-plume-gold-v2.jpg',
+]
+
+export const CHALK = 4
+export const GOLD = 5
+
+/*
+ * Where each ground starts, read from the top down so the richest threshold a
+ * balance clears is the one that takes it.
+ */
+const SKIN_STEPS = [
+  { from: 10000, skin: GOLD },
+  { from: 8000, skin: CHALK },
+  { from: 6500, skin: 3 },
+  { from: 5000, skin: 2 },
+  { from: 2000, skin: 1 },
+]
+
+export function skinForBalance(balance) {
+  const step = SKIN_STEPS.find((entry) => balance > entry.from)
+  return step ? step.skin : 0
+}
+
+/*
+ * The ground the headers and the loading screen stand on: whatever the wallet
+ * is on, except the gold, which they leave for the bone below it. The bone is
+ * the pale one, so everything lettered over it goes ink.
+ */
+export function headerSkin(balance) {
+  const skin = skinForBalance(balance)
+  return skin === GOLD ? CHALK : skin
+}
+
+function ground(skin) {
+  return { art: assetUrl(CRYSTALS[skin]), pale: skin === CHALK }
+}
+
+export function useHeaderGround() {
+  return ground(headerSkin(useBalance()))
+}
+
+// Asked for as soon as the app loads, so a header or the loading screen never
+// shows up first and gets its ground a moment later.
+export function preloadHeaderGround() {
+  if (typeof window === 'undefined') return
+  new window.Image().src = ground(headerSkin(getBalance())).art
+}

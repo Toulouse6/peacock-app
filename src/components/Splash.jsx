@@ -1,8 +1,11 @@
 import { useEffect } from 'react'
 import { unlockMotion } from '../lib/tilt.js'
 import { assetUrl } from '../lib/format.js'
+import { useHeaderGround } from '../lib/skins.js'
 
 export function Splash({ onDone }) {
+  // The same ground the headers stand on.
+  const ground = useHeaderGround()
   /*
    * Five seconds — long enough for the heart to beat three times, which is
    * the point of it beating at all. A tap still skips the rest of the hold,
@@ -23,8 +26,8 @@ export function Splash({ onDone }) {
   return (
     <button
       type="button"
-      className="splash"
-      style={{ '--splash-art': `url("${assetUrl('photos/wallet-plume-midnight-v5.jpg')}")` }}
+      className={ground.pale ? 'splash is-pale' : 'splash'}
+      style={{ '--splash-art': `url("${ground.art}")` }}
       aria-label="Open Peacock"
       onClick={() => {
         unlockMotion()
