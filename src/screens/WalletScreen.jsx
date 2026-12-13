@@ -10,6 +10,7 @@ import { assetUrl } from '../lib/format.js'
 import { passCounts, watchPasses } from '../lib/passes.js'
 import { kindLabel, suggestionsForBalance } from '../lib/suggestions.js'
 import { setBalance, useBalance } from '../lib/balance.js'
+import { CRYSTALS, skinForBalance } from '../lib/skins.js'
 import { toggleTheme, useDoubleTap } from '../lib/theme.js'
 
 const SUGGESTION_FILTERS = [
@@ -25,20 +26,6 @@ const SUGGESTION_FILTERS = [
  * richer the next time it comes up, which is the point of a card that shows
  * what you are worth.
  */
-const CRYSTALS = [
-  // The same drawn plume in six grounds, in the order a balance earns them:
-  // midnight blue-black, emerald black, aubergine black, soft black, bone
-  // and gold. Each has a file of its own so a changed ground is never served
-  // from a cached copy of the one it replaced.
-  'photos/wallet-plume-midnight-v5.jpg',
-  'photos/wallet-plume-emerald-v4.jpg',
-  'photos/wallet-plume-aubergine-v4.jpg',
-  'photos/wallet-plume-softblack.jpg',
-  'photos/wallet-plume-chalk.jpg',
-  // The top of the ladder: the plume in gold, which nothing but a five-figure
-  // balance reaches.
-  'photos/wallet-plume-gold-v2.jpg',
-]
 
 /*
  * Which of the six is up, as a word the stylesheet can read. The bone is pale
@@ -47,17 +34,6 @@ const CRYSTALS = [
  */
 const SKIN_NAMES = ['midnight', 'emerald', 'aubergine', 'graphite', 'chalk', 'gold']
 
-/*
- * Where each ground starts, read from the top down so the richest threshold a
- * balance clears is the one that takes it.
- */
-const SKIN_STEPS = [
-  { from: 10000, skin: 5 },
-  { from: 8000, skin: 4 },
-  { from: 6500, skin: 3 },
-  { from: 5000, skin: 2 },
-  { from: 2000, skin: 1 },
-]
 
 /*
  * All six are on the ladder now: the silver-outlined blue was the one left
@@ -111,11 +87,6 @@ const SKIN_RANGES = [
   [8001, 10000],
   [10001, Infinity],
 ]
-
-function skinForBalance(balance) {
-  const step = SKIN_STEPS.find((entry) => balance > entry.from)
-  return step ? step.skin : 0
-}
 
 /*
  * The grounds, fetched the moment the card is first up. A ladder is only

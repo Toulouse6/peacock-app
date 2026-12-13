@@ -1,15 +1,13 @@
 import { CrestLockup } from './Logo.jsx'
-import { assetUrl } from '../lib/format.js'
+import { preloadHeaderGround, useHeaderGround } from '../lib/skins.js'
 
 /*
- * Every header stands on the wallet's first ground, the midnight plume. The
- * wallet's own header is the exception — it stands on whichever ground the
- * balance has earned, so it is handed art={false} and leaves it to the
- * backdrop. The picture is asked for as soon as the app loads, so a header
- * never shows up first and gets its ground a moment later.
+ * Every header stands on the wallet's ground — whichever one the balance has
+ * earned, the gold standing down for the bone. The wallet's own header is the
+ * exception: it stands on the backdrop itself, so it is handed art={false}.
+ * On the pale bone the lettering goes ink.
  */
-const HEADER_ART = assetUrl('photos/wallet-plume-midnight-v5.jpg')
-if (typeof Image !== 'undefined') new Image().src = HEADER_ART
+preloadHeaderGround()
 
 export function ScreenHeader({
   title,
@@ -23,10 +21,13 @@ export function ScreenHeader({
   onTitle = null,
   art = true,
 }) {
+  const ground = useHeaderGround()
   return (
     <header
-      className={art ? 'screen-header has-art' : 'screen-header'}
-      style={art ? { '--header-art': `url("${HEADER_ART}")` } : undefined}
+      className={
+        art ? `screen-header has-art${ground.pale ? ' is-pale' : ''}` : 'screen-header'
+      }
+      style={art ? { '--header-art': `url("${ground.art}")` } : undefined}
     >
       <div className="screen-header-copy">
         {/* The two ends of the header are the two directions through the
