@@ -48,8 +48,28 @@ export function headerSkin(balance) {
   return skin === GOLD ? CHALK : skin
 }
 
+/*
+ * What each picture is let through over. At the strength it is shown at, the
+ * picture is only part of what is seen; the rest is the colour under it, so
+ * that colour has to belong to the ground too or every ground reads as the
+ * first one's blue. Top, middle and foot of the ground, darkest last. The
+ * midnight is the icon's own blue; the bone is one flat silver.
+ */
+const BASES = [
+  ['#1f2c39', '#131d2b', '#08101d'],
+  ['#12362c', '#0d2a23', '#06130f'],
+  ['#2b1a3f', '#211433', '#0e0716'],
+  ['#1b1b1d', '#131315', '#070708'],
+  ['#c9ccd2', '#c9ccd2', '#c9ccd2'],
+]
+
 function ground(skin) {
-  return { art: assetUrl(CRYSTALS[skin]), pale: skin === CHALK }
+  const [g1, g2, g3] = BASES[skin]
+  return {
+    art: assetUrl(CRYSTALS[skin]),
+    pale: skin === CHALK,
+    vars: { '--g1': g1, '--g2': g2, '--g3': g3 },
+  }
 }
 
 export function useHeaderGround() {

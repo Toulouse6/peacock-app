@@ -40,23 +40,17 @@
 
 /* The loading screen stands on the same ground as the headers. */
 .splash {
-  background-color: #08101d;
+  background-color: var(--g3, #08101d);
   background-image: linear-gradient(
     150deg,
-    #1f2c39 0%,
-    #1a2735 24%,
-    #131d2b 52%,
-    #08101d 82%
+    var(--g1, #1f2c39) 0%,
+    var(--g2, #131d2b) 52%,
+    var(--g3, #08101d) 82%
   );
 }
 
 /* On the bone the loading screen is the same silver as the wallet's, and the
    mark goes ink — the white drawing taken to black, the green heart with it. */
-.splash.is-pale {
-  background-color: #c9ccd2;
-  background-image: none;
-}
-
 .splash.is-pale::before {
   background:
     linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 0%)),
@@ -130,13 +124,13 @@
   z-index: 3;
 }
 
-/* The bone ground. The headers stand on the same silver the wallet's bone
-   plume is — a solid ground of it, with the picture let through at the usual
-   strength over it, running down into the body's own colour at the foot (the
-   phone behind it is deep blue, and a fade to nothing would show it) — and everything
-   lettered over it goes ink, as it does on the wallet. */
-.screen-header.has-art.is-pale {
-  background: linear-gradient(180deg, #c9ccd2 0%, #c9ccd2 62%, var(--sheet) 100%);
+/* Each header stands on a ground of its own colour — the one the wallet is
+   on — with the picture let through over it, and runs down into the body's
+   own colour at the foot (the phone behind is deep blue, and a fade to
+   nothing would show it). On the bone ground everything lettered goes ink,
+   as it does on the wallet. */
+.screen-header.has-art {
+  background: linear-gradient(180deg, var(--g1) 0%, var(--g1) 62%, var(--sheet) 100%);
 }
 
 .screen-header.has-art.is-pale::before {
