@@ -334,18 +334,18 @@
      195 of the mark's units and the K begins at 200, a 5-unit gap against a
      122-unit cap height — about 0.03em once the cap is read as 0.7em. The
      wordmark sets its letters tight, so the title does too. */
-  font-family: var(--font-title);
+  font-family: var(--font-header);
   /* Sized off the lockup rather than chosen. The lockup sets PCK at 30 of its
      36 viewBox units, so at the header's 28px the wordmark renders at 23.3px —
      a 15.4px cap. 1.45rem of the same face gives a 15.3px cap, so the title and
      the mark are two settings of one letterform at one height, which is what
      makes them read as a pair rather than as a title and a logo. */
-  font-size: var(--t-5xl);
+  font-size: 1.43rem; /* Forum's cap is 0.66em to Cormorant's 0.63, so a hair smaller keeps the same 15.3px cap */
   /* 600, the weight the wallet header was lifted to. The thin setting held on
      the app's flat grounds but not over a photograph, and one weight across
      every screen is what keeps the title and the wordmark a pair. */
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  font-weight: 400; /* Forum ships one weight */
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   line-height: 1;
   /* Aligned to the top of the wordmark's "ck", not to its P. Two parts, so a
@@ -361,7 +361,7 @@
      Subtracting the second from the first puts the painted cap exactly at the
      ck's top. Swap the face, recompute --cap-gap, and the title stays put. */
   --ck-drop: 5.6px;
-  --cap-gap: 0.116em;
+  --cap-gap: 0.12em; /* Forum, measured: cap top lands on the ck top of the lockup */
   margin-top: calc(var(--ck-drop) - var(--cap-gap));
   color: var(--text);
   -webkit-text-fill-color: var(--text);
@@ -415,13 +415,13 @@
    picture runs down into it. The wallet's sheet is a veil over its art and
    keeps its edge. */
 .sheet:not(.wallet-sheet) {
-  box-shadow: 0 -10px 24px -6px var(--sheet);
+  box-shadow: 0 -6px 18px -8px color-mix(in srgb, var(--sheet) 40%, transparent);
 }
 
 /* Pale, the same spill would read as a glare on the dark header, so it is let
    out at half strength. */
 :root[data-theme='light'] .sheet:not(.wallet-sheet) {
-  box-shadow: 0 -8px 20px -6px rgb(200 200 200 / 48%);
+  box-shadow: 0 -5px 16px -8px rgb(200 200 200 / 30%);
 }
 
 .count-line {
