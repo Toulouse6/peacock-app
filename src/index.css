@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Forum&family=Figtree:wght@400;500;600&family=Inter:wght@400;600;700&family=Outfit:wght@200&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Quicksand:wght@400;500;600;700&family=Sora:wght@200&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Belleza&family=Figtree:wght@400;500;600&family=Inter:wght@400;600;700&family=Outfit:wght@200&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Quicksand:wght@400;500;600;700&family=Sora:wght@200&display=swap');
 
 :root {
   font-family: Figtree, system-ui, sans-serif;
@@ -45,7 +45,7 @@
   /* Screen titles step away from the app's grotesque into a light classic
      serif — the headers set the tone, the cards beneath them carry the UI. */
   --font-title: "Cormorant Garamond", Didot, Georgia, serif;
-  --font-header: Forum, "Cormorant Garamond", Didot, Georgia, serif;
+  --font-header: Belleza, "Cormorant Garamond", Didot, Georgia, serif;
   --font-ui: "Plus Jakarta Sans", system-ui, sans-serif;
   /* The app's secondary. A cool pewter that reads as metal next to the blue
      chrome, and goes to flat white wherever something is hovered or active —
