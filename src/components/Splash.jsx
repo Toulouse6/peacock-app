@@ -27,7 +27,7 @@ export function Splash({ onDone }) {
     <button
       type="button"
       className={ground.pale ? 'splash is-pale' : 'splash'}
-      style={{ '--splash-art': `url("${ground.art}")`, ...ground.vars }}
+      style={{ '--splash-art': `url("${ground.art}")` }}
       aria-label="Open Peacock"
       onClick={() => {
         unlockMotion()

@@ -125,12 +125,21 @@
 }
 
 /* Each header stands on a ground of its own colour — the one the wallet is
-   on — with the picture let through over it, and runs down into the body's
-   own colour at the foot (the phone behind is deep blue, and a fade to
-   nothing would show it). On the bone ground everything lettered goes ink,
+   on — with the picture let through over it. The ground is laid on the
+   screen rather than on the header, and runs on a little way below it, so the
+   body's rounded top corners sit on the same colour instead of on the deep
+   blue of the phone behind. On the bone ground everything lettered goes ink,
    as it does on the wallet. */
-.screen-header.has-art {
-  background: linear-gradient(180deg, var(--g1) 0%, var(--g1) 62%, var(--sheet) 100%);
+.screen-events,
+.screen-spend,
+.screen-market,
+.screen-feed {
+  background: linear-gradient(
+    180deg,
+    var(--g1, #1f2c39) 0,
+    var(--g1, #1f2c39) calc(120px + env(safe-area-inset-top, 0px)),
+    transparent calc(121px + env(safe-area-inset-top, 0px))
+  );
 }
 
 .screen-header.has-art.is-pale::before {

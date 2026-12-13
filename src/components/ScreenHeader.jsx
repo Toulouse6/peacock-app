@@ -27,7 +27,7 @@ export function ScreenHeader({
       className={
         art ? `screen-header has-art${ground.pale ? ' is-pale' : ''}` : 'screen-header'
       }
-      style={art ? { '--header-art': `url("${ground.art}")`, ...ground.vars } : undefined}
+      style={art ? { '--header-art': `url("${ground.art}")` } : undefined}
     >
       <div className="screen-header-copy">
         {/* The two ends of the header are the two directions through the

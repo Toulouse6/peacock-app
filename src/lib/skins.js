@@ -1,4 +1,4 @@
-import { getBalance, useBalance } from './balance.js'
+import { getBalance, subscribe, useBalance } from './balance.js'
 import { assetUrl } from './format.js'
 
 /*
@@ -81,4 +81,21 @@ export function useHeaderGround() {
 export function preloadHeaderGround() {
   if (typeof window === 'undefined') return
   new window.Image().src = ground(headerSkin(getBalance())).art
+}
+
+/*
+ * The ground's colours, as variables on the page itself, so the loading
+ * screen, the headers and the strip behind each body all read one place and
+ * move together when the balance does.
+ */
+function applyGround(balance) {
+  const { vars } = ground(headerSkin(balance))
+  for (const [name, value] of Object.entries(vars)) {
+    document.documentElement.style.setProperty(name, value)
+  }
+}
+
+if (typeof document !== 'undefined') {
+  applyGround(getBalance())
+  subscribe(applyGround)
 }
