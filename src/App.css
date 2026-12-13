@@ -126,7 +126,9 @@
 
 /* Each header stands on a ground of its own colour — the one the wallet is
    on — with the picture let through over it. The ground is laid on the
-   screen rather than on the header, and runs on a little way below it, so the
+   screen rather than on the header, and runs on well below it (the phone-width
+   header is taller than the framed one, and the corners hang 28px lower still;
+   the opaque body hides the rest), so the
    body's rounded top corners sit on the same colour instead of on the deep
    blue of the phone behind. On the bone ground everything lettered goes ink,
    as it does on the wallet. */
@@ -137,8 +139,8 @@
   background: linear-gradient(
     180deg,
     var(--g1, #1f2c39) 0,
-    var(--g1, #1f2c39) calc(120px + env(safe-area-inset-top, 0px)),
-    transparent calc(121px + env(safe-area-inset-top, 0px))
+    var(--g1, #1f2c39) calc(280px + env(safe-area-inset-top, 0px)),
+    transparent calc(281px + env(safe-area-inset-top, 0px))
   );
 }
 
