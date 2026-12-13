@@ -62,7 +62,7 @@
   background:
     linear-gradient(180deg, rgb(8 16 29 / 18%), rgb(8 16 29 / 30%)),
     var(--splash-art) center top / cover no-repeat;
-  opacity: 0.46;
+  opacity: 0.36;
   pointer-events: none;
 }
 
@@ -120,7 +120,7 @@
   background:
     linear-gradient(180deg, rgb(8 16 29 / 18%), rgb(8 16 29 / 30%)),
     var(--header-art) center top / cover no-repeat;
-  opacity: 0.46;
+  opacity: 0.36;
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
   pointer-events: none;
