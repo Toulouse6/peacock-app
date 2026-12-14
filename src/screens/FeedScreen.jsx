@@ -408,6 +408,12 @@ function RemixRank({ remixes, liked, onVote, full }) {
                 </b>
               </strong>
             </div>
+            {/* Who posted the jam, in a circle beside the vote. */}
+            {post.user?.photo ? (
+              <span className="avatar-crest rank-user" title={post.user.name}>
+                <img src={assetUrl(post.user.photo)} alt={post.user.name} />
+              </span>
+            ) : null}
             <button
               type="button"
               className={liked.has(post.id) ? 'is-on' : ''}

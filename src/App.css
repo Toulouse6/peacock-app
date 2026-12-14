@@ -4315,6 +4315,29 @@
   text-decoration: underline;
 }
 
+/* The poster's circle sits between the title and the vote, with the crest on
+   its upper-left edge like every other profile circle. */
+.party-rate.remix-rank li {
+  grid-template-columns: 40px 1fr auto auto;
+  gap: 8px;
+}
+
+.party-rate.remix-rank .rank-user {
+  --crest-w: 9px;
+}
+
+.party-rate.remix-rank button {
+  min-width: 30px;
+}
+
+.party-rate.remix-rank .rank-user img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
 /* A jam is two lines: the title, then who made it and how long it runs. */
 .party-rate.remix-rank strong {
   flex-direction: column;

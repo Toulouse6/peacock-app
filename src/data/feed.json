@@ -42,9 +42,9 @@
       "id": "remix-tonight",
       "kind": "remix",
       "user": {
-        "id": "mistermiss",
-        "name": "MisterMiss",
-        "photo": "photos/dj-mistermiss.jpg"
+        "id": "tal",
+        "name": "Tal Argaman",
+        "photo": "photos/sellers/toulouse.jpg"
       },
       "soundcloud": "https://soundcloud.com/mstermiss/waitingfortonight",
       "artist": "MisterMiss feat. Diana Riyad",
@@ -62,9 +62,9 @@
       "id": "remix-nissim-shiri",
       "kind": "remix",
       "user": {
-        "id": "offernissim",
-        "name": "Offer Nissim",
-        "photo": "photos/offer-nissim-yarkon.jpg"
+        "id": "adi",
+        "name": "Adi Gill",
+        "photo": "photos/sellers/adi.jpg"
       },
       "soundcloud": "https://soundcloud.com/user-531867926/offer-nissim-x-shiri-maimon",
       "artist": "Offer Nissim feat. Shiri Maimon",
@@ -81,9 +81,9 @@
       "id": "remix-like-it",
       "kind": "remix",
       "user": {
-        "id": "maya-simantov",
-        "name": "Maya Simantov",
-        "photo": "remix-cover.webp"
+        "id": "itay",
+        "name": "Itay Aharoni",
+        "photo": "photos/sellers/kipi.jpg"
       },
       "soundcloud": "https://soundcloud.com/maya-simantov-official/yinon-yahel-feat-maya-like-it",
       "artist": "Yinon Yahel feat. Maya Simantov",
@@ -100,9 +100,9 @@
       "id": "remix-dancing-queen",
       "kind": "remix",
       "user": {
-        "id": "mor-avrahami",
-        "name": "Mor Avrahami",
-        "photo": "remix-cover.webp"
+        "id": "gal",
+        "name": "Gal Weizman",
+        "photo": "photos/sellers/guli.jpg"
       },
       "soundcloud": "https://soundcloud.com/mor-avrahami/yuval-raphael-dancing-queen",
       "artist": "Mor Avrahami feat. Yuval Raphael",
@@ -119,9 +119,9 @@
       "id": "remix-jumping",
       "kind": "remix",
       "user": {
-        "id": "forevertlv",
-        "name": "Forever Tel Aviv",
-        "photo": "photos/party-forever.jpg"
+        "id": "daniel",
+        "name": "Daniel Vigder",
+        "photo": "photos/sellers/daniel.jpg"
       },
       "soundcloud": "https://soundcloud.com/forevertlv/schak-kim-english-jumping-jetfire-x-shlomi-mor-rmx",
       "artist": "Jetfire feat. Shlomi Mor",
