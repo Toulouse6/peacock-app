@@ -67,15 +67,6 @@
   background-color: #000;
 }
 
-/* On the pale grounds the heart does not fade: it holds the mark's own colour
-   at full opacity and the beat is a small swell instead, about the heart's own centre (half across, a third down the
-   mark). */
-.splash.is-pale .splash-core {
-  opacity: 1;
-  transform-origin: 50% 33%;
-  animation: splash-swell 1.9s ease-in-out 220ms infinite;
-}
-
 @keyframes splash-swell {
   0%,
   100% {
@@ -3454,17 +3445,17 @@
   inset: 0;
   background-color: #fff;
   /*
-   * Breathing while the app opens. Only the green moves — the outline and
-   * the wordmark hold still, so the mark stays a mark and the one part of it
-   * that looks alive is the part that should.
-   *
-   * Opacity alone, and nothing else. It beat before — squeezing on a scale
-   * and lifting in colour — which drew the eye to the movement rather than
-   * to the mark; a thing that only comes and goes is still there the whole
-   * time, which is what a wait wants to say. Easing in and out equally, so
-   * neither end of the fade is the event.
+   * Breathing while the app opens, the same on every ground. Only the heart
+   * moves — the outline and the wordmark hold still, so the mark stays a mark
+   * and the one part of it that looks alive is the part that should. It never
+   * fades: it keeps the mark's own colour at full strength and swells a little
+   * about its own centre (half across, a third down the mark), easing in and
+   * out equally so neither end of the swell is the event. Fading it left the
+   * pale grounds with a heart that went near-black and then thin.
    */
-  animation: splash-glow 1.9s ease-in-out 220ms infinite;
+  opacity: 1;
+  transform-origin: 50% 33%;
+  animation: splash-swell 1.9s ease-in-out 220ms infinite;
   -webkit-mask-image: var(--icon);
   mask-image: var(--icon);
   -webkit-mask-repeat: no-repeat;
@@ -3475,24 +3466,9 @@
   mask-size: 100% 100%;
 }
 
-/* All the way up and most of the way back. It does not go to nothing: the
-   heart leaving the mark entirely reads as a gap in the drawing rather than
-   as a light going down. */
-@keyframes splash-glow {
-  0%,
-  100% {
-    opacity: 0.22;
-  }
-
-  50% {
-    opacity: 1;
-  }
-}
-
 /* The mark's own arrival is enough on its own if motion is unwelcome. */
 @media (prefers-reduced-motion: reduce) {
-  .splash-core,
-  .splash.is-pale .splash-core {
+  .splash-core {
     animation: none;
   }
 }
