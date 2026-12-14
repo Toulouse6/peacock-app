@@ -1,6 +1,3 @@
-import { getBalance, subscribe, useBalance } from './balance.js'
-import { assetUrl } from './format.js'
-
 /*
  * The wallet's five grounds, in the order a balance earns them: midnight
  * blue-black, emerald black, aubergine black, soft black and bone. Each
@@ -31,65 +28,4 @@ const SKIN_STEPS = [
 export function skinForBalance(balance) {
   const step = SKIN_STEPS.find((entry) => balance > entry.from)
   return step ? step.skin : 0
-}
-
-/*
- * The ground the headers and the loading screen stand on: whatever the wallet
- * is on. The bone is the pale one, so everything lettered over it goes ink.
- */
-export function headerSkin(balance) {
-  return skinForBalance(balance)
-}
-
-/*
- * What each picture is let through over. At the strength it is shown at, the
- * picture is only part of what is seen; the rest is the colour under it, so
- * that colour has to belong to the ground too or every ground reads as the
- * first one's blue. Top, middle and foot of the ground, darkest last. The
- * midnight is the icon's own blue; the bone is one flat silver.
- */
-const BASES = [
-  ['#1f2c39', '#131d2b', '#08101d'],
-  ['#12362c', '#0d2a23', '#06130f'],
-  ['#2b1a3f', '#211433', '#0e0716'],
-  ['#1b1b1d', '#131315', '#070708'],
-  ['#c9ccd2', '#c9ccd2', '#c9ccd2'],
-]
-
-function ground(balance) {
-  const skin = headerSkin(balance)
-  const [g1, g2, g3] = BASES[skin]
-  return {
-    art: assetUrl(CRYSTALS[skin]),
-    pale: skin === CHALK,
-    vars: { '--g1': g1, '--g2': g2, '--g3': g3 },
-  }
-}
-
-export function useHeaderGround() {
-  return ground(useBalance())
-}
-
-// Asked for as soon as the app loads, so a header or the loading screen never
-// shows up first and gets its ground a moment later.
-export function preloadHeaderGround() {
-  if (typeof window === 'undefined') return
-  new window.Image().src = ground(getBalance()).art
-}
-
-/*
- * The ground's colours, as variables on the page itself, so the loading
- * screen, the headers and the strip behind each body all read one place and
- * move together when the balance does.
- */
-function applyGround(balance) {
-  const { vars } = ground(balance)
-  for (const [name, value] of Object.entries(vars)) {
-    document.documentElement.style.setProperty(name, value)
-  }
-}
-
-if (typeof document !== 'undefined') {
-  applyGround(getBalance())
-  subscribe(applyGround)
 }

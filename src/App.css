@@ -38,49 +38,9 @@
   );
 }
 
-/* The loading screen stands on the same ground as the headers. */
+/* The loading screen stands on the same flat ground as the headers. */
 .splash {
-  background-color: var(--g3, #08101d);
-  background-image: linear-gradient(
-    150deg,
-    var(--g1, #1f2c39) 0%,
-    var(--g2, #131d2b) 52%,
-    var(--g3, #08101d) 82%
-  );
-}
-
-/* On the bone the loading screen is the same silver as the wallet's, and the
-   mark goes ink — the white drawing taken to black, the green heart with it. */
-.splash.is-pale::before {
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 0%)),
-    var(--splash-art) center top / cover no-repeat;
-}
-
-.splash.is-pale .splash-mark img {
-  filter: brightness(0);
-}
-
-.splash.is-pale .splash-core {
-  /* The same black the mark goes (brightness(0)), so the heart is of one
-     piece with the rest of it. */
-  background-color: #000;
-}
-
-/* The same ground the headers stand on — the wallet's first plume, under the
-   same light veil, laid the same way (covering, from the top) and let through
-   at the same strength. The wallet is the show, so out here the picture sits
-   a little back from it. The picture is the phone's own shape, so on this
-   screen it simply fills it. */
-.splash::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, rgb(8 16 29 / 18%), rgb(8 16 29 / 30%)),
-    var(--splash-art) center top / cover no-repeat;
-  opacity: 0.36;
-  pointer-events: none;
+  background: var(--g1);
 }
 
 .phone[data-tab='wallet'] {
@@ -140,47 +100,10 @@
 .screen-feed {
   background: linear-gradient(
     180deg,
-    var(--g1, #1f2c39) 0,
-    var(--g1, #1f2c39) calc(280px + env(safe-area-inset-top, 0px)),
+    var(--g1) 0,
+    var(--g1) calc(280px + env(safe-area-inset-top, 0px)),
     transparent calc(281px + env(safe-area-inset-top, 0px))
   );
-}
-
-.screen-header.has-art.is-pale::before {
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 0%)),
-    var(--header-art) center top / cover no-repeat;
-}
-
-.screen-header.is-pale h1,
-.screen-header.is-pale p {
-  color: #0b0d11;
-  -webkit-text-fill-color: #0b0d11;
-  text-shadow: 0 1px 2px rgb(255 255 255 / 55%), 0 1px 10px rgb(255 255 255 / 45%);
-}
-
-.screen-header.is-pale .header-lockup {
-  filter:
-    brightness(0)
-    drop-shadow(0 1px 2px rgb(255 255 255 / 55%))
-    drop-shadow(0 1px 10px rgb(255 255 255 / 45%));
-}
-
-/* The header's ground: the midnight plume, laid behind the header's own box
-   so nothing about its size or spacing moves. It thins out at the foot so the
-   list below does not meet a hard edge. */
-.screen-header.has-art::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(180deg, rgb(8 16 29 / 18%), rgb(8 16 29 / 30%)),
-    var(--header-art) center top / cover no-repeat;
-  opacity: 0.36;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-  pointer-events: none;
 }
 
 .screen-header.has-remix {
@@ -3105,19 +3028,18 @@
 }
 
 .gift-pop-actions button.is-confirm {
-  background: var(--cta-bg);
-  color: var(--cta-ink);
-  -webkit-text-fill-color: var(--cta-ink);
+  background: rgb(var(--veil) / var(--cta-a));
+  box-shadow: inset 0 0 0 1px rgb(var(--veil) / var(--cta-line));
 }
 
 @media (hover: hover) {
   .gift-pop-actions button.is-confirm:hover {
-    background: var(--cta-hover);
+    background: rgb(var(--veil) / var(--cta-a-hover));
   }
 }
 
 .gift-pop-actions button.is-confirm:active {
-  background: var(--cta-press);
+  background: rgb(var(--veil) / var(--cta-a-press));
 }
 
 /* The deck grows leftwards out of the live card, so it claims the slivers as
@@ -3502,9 +3424,21 @@
 }
 
 .feed-composer-actions button {
-  background: var(--btn);
-  color: var(--btn-ink);
+  background: rgb(var(--veil) / var(--cta-a));
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
   border: 0;
+  box-shadow: inset 0 0 0 1px rgb(var(--veil) / var(--cta-line));
+}
+
+@media (hover: hover) {
+  .feed-composer-actions button:not(:disabled):hover {
+    background: rgb(var(--veil) / var(--cta-a-hover));
+  }
+}
+
+.feed-composer-actions button:not(:disabled):active {
+  background: rgb(var(--veil) / var(--cta-a-press));
 }
 
 .feed-composer-actions button:disabled {
@@ -4973,11 +4907,12 @@
 
 .pay-btn {
   /* The one filled button on the screen — it's the action everything else
-     in the sheet is leading to. Grey in both modes (see --cta-* in
-     index.css): light grey on the dark sheets, dark grey on the light ones. */
-  background: var(--cta-bg);
-  color: var(--cta-ink);
-  -webkit-text-fill-color: var(--cta-ink);
+     in the sheet is leading to. A tonal gray: the sheet's ink at --cta-a over
+     the sheet, in the sheet's own text colour (see --cta-* in index.css). */
+  background: rgb(var(--veil) / var(--cta-a));
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
+  box-shadow: inset 0 0 0 1px rgb(var(--veil) / var(--cta-line));
   transition: background 0.15s ease, transform 0.08s ease;
 }
 
@@ -4986,12 +4921,12 @@
    doesn't promise that you can. */
 @media (hover: hover) {
   .pay-btn:not(:disabled):hover {
-    background: var(--cta-hover);
+    background: rgb(var(--veil) / var(--cta-a-hover));
   }
 }
 
 .pay-btn:not(:disabled):active {
-  background: var(--cta-press);
+  background: rgb(var(--veil) / var(--cta-a-press));
   transform: scale(0.98);
 }
 
@@ -5007,13 +4942,15 @@
   transition: background 0.18s ease, color 0.18s ease;
 }
 
-/* Hovering the secondary button turns it into the primary's resting plate —
-   the two swap places under the pointer rather than both lighting up. */
-.ghost-btn:not(:disabled):hover,
+/* The secondary steps up within its own tint, always a notch under the primary. */
+@media (hover: hover) {
+  .ghost-btn:not(:disabled):hover {
+    background: rgb(var(--veil) / 17%);
+  }
+}
+
 .ghost-btn:not(:disabled):active {
-  background: var(--btn);
-  color: var(--btn-ink);
-  -webkit-text-fill-color: var(--btn-ink);
+  background: rgb(var(--veil) / 24%);
 }
 
 .pm-draft {
@@ -5128,9 +5065,10 @@
 }
 
 .pay-btn:disabled {
-  background: var(--cta-off);
-  color: var(--cta-off-ink);
-  -webkit-text-fill-color: var(--cta-off-ink);
+  background: rgb(var(--veil) / var(--cta-a-off));
+  color: rgb(var(--veil) / 45%);
+  -webkit-text-fill-color: rgb(var(--veil) / 45%);
+  box-shadow: none;
 }
 
 .empty {
