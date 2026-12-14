@@ -51,7 +51,7 @@ export function Splash({ onDone }) {
             mask painted with a colour would have to be cut out of the white
             first, which is the same two layers with more steps. */}
         <span
-          className="splash-core"
+          className={`splash-core${ground.gold ? ' is-gold-ink' : ''}`}
           style={{ '--icon': `url("${assetUrl('brand/pck-lockup-core.png')}")` }}
         />
       </span>

@@ -62,13 +62,13 @@
 }
 
 .splash.is-pale .splash-core {
-  background-color: #4a505b;
+  /* The same black the mark goes (brightness(0)), so the heart is of one
+     piece with the rest of it. */
+  background-color: #000;
 }
 
-/* On the pale grounds the heart does not fade. Its ink is so dark that a heart
-   coming up to full strength reads as a hole punched in the mark, so here it
-   holds one steady, softer colour at full opacity and the beat is a small
-   swell instead, about the heart's own centre (half across, a third down the
+/* On the pale grounds the heart does not fade: it holds the mark's own colour
+   at full opacity and the beat is a small swell instead, about the heart's own centre (half across, a third down the
    mark). */
 .splash.is-pale .splash-core {
   opacity: 1;
@@ -232,7 +232,11 @@
 }
 
 .splash.is-gold .splash-core {
-  background-color: #7a5516;
+  /* Filled with the same grain, at the same scale and from the same corner of
+     a box of the same size as the mark, so the heart is the mark's own gold
+     rather than a colour matched to it. */
+  background-color: transparent;
+  background-size: auto, 90px auto;
 }
 
 /* The header's ground: the midnight plume, laid behind the header's own box
