@@ -1234,11 +1234,11 @@
 :root[data-theme='light'] .drawer-panel {
   /* The same silver as the light body, at the panel's own 85%. */
   background: rgb(200 200 200 / 92%);
-  box-shadow: -16px 0 40px rgb(11 26 48 / 18%);
+  box-shadow: -16px 0 40px rgb(35 37 41 / 18%);
   /* The pewter the panel's accents are drawn in is for a dark ground; on the
      silver the rail, the handles and the links take the ink instead. */
-  --filter-accent: #1a2735;
-  --live: #3b4658;
+  --filter-accent: #232529;
+  --live: #232529;
 }
 
 :root[data-theme='light'] .drawer-panel .price-range input[type='range']:hover::-webkit-slider-thumb,
@@ -2792,7 +2792,7 @@
 /* Light mode: the bar is the headers' blue. It keeps its colour whether the row
    is open, hovered or neither. */
 :root[data-theme='light'] .gift-charge i {
-  background: #1a2735;
+  background: #232529;
 }
 
 /* Spent: the ground alone. */
@@ -5230,17 +5230,17 @@
 :root[data-theme='light'] .seller-face::after,
 :root[data-theme='light'] .avatar-crest::after,
 :root[data-theme='light'] .feed-faces button::after {
-  background-image: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 36 26%22><g fill=%22%230b1a30%22><path d=%22M18 26c-.5-4.2-.6-8.2-.2-12.1h1.2c.4 3.9.3 7.9-.2 12.1z%22/><g transform=%22translate(18 8.6)%22><path d=%22M0-6.2C1.7-4 3.4-2.4 3.4.3 3.4 3 1.9 4.8 0 4.8-1.9 4.8-3.4 3-3.4.3-3.4-2.4-1.7-4 0-6.2Z%22/></g><path d=%22M14.4 26c-1.9-3.8-3.3-7.4-4.2-11l1.1-.4c1.5 3.6 2.6 7.3 3.4 11.4z%22/><g transform=%22translate(8.6 10.3) rotate(-24)%22><path d=%22M0-6.2C1.7-4 3.4-2.4 3.4.3 3.4 3 1.9 4.8 0 4.8-1.9 4.8-3.4 3-3.4.3-3.4-2.4-1.7-4 0-6.2Z%22/></g><path d=%22M21.6 26c1.9-3.8 3.3-7.4 4.2-11l-1.1-.4c-1.5 3.6-2.6 7.3-3.4 11.4z%22/><g transform=%22translate(27.4 10.3) rotate(24)%22><path d=%22M0-6.2C1.7-4 3.4-2.4 3.4.3 3.4 3 1.9 4.8 0 4.8-1.9 4.8-3.4 3-3.4.3-3.4-2.4-1.7-4 0-6.2Z%22/></g></g></svg>");
+  background-image: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 36 26%22><g fill=%22%23232529%22><path d=%22M18 26c-.5-4.2-.6-8.2-.2-12.1h1.2c.4 3.9.3 7.9-.2 12.1z%22/><g transform=%22translate(18 8.6)%22><path d=%22M0-6.2C1.7-4 3.4-2.4 3.4.3 3.4 3 1.9 4.8 0 4.8-1.9 4.8-3.4 3-3.4.3-3.4-2.4-1.7-4 0-6.2Z%22/></g><path d=%22M14.4 26c-1.9-3.8-3.3-7.4-4.2-11l1.1-.4c1.5 3.6 2.6 7.3 3.4 11.4z%22/><g transform=%22translate(8.6 10.3) rotate(-24)%22><path d=%22M0-6.2C1.7-4 3.4-2.4 3.4.3 3.4 3 1.9 4.8 0 4.8-1.9 4.8-3.4 3-3.4.3-3.4-2.4-1.7-4 0-6.2Z%22/></g><path d=%22M21.6 26c1.9-3.8 3.3-7.4 4.2-11l-1.1-.4c-1.5 3.6-2.6 7.3-3.4 11.4z%22/><g transform=%22translate(27.4 10.3) rotate(24)%22><path d=%22M0-6.2C1.7-4 3.4-2.4 3.4.3 3.4 3 1.9 4.8 0 4.8-1.9 4.8-3.4 3-3.4.3-3.4-2.4-1.7-4 0-6.2Z%22/></g></g></svg>");
 }
 
 /* The same for the ticket and bracelet marks on a listing, and the heart
    between two names on a co-post. */
 :root[data-theme='light'] .ticket-mark {
-  color: #0b1a30;
+  color: #232529;
 }
 
 :root[data-theme='light'] .feed-user strong .feed-feat {
-  background: #0b1a30;
+  background: #232529;
 }
 
 .wallet-profile {
@@ -5536,13 +5536,13 @@
   background: rgb(200 200 200 / 84%);
   box-shadow:
     0 1px 0 0 rgb(255 255 255 / 45%) inset,
-    0 10px 28px rgb(11 26 48 / 22%);
+    0 10px 28px rgb(35 37 41 / 22%);
   color: var(--text);
 }
 
 :root[data-theme='light'] .pay-notice .pay-notice-mark {
   color: var(--text);
-  background: rgb(11 26 48 / 10%);
+  background: rgb(35 37 41 / 10%);
 }
 
 :root[data-theme='light'] .pay-notice-copy strong {
