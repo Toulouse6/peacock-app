@@ -1267,6 +1267,8 @@ export function FeedScreen({ onPaid }) {
       url: topRemix.soundcloud,
       title: topRemix.caption,
       dj: topRemix.artist || topRemix.user.name,
+      artist: topRemix.artist || topRemix.user.name,
+      duration: topRemix.duration || '',
     })
   }, [topRemix, setTrack])
 
