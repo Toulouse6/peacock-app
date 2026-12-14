@@ -47,7 +47,7 @@
         "photo": "photos/dj-mistermiss.jpg"
       },
       "soundcloud": "https://soundcloud.com/mstermiss/waitingfortonight",
-      "artist": "MisterMiss",
+      "artist": "MisterMiss feat. Diana Riyad",
       "caption": "Waiting For Tonight",
       "when": "1d",
       "tags": [
@@ -55,7 +55,8 @@
         "forever"
       ],
       "likes": 24,
-      "cover": "remix-cover-tonight.webp"
+      "cover": "remix-cover-tonight.webp",
+      "duration": "6:00"
     },
     {
       "id": "remix-nissim-shiri",
@@ -66,14 +67,15 @@
         "photo": "photos/offer-nissim-yarkon.jpg"
       },
       "soundcloud": "https://soundcloud.com/user-531867926/offer-nissim-x-shiri-maimon",
-      "artist": "Offer Nissim",
-      "caption": "Offer Nissim x Shiri Maimon",
+      "artist": "Offer Nissim feat. Shiri Maimon",
+      "caption": "תסתכל לי בעיניים",
       "when": "5h",
       "tags": [
         "remix"
       ],
       "likes": 15,
-      "cover": "photos/offer-nissim-yarkon.jpg"
+      "cover": "photos/offer-nissim-yarkon.jpg",
+      "duration": "4:16"
     },
     {
       "id": "remix-like-it",
@@ -84,14 +86,15 @@
         "photo": "remix-cover.webp"
       },
       "soundcloud": "https://soundcloud.com/maya-simantov-official/yinon-yahel-feat-maya-like-it",
-      "artist": "Yinon Yahel feat. Maya",
-      "caption": "Like It",
+      "artist": "Yinon Yahel feat. Maya Simantov",
+      "caption": "Like It When We Do",
       "when": "9h",
       "tags": [
         "remix"
       ],
       "likes": 12,
-      "cover": "remix-cover.webp"
+      "cover": "remix-cover.webp",
+      "duration": "6:11"
     },
     {
       "id": "remix-dancing-queen",
@@ -102,14 +105,15 @@
         "photo": "remix-cover.webp"
       },
       "soundcloud": "https://soundcloud.com/mor-avrahami/yuval-raphael-dancing-queen",
-      "artist": "Yuval Raphael",
+      "artist": "Mor Avrahami feat. Yuval Raphael",
       "caption": "Dancing Queen",
       "when": "15h",
       "tags": [
         "remix"
       ],
       "likes": 9,
-      "cover": "remix-cover.webp"
+      "cover": "remix-cover.webp",
+      "duration": "6:15"
     },
     {
       "id": "remix-jumping",
@@ -120,14 +124,15 @@
         "photo": "photos/party-forever.jpg"
       },
       "soundcloud": "https://soundcloud.com/forevertlv/schak-kim-english-jumping-jetfire-x-shlomi-mor-rmx",
-      "artist": "Schak Kim English",
-      "caption": "Jumping (Jetfire x Shlomi Mor RMX)",
+      "artist": "Jetfire feat. Shlomi Mor",
+      "caption": "Jumping",
       "when": "20h",
       "tags": [
         "remix"
       ],
       "likes": 7,
-      "cover": "photos/party-forever.jpg"
+      "cover": "photos/party-forever.jpg",
+      "duration": "5:20"
     },
     {
       "id": "jordan-music-1",
