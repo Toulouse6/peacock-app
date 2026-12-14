@@ -3105,9 +3105,19 @@
 }
 
 .gift-pop-actions button.is-confirm {
-  background: #fff;
-  color: #12141c;
-  -webkit-text-fill-color: #12141c;
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  -webkit-text-fill-color: var(--cta-ink);
+}
+
+@media (hover: hover) {
+  .gift-pop-actions button.is-confirm:hover {
+    background: var(--cta-hover);
+  }
+}
+
+.gift-pop-actions button.is-confirm:active {
+  background: var(--cta-press);
 }
 
 /* The deck grows leftwards out of the live card, so it claims the slivers as
@@ -4940,6 +4950,17 @@
   text-align: center;
 }
 
+/* Every button takes the tab menu's lettering: the same face, weight, tracking
+   and capitals as WALLET / EVENTS / MARKET / FEED. */
+.pay-btn,
+.ghost-btn,
+.gift-pop-actions button {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .pay-btn,
 .ghost-btn {
   height: 38px;
@@ -4951,38 +4972,31 @@
 
 .pay-btn {
   /* The one filled button on the screen — it's the action everything else
-     in the sheet is leading to. It rests in the pewter and goes to white
-     under the pointer; either way the label is ink, never white on white. */
-  background: #a7aebb;
-  color: var(--accent-ink);
-  -webkit-text-fill-color: var(--accent-ink);
-  font-family: var(--font-ui);
-  font-weight: 700;
-  letter-spacing: 0.02em;
+     in the sheet is leading to. Grey in both modes (see --cta-* in
+     index.css): light grey on the dark sheets, dark grey on the light ones. */
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  -webkit-text-fill-color: var(--cta-ink);
+  transition: background 0.15s ease, transform 0.08s ease;
 }
 
-/* The confirming button goes to flat white on hover. :not(:disabled) so a
-   button you can't press doesn't promise that you can. */
-.pay-btn:not(:disabled):hover,
+/* Hover one small step on, only where there is a pointer — on a phone a tap
+   would leave it stuck there. :not(:disabled) so a button you can't press
+   doesn't promise that you can. */
+@media (hover: hover) {
+  .pay-btn:not(:disabled):hover {
+    background: var(--cta-hover);
+  }
+}
+
 .pay-btn:not(:disabled):active {
-  background: #fff;
-  color: var(--accent-ink);
-  -webkit-text-fill-color: var(--accent-ink);
+  background: var(--cta-press);
+  transform: scale(0.98);
 }
 
-/* Light mode: the filled button rests as white type on the headers' blue and
-   goes to the pewter it used to rest in under the pointer, with the blue as its type. */
-:root[data-theme='light'] .pay-btn {
-  background: #1a2735;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
-}
-
-:root[data-theme='light'] .pay-btn:not(:disabled):hover,
-:root[data-theme='light'] .pay-btn:not(:disabled):active {
-  background: #a7aebb;
-  color: #1a2735;
-  -webkit-text-fill-color: #1a2735;
+.pay-btn:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
 }
 
 .ghost-btn {
@@ -5113,7 +5127,9 @@
 }
 
 .pay-btn:disabled {
-  opacity: 0.45;
+  background: var(--cta-off);
+  color: var(--cta-off-ink);
+  -webkit-text-fill-color: var(--cta-off-ink);
 }
 
 .empty {
