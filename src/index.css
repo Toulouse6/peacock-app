@@ -59,7 +59,6 @@
   --cta-a-hover: 30%;
   --cta-a-press: 15%;
   --cta-a-off: 9%;
-  --cta-line: 22%;
   /* The ground every header, the strip behind each body and the loading screen
      stand on — one flat colour whatever the wallet is on. */
   --g1: #232529;
@@ -139,7 +138,6 @@
   --cta-a-hover: 28%;
   --cta-a-press: 14%;
   --cta-a-off: 8%;
-  --cta-line: 30%;
 }
 
 *,
