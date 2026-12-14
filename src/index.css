@@ -62,7 +62,7 @@
   --cta-line: 22%;
   /* The ground every header, the strip behind each body and the loading screen
      stand on — one flat colour whatever the wallet is on. */
-  --g1: #1a212d;
+  --g1: #232529;
   --accent: #a7aebb;
   --accent-ink: #11151d;
   --gold: #a7aebb;
@@ -90,7 +90,7 @@
   /* Popups and drawers take the colour the header sits on — the top stop of
      the phone's gradient — so they read as the chrome coming forward rather
      than as another card on the feed. */
-  --sheet-raised: #1f2c39;
+  --sheet-raised: #232529;
   /*
    * The same surface, let through. Anything laid over the app — a sheet, a
    * drawer, a confirm — sits here, with a blur behind it, so the screen it
@@ -103,7 +103,7 @@
    * last tenth to show. Three-quarters is where the ground starts coming
    * through as something you can see rather than measure.
    */
-  --sheet-over: rgb(31 44 57 / 92%);
+  --sheet-over: rgb(35 37 41 / 92%);
   --muted: #8b90a0;
   --kicker: #ececec;
   --btn: #2a2d38;
