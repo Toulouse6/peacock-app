@@ -72,6 +72,8 @@ function seedTrack() {
     title: remix.title || '',
     dj: remix.dj || '',
     party: remix.party || '',
+    artist: remix.artist || '',
+    duration: remix.duration || '',
     cover: remix.cover,
     seed: true,
   }
@@ -100,6 +102,8 @@ export function RemixProvider({ children }) {
         title: next.title || '',
         dj: next.dj || '',
         party: '',
+        artist: next.artist || '',
+        duration: next.duration || '',
         cover: '',
         seed: false,
       }
@@ -179,6 +183,8 @@ export function RemixProvider({ children }) {
       ...meta,
       url: track.url,
       cover: track.cover,
+      artist: track.artist,
+      duration: track.duration,
       seed: track.seed,
       setTrack,
       playing,
@@ -461,9 +467,8 @@ export function RemixBanner() {
   const [about, setAbout] = useState(false)
   if (!now || !now.url) return null
 
-  const line = [now.dj, now.party || (now.seed ? '' : 'Top jam')]
-    .filter(Boolean)
-    .join(' · ')
+  // The same second line the arena gives it: who made it, then how long it runs.
+  const line = `${now.artist || now.dj}${now.duration ? ` | ${now.duration}` : ''}`
 
   return (
     <>
