@@ -116,21 +116,22 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --text: #0b1a30;
-  --ink: #0b1a30;
-  --veil: 11 26 48;
+  --text: #232529;
+  --ink: #232529;
+  --veil: 35 37 41;
   --chrome: #c8c8c8;
   --sheet: #c8c8c8;
   --sheet-raised: #d3d3d3;
   --sheet-over: rgb(200 200 200 / 92%);
-  --muted: #484f5c;
-  --kicker: #0b1a30;
+  --muted: #4a4d53;
+  --kicker: #232529;
   --btn: #b9bbbf;
-  --btn-ink: #1b2a44;
+  --btn-ink: #2c2e33;
   --wash: #bdbdbd;
   --line: #a9acb1;
   --nav: #c8c8c8;
-  --live-lift: #0b1a30;
+  --live: #232529;
+  --live-lift: #232529;
   --cta-a: 20%;
   --cta-a-hover: 28%;
   --cta-a-press: 14%;
