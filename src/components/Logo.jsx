@@ -63,20 +63,8 @@ function CrestFeathers() {
  * against the stylesheet, not the site — which is how the mark came to be
  * missing from every header.
  */
-export function CrestLockup({ className = 'header-lockup', bare = false, gold = false }) {
+export function CrestLockup({ className = 'header-lockup', bare = false }) {
   const src = assetUrl(bare ? 'brand/pck-header-letters.png' : 'brand/pck-header.png')
-  // In gold the white art is a mask over the gold's grain, since an image
-  // cannot be filled with a texture.
-  if (gold) {
-    return (
-      <span
-        className={`${className} is-gold-ink`}
-        style={{ '--lockup-src': `url("${src}")` }}
-        role="img"
-        aria-label="PCK"
-      />
-    )
-  }
   return <img className={className} src={src} alt="PCK" />
 }
 

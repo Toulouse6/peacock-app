@@ -166,59 +166,6 @@
     drop-shadow(0 1px 10px rgb(255 255 255 / 45%));
 }
 
-/* The gold wallet's headers and loading screen. The lettering is the gold's
-   own grain, darkened until it reads on the bone: the photograph of the gold
-   wallet under a bronze tint, at a scale where the grain is fine. Painted
-   through the letters (or, for the marks, through the art used as a mask),
-   so the grain is in the lettering itself and not laid over it. */
-.is-gold-ink {
-  background-image:
-    linear-gradient(rgb(40 24 3 / 68%), rgb(40 24 3 / 68%)),
-    var(--gold-leaf);
-  background-size: auto, 180px auto;
-}
-
-.screen-header.is-gold h1 {
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  background-image:
-    linear-gradient(rgb(40 24 3 / 68%), rgb(40 24 3 / 68%)),
-    var(--gold-leaf);
-  background-size: auto, 180px auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  text-shadow: none;
-  filter: drop-shadow(0 1px 2px rgb(255 255 255 / 55%));
-}
-
-/* Gold: the art is a mask over the grain. */
-.header-lockup.is-gold-ink {
-  aspect-ratio: 246 / 112;
-  -webkit-mask: var(--lockup-src) center / contain no-repeat;
-  mask: var(--lockup-src) center / contain no-repeat;
-}
-
-.screen-header.is-gold .header-lockup {
-  filter: drop-shadow(0 1px 2px rgb(255 255 255 / 55%));
-}
-
-.splash.is-gold .splash-gold-mark {
-  display: block;
-  background-size: auto, 90px auto;
-  width: 100%;
-  aspect-ratio: 534 / 700;
-  -webkit-mask: var(--lockup-src) center / 100% 100% no-repeat;
-  mask: var(--lockup-src) center / 100% 100% no-repeat;
-}
-
-.splash.is-gold .splash-core {
-  /* Filled with the same grain, at the same scale and from the same corner of
-     a box of the same size as the mark, so the heart is the mark's own gold
-     rather than a colour matched to it. */
-  background-color: transparent;
-  background-size: auto, 90px auto;
-}
-
 /* The header's ground: the midnight plume, laid behind the header's own box
    so nothing about its size or spacing moves. It thins out at the foot so the
    list below does not meet a hard edge. */
@@ -2186,33 +2133,6 @@
   opacity: 1;
 }
 
-/*
- * The gold ground, held to one colour while the phone tilts. The tilt turns
- * the hue by up to ten degrees and lifts the saturation on movement, which on
- * the pale and the grey grounds is only a shimmer — but gold is the one ground
- * that is all colour, and ten degrees either way of it is yellow-green on one
- * side and orange on the other. So here the hue stays put, the saturation
- * barely rises, and the raking band is a neutral warm white rather than a
- * blue one (blue over gold screens to green). The brightness, the sliding crop
- * and the band's travel are exactly the other grounds'.
- */
-.wallet-screen[data-skin='gold'] .wallet-crystal {
-  filter:
-    brightness(calc(1.06 + var(--tilt-rush, 0) * 0.28))
-    saturate(calc(1.04 + var(--tilt-rush, 0) * 0.08));
-}
-
-.wallet-screen[data-skin='gold'] .wallet-crystal::after,
-.wallet-screen[data-skin='gold'] .wallet-turn::after {
-  background: linear-gradient(
-    90deg,
-    transparent 36%,
-    rgb(255 244 222 / 13%) 48%,
-    rgb(255 240 212 / 17%) 52%,
-    transparent 64%
-  );
-}
-
 /* Except the arriving feathers, which start from nothing however they are
    composited — the fade in is the whole point of them. */
 .wallet-turn .wallet-crystal.is-feather {
@@ -2941,30 +2861,18 @@
   min-width: 1.25em;
   border-radius: 99px;
   background: #a7aebb;
-  transition: width 0.28s ease, background 0.18s ease;
+  transition: width 0.28s ease;
 }
 
-/* Light mode: the bar is the headers' blue, and a light grey (#b9bbbf) when the
-   row is open or hovered. */
+/* Light mode: the bar is the headers' blue. It keeps its colour whether the row
+   is open, hovered or neither. */
 :root[data-theme='light'] .gift-charge i {
   background: #1a2735;
-}
-
-:root[data-theme='light'] .gift-room li.is-open .gift-charge i,
-:root[data-theme='light'] .gift-room li.is-lit .gift-charge i {
-  background: #b9bbbf;
 }
 
 /* Spent: the ground alone. */
 .gift-charge.is-spent i {
   display: none;
-}
-
-/* The open or hovered row lifts the bar to white, the way the pips used to
-   light. */
-.gift-room li.is-open .gift-charge i,
-.gift-room li.is-lit .gift-charge i {
-  background: #fff;
 }
 
 .gift-tip {

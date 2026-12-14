@@ -3,7 +3,7 @@ import { preloadHeaderGround, useHeaderGround } from '../lib/skins.js'
 
 /*
  * Every header stands on the wallet's ground — whichever one the balance has
- * earned, the gold standing down for the bone. The wallet's own header is the
+ * earned. The wallet's own header is the
  * exception: it stands on the backdrop itself, so it is handed art={false}.
  * On the pale bone the lettering goes ink.
  */
@@ -26,12 +26,12 @@ export function ScreenHeader({
     <header
       className={
         art
-          ? `screen-header has-art${ground.pale ? ' is-pale' : ''}${ground.gold ? ' is-gold' : ''}`
+          ? `screen-header has-art${ground.pale ? ' is-pale' : ''}`
           : 'screen-header'
       }
       style={
         art
-          ? { '--header-art': `url("${ground.art}")`, '--gold-leaf': `url("${ground.leaf}")` }
+          ? { '--header-art': `url("${ground.art}")` }
           : undefined
       }
     >
@@ -69,10 +69,10 @@ export function ScreenHeader({
           onClick={onLogo}
           aria-label="Change backdrop"
         >
-          <CrestLockup bare={bareMark} gold={art && ground.gold} />
+          <CrestLockup bare={bareMark} />
         </button>
       ) : (
-        <CrestLockup bare={bareMark} gold={art && ground.gold} />
+        <CrestLockup bare={bareMark} />
       )}
     </header>
   )

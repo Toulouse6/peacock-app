@@ -26,11 +26,9 @@ export function Splash({ onDone }) {
   return (
     <button
       type="button"
-      className={`splash${ground.pale ? ' is-pale' : ''}${ground.gold ? ' is-gold' : ''}`}
+      className={`splash${ground.pale ? ' is-pale' : ''}`}
       style={{
         '--splash-art': `url("${ground.art}")`,
-        '--gold-leaf': `url("${ground.leaf}")`,
-        '--lockup-src': `url("${assetUrl('brand/pck-lockup.png')}")`,
       }}
       aria-label="Open Peacock"
       onClick={() => {
@@ -39,11 +37,7 @@ export function Splash({ onDone }) {
       }}
     >
       <span className="splash-mark" aria-hidden="true">
-        {ground.gold ? (
-          <span className="splash-gold-mark is-gold-ink" />
-        ) : (
-          <img src={assetUrl('brand/pck-lockup.png')} alt="" decoding="async" />
-        )}
+        <img src={assetUrl('brand/pck-lockup.png')} alt="" decoding="async" />
         {/* The heart inside the eye, in the brand's green, laid exactly over
             the white one beneath it. Two images rather than one coloured
             drawing because the mark is white everywhere else in the app and
@@ -51,7 +45,7 @@ export function Splash({ onDone }) {
             mask painted with a colour would have to be cut out of the white
             first, which is the same two layers with more steps. */}
         <span
-          className={`splash-core${ground.gold ? ' is-gold-ink' : ''}`}
+          className="splash-core"
           style={{ '--icon': `url("${assetUrl('brand/pck-lockup-core.png')}")` }}
         />
       </span>

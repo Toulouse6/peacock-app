@@ -28,15 +28,15 @@ const SUGGESTION_FILTERS = [
  */
 
 /*
- * Which of the six is up, as a word the stylesheet can read. The bone is pale
+ * Which of the five is up, as a word the stylesheet can read. The bone is pale
  * where the furniture sits, so its header goes ink; see
  * `.wallet-screen[data-skin]` in App.css.
  */
-const SKIN_NAMES = ['midnight', 'emerald', 'aubergine', 'graphite', 'chalk', 'gold']
+const SKIN_NAMES = ['midnight', 'emerald', 'aubergine', 'graphite', 'chalk']
 
 
 /*
- * All six are on the ladder now: the silver-outlined blue was the one left
+ * All five are on the ladder now: the silver-outlined blue was the one left
  * over, and it is the first thing a balance earns — close enough to the ink
  * it starts on that the change reads as the same card getting richer rather
  * than a different card. Tapping the name or the mark still steps through all
@@ -84,8 +84,7 @@ const SKIN_RANGES = [
   [2001, 5000],
   [5001, 6500],
   [6501, 8000],
-  [8001, 10000],
-  [10001, Infinity],
+  [8001, Infinity],
 ]
 
 /*
