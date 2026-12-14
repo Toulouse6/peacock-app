@@ -1,4 +1,4 @@
-# pboi
+# Peacock app (PCK)
 
 A React app for the LGBTQ economy: events, shop, pre-owned marketplace, and a token wallet.
 
@@ -9,10 +9,10 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173).
+Open [http://localhost:5173/peacock-app/](http://localhost:5173/peacock-app/).
 
 ## Live preview
 
-GitHub Pages: https://talargaman6.github.io/PayBoi-App/
+GitHub Pages: https://toulouse6.github.io/peacock-app (redeployed on every push to `main`)
 
 Demo catalog lives in `src/data/` as JSON (`events.json`, `products.json`, `marketplace.json`, `wallet.json`).
