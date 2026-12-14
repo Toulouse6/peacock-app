@@ -406,7 +406,7 @@ export default function App() {
                   >
                     {/* This one steps back to the sheet it came from rather
                         than closing anything, so it says so. */}
-                    Go Back
+                    Go back
                   </button>
                 </>
               ) : (
@@ -414,14 +414,14 @@ export default function App() {
                   {/* The price is already in the head; the button only
                       has to say what pressing it does — and when the card
                       can't cover it, what pressing it does is nothing, so it
-                      says what the reader needs instead of a dead "Pay Now". */}
+                      says what the reader needs instead of a dead "Pay now". */}
                   <button
                     type="button"
                     className="pay-btn"
                     onClick={() => setPaid(true)}
                     disabled={selected.pricePbs > balance}
                   >
-                    {selected.pricePbs > balance ? 'Get Funds' : 'Pay Now'}
+                    {selected.pricePbs > balance ? 'Get funds' : 'Pay now'}
                   </button>
                   {selected.seller ? (
                     <button type="button" className="ghost-btn" onClick={() => setPmOpen(true)}>

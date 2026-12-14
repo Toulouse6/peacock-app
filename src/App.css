@@ -4950,15 +4950,16 @@
   text-align: center;
 }
 
-/* Every button takes the tab menu's lettering: the same face, weight, tracking
-   and capitals as WALLET / EVENTS / MARKET / FEED. */
+/* Every button takes the tab menu's lettering — the same face, weight and
+   tracking as WALLET / EVENTS / MARKET / FEED — set in sentence case. */
 .pay-btn,
 .ghost-btn,
 .gift-pop-actions button {
   font-family: var(--font-ui);
   font-weight: 600;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  /* Sentence case: only the first word is capitalised. */
+  text-transform: none;
 }
 
 .pay-btn,
