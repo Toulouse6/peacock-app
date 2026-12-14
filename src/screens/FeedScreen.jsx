@@ -394,10 +394,18 @@ function RemixRank({ remixes, liked, onVote, full }) {
             <div>
               {/* The title is the way out: it opens the track on SoundCloud. */}
               <strong>
-                <a href={post.soundcloud} target="_blank" rel="noopener noreferrer">
+                <a
+                  href={post.soundcloud}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="auto"
+                >
                   {post.caption}
                 </a>
-                <b>{post.artist || post.user?.name}</b>
+                <b>
+                  {post.artist || post.user?.name}
+                  {post.duration ? ` | ${post.duration}` : ''}
+                </b>
               </strong>
             </div>
             <button
