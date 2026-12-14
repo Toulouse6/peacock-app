@@ -171,7 +171,7 @@
    so the grain is in the lettering itself and not laid over it. */
 .is-gold-ink {
   background-image:
-    linear-gradient(rgb(52 32 4 / 48%), rgb(52 32 4 / 48%)),
+    linear-gradient(rgb(40 24 3 / 68%), rgb(40 24 3 / 68%)),
     var(--gold-leaf);
   background-size: auto, 180px auto;
 }
@@ -180,7 +180,7 @@
   color: transparent;
   -webkit-text-fill-color: transparent;
   background-image:
-    linear-gradient(rgb(52 32 4 / 48%), rgb(52 32 4 / 48%)),
+    linear-gradient(rgb(40 24 3 / 68%), rgb(40 24 3 / 68%)),
     var(--gold-leaf);
   background-size: auto, 180px auto;
   -webkit-background-clip: text;
