@@ -398,10 +398,11 @@
   -webkit-text-fill-color: var(--text);
 }
 
-/* The drawer's section titles take the headers' face too. */
+/* The drawer's section titles are set like the sections' own kickers
+   ("Your privileges", "You can afford it"): the body face, tracked caps. */
 .drawer-body .filter-label {
-  font-family: var(--font-header);
-  font-weight: 400;
+  font-family: var(--font-ui);
+  font-weight: 600;
   letter-spacing: 0.12em;
 }
 
@@ -1261,12 +1262,11 @@
 
 .drawer-head h2 {
   margin: 0;
-  /* The headers' face (Belleza, one weight), so the drawer's title matches the
-     screen titles it opens over. */
-  font-family: var(--font-header);
+  /* The body's face, like every title and text in the sections' bodies. */
+  font-family: var(--font-ui);
   font-size: var(--t-4xl);
-  font-weight: 400;
-  letter-spacing: 0.07em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .drawer-text {
