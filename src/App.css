@@ -164,6 +164,61 @@
     drop-shadow(0 1px 10px rgb(255 255 255 / 45%));
 }
 
+/* The gold wallet's headers and loading screen. The lettering is the gold's
+   own grain, darkened until it reads on the bone: the photograph of the gold
+   wallet under a bronze tint, at a scale where the grain is fine. Painted
+   through the letters (or, for the marks, through the art used as a mask),
+   so the grain is in the lettering itself and not laid over it. */
+.is-gold-ink {
+  background-image:
+    linear-gradient(rgb(52 32 4 / 48%), rgb(52 32 4 / 48%)),
+    var(--gold-leaf);
+  background-size: auto, 180px auto;
+}
+
+.screen-header.is-gold h1 {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background-image:
+    linear-gradient(rgb(52 32 4 / 48%), rgb(52 32 4 / 48%)),
+    var(--gold-leaf);
+  background-size: auto, 180px auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(0 1px 2px rgb(255 255 255 / 55%));
+}
+
+/* Gold: the crest through its own shape, the letters clipped to the grain. */
+.header-lockup-crest.is-gold-ink {
+  -webkit-mask: var(--lockup-src) center / 100% 100% no-repeat;
+  mask: var(--lockup-src) center / 100% 100% no-repeat;
+}
+
+.header-lockup-word.is-gold-ink {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.screen-header.is-gold .header-lockup {
+  filter: drop-shadow(0 1px 2px rgb(255 255 255 / 55%));
+}
+
+.splash.is-gold .splash-gold-mark {
+  display: block;
+  background-size: auto, 90px auto;
+  width: 100%;
+  aspect-ratio: 534 / 700;
+  -webkit-mask: var(--lockup-src) center / 100% 100% no-repeat;
+  mask: var(--lockup-src) center / 100% 100% no-repeat;
+}
+
+.splash.is-gold .splash-core {
+  background-color: #241804;
+}
+
 /* The header's ground: the midnight plume, laid behind the header's own box
    so nothing about its size or spacing moves. It thins out at the foot so the
    list below does not meet a hard edge. */
@@ -5224,11 +5279,40 @@
  */
 .header-lockup {
   --lockup-h: 28px;
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  /* 3px between the crest and the letters, as in the art: 65 to 76 of 112 units
+     at a 28px height. */
+  gap: 3px;
   height: var(--lockup-h);
   width: auto;
   flex-shrink: 0;
   justify-self: end;
+  color: #fff;
+}
+
+.header-lockup-crest {
+  display: block;
+  height: var(--lockup-h);
+  width: auto;
+  aspect-ratio: 65 / 112;
+}
+
+/* The letters are set exactly as the titles are — same face, size and
+   tracking — and stand where the art's letters stood: cap top 5.5px down,
+   baseline at 20.75. The margin is the title's own sum (the cap top the
+   header is aligned to, less the face's empty band above its cap). */
+.header-lockup-word {
+  font-family: var(--font-header);
+  font-size: 1.41rem;
+  font-weight: 400;
+  letter-spacing: 0.07em;
+  /* The tracking trails the K; take it back so the mark ends at the edge. */
+  margin-right: -0.07em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  margin-top: calc(5.6px - 0.16em);
 }
 
 .item-row.is-pinned {

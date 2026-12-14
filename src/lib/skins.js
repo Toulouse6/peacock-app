@@ -63,24 +63,30 @@ const BASES = [
   ['#c9ccd2', '#c9ccd2', '#c9ccd2'],
 ]
 
-function ground(skin) {
+function ground(balance) {
+  const skin = headerSkin(balance)
   const [g1, g2, g3] = BASES[skin]
   return {
     art: assetUrl(CRYSTALS[skin]),
     pale: skin === CHALK,
+    // On the bone, with the gold wallet behind it: the lettering takes the
+    // gold's own grain instead of ink. `leaf` is that grain, to be laid under
+    // a dark tint wherever the lettering is painted.
+    gold: skinForBalance(balance) === GOLD,
+    leaf: assetUrl(CRYSTALS[GOLD]),
     vars: { '--g1': g1, '--g2': g2, '--g3': g3 },
   }
 }
 
 export function useHeaderGround() {
-  return ground(headerSkin(useBalance()))
+  return ground(useBalance())
 }
 
 // Asked for as soon as the app loads, so a header or the loading screen never
 // shows up first and gets its ground a moment later.
 export function preloadHeaderGround() {
   if (typeof window === 'undefined') return
-  new window.Image().src = ground(headerSkin(getBalance())).art
+  new window.Image().src = ground(getBalance()).art
 }
 
 /*
@@ -89,7 +95,7 @@ export function preloadHeaderGround() {
  * move together when the balance does.
  */
 function applyGround(balance) {
-  const { vars } = ground(headerSkin(balance))
+  const { vars } = ground(balance)
   for (const [name, value] of Object.entries(vars)) {
     document.documentElement.style.setProperty(name, value)
   }
