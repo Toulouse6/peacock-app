@@ -189,17 +189,11 @@
   filter: drop-shadow(0 1px 2px rgb(255 255 255 / 55%));
 }
 
-/* Gold: the crest through its own shape, the letters clipped to the grain. */
-.header-lockup-crest.is-gold-ink {
-  -webkit-mask: var(--lockup-src) center / 100% 100% no-repeat;
-  mask: var(--lockup-src) center / 100% 100% no-repeat;
-}
-
-.header-lockup-word.is-gold-ink {
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
+/* Gold: the art is a mask over the grain. */
+.header-lockup.is-gold-ink {
+  aspect-ratio: 246 / 112;
+  -webkit-mask: var(--lockup-src) center / contain no-repeat;
+  mask: var(--lockup-src) center / contain no-repeat;
 }
 
 .screen-header.is-gold .header-lockup {
@@ -5279,40 +5273,11 @@
  */
 .header-lockup {
   --lockup-h: 28px;
-  display: flex;
-  align-items: flex-start;
-  /* 3px between the crest and the letters, as in the art: 65 to 76 of 112 units
-     at a 28px height. */
-  gap: 3px;
+  display: block;
   height: var(--lockup-h);
   width: auto;
   flex-shrink: 0;
   justify-self: end;
-  color: #fff;
-}
-
-.header-lockup-crest {
-  display: block;
-  height: var(--lockup-h);
-  width: auto;
-  aspect-ratio: 65 / 112;
-}
-
-/* The letters are set exactly as the titles are — same face, size and
-   tracking — and stand where the art's letters stood: cap top 5.5px down,
-   baseline at 20.75. The margin is the title's own sum (the cap top the
-   header is aligned to, less the face's empty band above its cap). */
-.header-lockup-word {
-  font-family: var(--font-header);
-  font-size: 1.41rem;
-  font-weight: 400;
-  letter-spacing: 0.07em;
-  /* The tracking trails the K; take it back so the mark ends at the edge. */
-  margin-right: -0.07em;
-  text-transform: uppercase;
-  line-height: 1;
-  white-space: nowrap;
-  margin-top: calc(5.6px - 0.16em);
 }
 
 .item-row.is-pinned {
