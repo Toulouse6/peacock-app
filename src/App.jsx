@@ -20,6 +20,7 @@ import { FeedScreen } from './screens/FeedScreen.jsx'
 import { MarketplaceScreen } from './screens/MarketplaceScreen.jsx'
 import { ShopScreen } from './screens/ShopScreen.jsx'
 import { WalletScreen } from './screens/WalletScreen.jsx'
+import './lib/warm.js'
 import './App.css'
 
 const redeemedPassId = consumeLocationRedeem(wallet.gifts)

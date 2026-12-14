@@ -1494,6 +1494,18 @@
   filter: brightness(0.68);
 }
 
+/* The slides lie one over another and the current one is lit. */
+.feature-slide img.feature-img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.feature-slide img.feature-img.is-on {
+  opacity: 1;
+}
+
 .feature-copy {
   position: absolute;
   left: 16px;
