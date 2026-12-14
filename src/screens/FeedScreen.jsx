@@ -1468,14 +1468,36 @@ export function FeedScreen({ onPaid }) {
                 </button>
               ))}
             </div>
-            <input
-              value={caption}
-              onChange={(event) => setCaption(event.target.value)}
-              onFocus={() => setTagOpen(!isRemix)}
-              maxLength={30}
-              placeholder={PLACEHOLDERS[mode]}
-              aria-label="Caption"
-            />
+            {/* The upload and Post buttons sit inside the field, at its right
+                end, rather than on a row of their own below it. */}
+            <div className="feed-composer-field">
+              <input
+                value={caption}
+                onChange={(event) => setCaption(event.target.value)}
+                onFocus={() => setTagOpen(!isRemix)}
+                maxLength={30}
+                placeholder={PLACEHOLDERS[mode]}
+                aria-label="Caption"
+              />
+              <div className="feed-composer-actions">
+                {isRemix ? null : (
+                  <label
+                    className="feed-photo-btn"
+                    aria-label={mode === 'live' ? 'Upload photo or video' : 'Upload photo'}
+                  >
+                    <UploadMark />
+                    <input
+                      type="file"
+                      accept={mode === 'live' ? 'image/*,video/*' : 'image/*'}
+                      onChange={onFile}
+                    />
+                  </label>
+                )}
+                <button type="submit" disabled={!canPost}>
+                  Post
+                </button>
+              </div>
+            </div>
             {isRemix ? (
               <input
                 className="feed-sc-url"
@@ -1523,26 +1545,6 @@ export function FeedScreen({ onPaid }) {
                 ) : null}
               </>
             ) : null}
-            <div className="feed-composer-actions">
-              <div className="feed-composer-tools">
-                {isRemix ? null : (
-                <label
-                  className="feed-photo-btn"
-                  aria-label={mode === 'live' ? 'Upload photo or video' : 'Upload photo'}
-                >
-                  <UploadMark />
-                  <input
-                    type="file"
-                    accept={mode === 'live' ? 'image/*,video/*' : 'image/*'}
-                    onChange={onFile}
-                  />
-                </label>
-                )}
-              </div>
-              <button type="submit" disabled={!canPost}>
-                Post
-              </button>
-            </div>
           </div>
         </form>
         <FilterTabs
