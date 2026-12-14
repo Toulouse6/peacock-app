@@ -25,17 +25,10 @@
 .phone[data-tab='shop'],
 .phone[data-tab='marketplace'],
 .phone[data-tab='feed'] {
-  /* The ground the headers stand on, in both modes: the icon's own colour,
-     read top to bottom — teal where the header sits, cooling into the deep
-     blue the lists sit on. The loading screen's ground. */
-  background-color: #08101d;
-  background-image: linear-gradient(
-    150deg,
-    #1f2c39 0%,
-    #1a2735 24%,
-    #131d2b 52%,
-    #08101d 82%
-  );
+  /* The ground the headers stand on, in both modes: the flat charcoal (--g1),
+     so whatever shows round the screen is the header's own colour. */
+  background-color: var(--g1);
+  background-image: none;
 }
 
 /* The loading screen stands on the same flat ground as the headers. */
@@ -1226,7 +1219,7 @@
      rather than the shared one. They cover a whole screen edge to edge, so a
      little more of what is behind them shows than a sheet laid in the middle
      needs to let through. */
-  background: rgb(31 44 57 / 85%);
+  background: rgb(35 37 41 / 85%);
   /* Enough to settle the list behind it without erasing it: a panel reads as
      translucent only while you can still make out what it is over. */
   backdrop-filter: blur(6px);
@@ -5444,7 +5437,7 @@
   /* Its own value rather than the shared one. The strip is the only overlay
      that lands on the wallet's plume, and that ground is worth seeing more
      of than a sheet over a list of rows is. */
-  background: rgb(31 44 57 / 80%);
+  background: rgb(35 37 41 / 80%);
   /* Light. At 12px the plume behind it was blurred past recognition, so the
      strip read as a solid slab even at 92% — what tells you a panel is
      translucent is seeing something you recognise through it. */
