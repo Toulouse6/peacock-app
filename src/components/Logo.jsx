@@ -63,13 +63,29 @@ function CrestFeathers() {
  * against the stylesheet, not the site — which is how the mark came to be
  * missing from every header.
  */
-export function CrestLockup({ className = 'header-lockup', bare = false }) {
+export function CrestLockup({ className = 'header-lockup', bare = false, gold = false }) {
+  /*
+   * The crest is the art; the letters are type, set in the same face as the
+   * titles beside them, so the mark and the title are one hand. In gold the
+   * crest is a mask over the gold's grain, and the letters are clipped to it,
+   * since neither an image nor a word can be filled with a texture directly.
+   */
+  const crest = assetUrl('brand/pck-header-crest.png')
+  const tone = gold ? ' is-gold-ink' : ''
   return (
-    <img
-      className={className}
-      src={assetUrl(bare ? 'brand/pck-header-letters.png' : 'brand/pck-header.png')}
-      alt="PCK"
-    />
+    <span className={className} role="img" aria-label="PCK">
+      {bare ? null : gold ? (
+        <span
+          className={`header-lockup-crest${tone}`}
+          style={{ '--lockup-src': `url("${crest}")` }}
+        />
+      ) : (
+        <img className="header-lockup-crest" src={crest} alt="" />
+      )}
+      <span className={`header-lockup-word${tone}`} aria-hidden="true">
+        PCK
+      </span>
+    </span>
   )
 }
 

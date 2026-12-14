@@ -25,9 +25,15 @@ export function ScreenHeader({
   return (
     <header
       className={
-        art ? `screen-header has-art${ground.pale ? ' is-pale' : ''}` : 'screen-header'
+        art
+          ? `screen-header has-art${ground.pale ? ' is-pale' : ''}${ground.gold ? ' is-gold' : ''}`
+          : 'screen-header'
       }
-      style={art ? { '--header-art': `url("${ground.art}")` } : undefined}
+      style={
+        art
+          ? { '--header-art': `url("${ground.art}")`, '--gold-leaf': `url("${ground.leaf}")` }
+          : undefined
+      }
     >
       <div className="screen-header-copy">
         {/* The two ends of the header are the two directions through the
@@ -63,10 +69,10 @@ export function ScreenHeader({
           onClick={onLogo}
           aria-label="Change backdrop"
         >
-          <CrestLockup bare={bareMark} />
+          <CrestLockup bare={bareMark} gold={art && ground.gold} />
         </button>
       ) : (
-        <CrestLockup bare={bareMark} />
+        <CrestLockup bare={bareMark} gold={art && ground.gold} />
       )}
     </header>
   )
