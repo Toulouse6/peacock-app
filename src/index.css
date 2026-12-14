@@ -50,16 +50,19 @@
   /* The app's secondary. A cool pewter that reads as metal next to the blue
      chrome, and goes to flat white wherever something is hovered or active —
      anything that takes the white gets dark text, never white on white. */
-  /* The filled call-to-action, in greys. Dark mode: a light grey that steps
-     lighter on hover and darker when pressed. Light mode: a dark grey that
-     steps lighter on hover. Label contrast is above 4.5:1 and the button's edge
-     against its sheet above 3:1 in every state. */
-  --cta-bg: #c4c8d0;
-  --cta-ink: #11151d;
-  --cta-hover: #dfe2e7;
-  --cta-press: #a9aeb8;
-  --cta-off: rgb(196 200 208 / 35%);
-  --cta-off-ink: rgb(17 21 29 / 60%);
+  /* The filled call-to-action: a tonal gray — the page's own ink (--veil) laid
+     over the sheet at a few strengths, so it is gray on whatever it sits on,
+     in the sheet's own text colour. Rest, hover (a notch up), pressed (a notch
+     down), disabled; the hairline gives the edge that the soft fill alone
+     does not. */
+  --cta-a: 22%;
+  --cta-a-hover: 30%;
+  --cta-a-press: 15%;
+  --cta-a-off: 9%;
+  --cta-line: 22%;
+  /* The ground every header, the strip behind each body and the loading screen
+     stand on — one flat colour whatever the wallet is on. */
+  --g1: #1a212d;
   --accent: #a7aebb;
   --accent-ink: #11151d;
   --gold: #a7aebb;
@@ -128,12 +131,11 @@
   --line: #a9acb1;
   --nav: #c8c8c8;
   --live-lift: #0b1a30;
-  --cta-bg: #3a3f48;
-  --cta-ink: #fff;
-  --cta-hover: #4c525c;
-  --cta-press: #2a2e35;
-  --cta-off: rgb(58 63 72 / 35%);
-  --cta-off-ink: rgb(255 255 255 / 70%);
+  --cta-a: 20%;
+  --cta-a-hover: 28%;
+  --cta-a-press: 14%;
+  --cta-a-off: 8%;
+  --cta-line: 30%;
 }
 
 *,

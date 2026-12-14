@@ -1,13 +1,10 @@
 import { CrestLockup } from './Logo.jsx'
-import { preloadHeaderGround, useHeaderGround } from '../lib/skins.js'
 
 /*
- * Every header stands on the wallet's ground — whichever one the balance has
- * earned. The wallet's own header is the
- * exception: it stands on the backdrop itself, so it is handed art={false}.
- * On the pale bone the lettering goes ink.
+ * Every header stands on one flat ground, #1a212d (--g1 in index.css), whatever
+ * the wallet is on. The wallet's own header is the exception: it stands on the
+ * backdrop itself, so it is handed art={false}.
  */
-preloadHeaderGround()
 
 export function ScreenHeader({
   title,
@@ -21,19 +18,9 @@ export function ScreenHeader({
   onTitle = null,
   art = true,
 }) {
-  const ground = useHeaderGround()
   return (
     <header
-      className={
-        art
-          ? `screen-header has-art${ground.pale ? ' is-pale' : ''}`
-          : 'screen-header'
-      }
-      style={
-        art
-          ? { '--header-art': `url("${ground.art}")` }
-          : undefined
-      }
+      className={art ? 'screen-header has-art' : 'screen-header'}
     >
       <div className="screen-header-copy">
         {/* The two ends of the header are the two directions through the
