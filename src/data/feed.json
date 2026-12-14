@@ -58,42 +58,76 @@
       "cover": "remix-cover-tonight.webp"
     },
     {
-      "id": "remix-sunrise",
+      "id": "remix-nissim-shiri",
+      "kind": "remix",
+      "user": {
+        "id": "offernissim",
+        "name": "Offer Nissim",
+        "photo": "photos/offer-nissim-yarkon.jpg"
+      },
+      "soundcloud": "https://soundcloud.com/user-531867926/offer-nissim-x-shiri-maimon",
+      "artist": "Offer Nissim",
+      "caption": "Offer Nissim x Shiri Maimon",
+      "when": "5h",
+      "tags": [
+        "remix"
+      ],
+      "likes": 15,
+      "cover": "photos/offer-nissim-yarkon.jpg"
+    },
+    {
+      "id": "remix-like-it",
+      "kind": "remix",
+      "user": {
+        "id": "maya-simantov",
+        "name": "Maya Simantov",
+        "photo": "remix-cover.webp"
+      },
+      "soundcloud": "https://soundcloud.com/maya-simantov-official/yinon-yahel-feat-maya-like-it",
+      "artist": "Yinon Yahel feat. Maya",
+      "caption": "Like It",
+      "when": "9h",
+      "tags": [
+        "remix"
+      ],
+      "likes": 12,
+      "cover": "remix-cover.webp"
+    },
+    {
+      "id": "remix-dancing-queen",
+      "kind": "remix",
+      "user": {
+        "id": "mor-avrahami",
+        "name": "Mor Avrahami",
+        "photo": "remix-cover.webp"
+      },
+      "soundcloud": "https://soundcloud.com/mor-avrahami/yuval-raphael-dancing-queen",
+      "artist": "Yuval Raphael",
+      "caption": "Dancing Queen",
+      "when": "15h",
+      "tags": [
+        "remix"
+      ],
+      "likes": 9,
+      "cover": "remix-cover.webp"
+    },
+    {
+      "id": "remix-jumping",
       "kind": "remix",
       "user": {
         "id": "forevertlv",
         "name": "Forever Tel Aviv",
         "photo": "photos/party-forever.jpg"
       },
-      "soundcloud": "https://soundcloud.com/forevertlv",
-      "artist": "Forever Tel Aviv",
-      "caption": "Sunrise Edit",
-      "when": "2d",
+      "soundcloud": "https://soundcloud.com/forevertlv/schak-kim-english-jumping-jetfire-x-shlomi-mor-rmx",
+      "artist": "Schak Kim English",
+      "caption": "Jumping (Jetfire x Shlomi Mor RMX)",
+      "when": "20h",
       "tags": [
-        "remix",
-        "forever"
+        "remix"
       ],
-      "likes": 17,
+      "likes": 7,
       "cover": "photos/party-forever.jpg"
-    },
-    {
-      "id": "remix-late-pour",
-      "kind": "remix",
-      "user": {
-        "id": "mistermiss",
-        "name": "MisterMiss",
-        "photo": "photos/dj-mistermiss.jpg"
-      },
-      "soundcloud": "https://soundcloud.com/mstermiss",
-      "artist": "MisterMiss",
-      "caption": "Late Pour Edit",
-      "when": "3d",
-      "tags": [
-        "remix",
-        "forever"
-      ],
-      "likes": 9,
-      "cover": "photos/dj-mistermiss.jpg"
     },
     {
       "id": "jordan-music-1",
