@@ -130,6 +130,9 @@
   --wash: #bdbdbd;
   --line: #a9acb1;
   --nav: #c8c8c8;
+  /* Light mode's header, body-corner strip and loading-screen ground: a mid
+     gray, white type on it (4.9:1). */
+  --g1: #6e7178;
   --live: #232529;
   --live-lift: #232529;
   --cta-a: 20%;
