@@ -3576,18 +3576,24 @@
   display: block;
 }
 
-.feed-composer-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
+/* The buttons live inside the caption field, at its right end, so the
+   composer has no row of its own for them. The field leaves room for them in
+   its right padding. */
+.feed-composer-field {
+  position: relative;
 }
 
-.feed-composer-tools {
+.feed-composer-field input {
+  padding-right: 116px;
+}
+
+.feed-composer-actions {
+  position: absolute;
+  top: 4px;
+  right: 4px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
+  gap: 2px;
 }
 
 .feed-photo-btn,
@@ -3604,7 +3610,7 @@
   padding: 0;
   display: inline-grid;
   place-items: center;
-  background: var(--wash);
+  background: transparent;
   color: var(--ink);
   cursor: pointer;
 }
