@@ -419,13 +419,13 @@
    picture runs down into it. The wallet's sheet is a veil over its art and
    keeps its edge. */
 .sheet:not(.wallet-sheet) {
-  box-shadow: 0 -6px 18px -8px color-mix(in srgb, var(--sheet) 40%, transparent);
+  box-shadow: 0 -6px 18px -8px color-mix(in srgb, var(--sheet) 16%, transparent);
 }
 
 /* Pale, the same spill would read as a glare on the dark header, so it is let
    out at half strength. */
 :root[data-theme='light'] .sheet:not(.wallet-sheet) {
-  box-shadow: 0 -5px 16px -8px rgb(200 200 200 / 30%);
+  box-shadow: 0 -5px 16px -8px rgb(200 200 200 / 12%);
 }
 
 .count-line {
